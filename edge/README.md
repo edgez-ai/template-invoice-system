@@ -25,7 +25,10 @@ SHA-256 checksums are retained as Actions artifacts; these are not mislabelled
 as EdgeZ release-cache archives. Organization GHCR visibility policy is unchanged.
 
 The template workflow recursively checks out and builds the exact submodule
-using `prepare-build.sh`, with both template and fork revisions in image labels.
+using `prepare-build.sh`, with both template and fork revisions in image labels. The helper
+requires Node.js and rejects metadata that does not match the gitlink. Managed
+deployment also checks `infra/edge.json` source path/revision against the selected
+commit, so moving a submodule on a branch requires building and pinning its image.
 It can optionally publish `docker.io/jasonhao123/invoice-erpnext:sha-<template commit>`.
 A branch that has not built successfully does not imply an available image.
 

@@ -1,0 +1,5 @@
+secrets/
+backups/
+__pycache__/
+*.pyc
+outputs.json

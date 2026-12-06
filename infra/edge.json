@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "workload": {
+    "name": "erpnext",
+    "stack": "edge/stack.json",
+    "target": "only-assigned-server",
+    "expectedServerNames": [
+      "Jetson One",
+      "jetson1"
+    ],
+    "image": "docker.io/jasonhao123/erpnext:sha-cbc108e37c6260ffc445a0fda2b86461c3854878@sha256:aca7e4183a53ad73e9b67f8a6c273c03577b1f1ed0f408713a6901094a8289b0",
+    "sourceRevision": "cbc108e37c6260ffc445a0fda2b86461c3854878"
+  },
+  "domain": {
+    "definitionName": "erpnext",
+    "service": "frontend",
+    "port": 8080,
+    "basePath": "/",
+    "public": true,
+    "methods": [
+      "GET",
+      "HEAD",
+      "POST",
+      "PUT",
+      "PATCH",
+      "DELETE",
+      "OPTIONS"
+    ],
+    "maxBodyBytes": 52428800,
+    "timeoutSeconds": 120
+  }
+}

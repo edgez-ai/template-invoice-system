@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""Normalize `docker compose config --format json --no-interpolate` for EdgeZ.
+Run from repo root; output is deterministic and contains no credentials.
+"""
+import json
+import sys
+
+raw = json.load(sys.stdin)
+allowed = {"image", "platform", "command", "entrypoint", "environment", "volumes", "depends_on",
+           "restart", "healthcheck", "stop_signal", "stop_grace_period"}
+result = {"services": {}, "volumes": {name: {} for name in raw["volumes"]}}
+for name, original in raw["services"].items():
+    unknown = set(original) - allowed - {"networks", "ports"}
+    if unknown:
+        raise ValueError(f"Unsupported service settings in {name}: {sorted(unknown)}")
+    if set(original.get("networks", {})) - {"default"}:
+        raise ValueError("External/custom networks require an explicit platform contract")
+    if original.get("ports") and name != "frontend":
+        raise ValueError("Only the standalone frontend may publish a port")
+    service = {key: value for key, value in original.items() if key in allowed}
+    if "ERPNEXT_IMAGE" in service["image"]:
+        service["image"] = "{{ERPNEXT_IMAGE}}"
+    if "volumes" in service:
+        service["volumes"] = [v if isinstance(v, str) else v["source"] + ":" + v["target"] + (":ro" if v.get("read_only") else "") for v in service["volumes"]]
+    for options in service.get("depends_on", {}).values():
+        options.pop("required", None)
+        options.pop("restart", None)
+    if "ERPNEXT_PUBLIC_URL" in service.get("environment", {}):
+        service["environment"]["ERPNEXT_PUBLIC_URL"] = "{{ERPNEXT_PUBLIC_URL}}"
+    for key in ["command", "entrypoint"]:
+        if key in service:
+            service[key] = [value.replace("$$", "$") for value in service[key]]
+    result["services"][name] = service
+print(json.dumps(result, indent=2, sort_keys=True))

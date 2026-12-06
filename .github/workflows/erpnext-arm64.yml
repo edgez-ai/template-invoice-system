@@ -1,0 +1,70 @@
+name: Invoice ERPNext ARM64 image
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the reviewed commit image to Docker Hub
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: edgez-arm64-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  arm64:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+          submodules: recursive
+      - name: Test Sweden export
+        run: PYTHONPATH=edge/erpnext/edgez/sweden python3 -m unittest discover -s edge/erpnext/edgez/sweden/tests -v
+      - name: Define immutable source tag
+        run: echo "IMAGE=docker.io/jasonhao123/invoice-erpnext:sha-${GITHUB_SHA}" >> "$GITHUB_ENV"
+      - name: Prepare pinned fork source
+        run: |
+          echo "BUILD_CONTEXT=$(edge/prepare-build.sh)" >> "$GITHUB_ENV"
+          echo "ERP_REVISION=$(git -C edge/erpnext rev-parse HEAD)" >> "$GITHUB_ENV"
+      - name: Build native ARM64 image from fork source
+        run: |
+          test "$(uname -m)" = aarch64
+          docker buildx build --platform linux/arm64 --load \
+            --build-arg VCS_REF="$GITHUB_SHA" --build-arg ERPNEXT_REVISION="$ERP_REVISION" \
+            --build-arg SOURCE_URL="https://github.com/$GITHUB_REPOSITORY" \
+            -f "$BUILD_CONTEXT/edgez/Dockerfile" -t "$IMAGE" "$BUILD_CONTEXT"
+          test "$(docker image inspect "$IMAGE" --format '{{.Architecture}}')" = arm64
+      - name: Smoke test installed applications and runtime commands
+        run: |
+          docker run --rm --entrypoint bash "$IMAGE" -euc '
+            env/bin/python -c "import erpnext,edgez_sweden; from edgez_sweden.sie import render; assert erpnext.__version__ == '\''16.62.0'\''"
+            command -v bench
+            command -v nginx-entrypoint.sh
+            command -v start.sh
+          '
+      - name: Package image archive
+        run: |
+          docker save "$IMAGE" | gzip > erpnext-linux-arm64.tar.gz
+          shasum -a 256 erpnext-linux-arm64.tar.gz > erpnext-linux-arm64.tar.gz.sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: erpnext-arm64-${{ github.sha }}
+          path: |
+            erpnext-linux-arm64.tar.gz
+            erpnext-linux-arm64.tar.gz.sha256
+          retention-days: 14
+      - name: Log in to the existing Docker Hub publisher
+        if: inputs.publish
+        uses: docker/login-action@4907a6ddec9925e35a0a9e82d7399ccc52663121
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Publish only when explicitly selected
+        if: inputs.publish
+        run: docker push "$IMAGE"
+      - name: Summarize
+        run: |
+          echo "ARM64 image: $IMAGE" >> "$GITHUB_STEP_SUMMARY"
+          echo "Archive is a standard Docker archive, not an EdgeZ release asset. No device deployment occurred." >> "$GITHUB_STEP_SUMMARY"

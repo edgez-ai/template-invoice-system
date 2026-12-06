@@ -31,6 +31,7 @@ The implementation blueprint is in [docs/system-design.md](docs/system-design.md
 | `function/` | Privileged business workflows and document generation |
 | `infra/` | Rerunnable Appwrite CLI installer and cleanup tools |
 | `docs/` | Product and architecture decisions |
+| `edge/` | Jetson ARM64 ERPNext Compose, pinned fork submodule and Sweden extension |
 | `appwrite.config.json` | Stable Appwrite resource plan |
 | `edgez.json` | EdgeZ deployment manifest |
 
@@ -70,3 +71,18 @@ For local web development, copy `site/.env.example` to `site/.env.local` and
 point it to a deployed Appwrite project. Never put an Appwrite API key in that
 file.
 
+
+## Jetson ERPNext
+
+The optional [edge stack](edge/README.md) adds ERPNext on ARM64, a pinned
+[`edgez-ai/erpnext`](https://github.com/edgez-ai/erpnext) submodule, a native
+GitHub Actions image build, and a separate Swedish accounting extension (VAT,
+domestic invoices and SIE 4i transaction export). Initialize it with
+`git submodule update --init --recursive`. Cloud and ERPNext data remain separate.
+
+The edge installer requires the platform capabilities `isolatedStackV1` and
+`managedDomainsV1`. Its declarative `infra/edge.json` applies the complete stack
+and reconciles a frontend-only public domain through the existing gateway and
+agent approval mechanism. Existing cloud installation remains available; set
+`EDGEZ_DEPLOY_EDGE=1` to include edge resources. See the guide for deployment,
+credentials, backups, supported Swedish features and runtime acceptance checks.

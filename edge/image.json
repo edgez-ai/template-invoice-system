@@ -1,0 +1,11 @@
+{
+  "image": "docker.io/jasonhao123/erpnext:sha-cbc108e37c6260ffc445a0fda2b86461c3854878@sha256:aca7e4183a53ad73e9b67f8a6c273c03577b1f1ed0f408713a6901094a8289b0",
+  "platform": "linux/arm64",
+  "source": "https://github.com/edgez-ai/erpnext",
+  "revision": "cbc108e37c6260ffc445a0fda2b86461c3854878",
+  "run": "https://github.com/edgez-ai/erpnext/actions/runs/47664575453",
+  "tests": {
+    "sweden": 20,
+    "bootstrap": "MariaDB, Redis, ERPNext site, Sweden app and web ping"
+  }
+}

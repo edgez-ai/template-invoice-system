@@ -1,0 +1,48 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, mkdirSync, copyFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { installEdge, edgeDomain } from "./edge.mjs";
+const source = fileURLToPath(new URL("../", import.meta.url));
+const image = `ghcr.io/edgez-ai/erpnext@sha256:${"a".repeat(64)}`;
+function root() {
+  const dir = mkdtempSync(path.join(tmpdir(), "invoice-edge-test-"));
+  mkdirSync(path.join(dir, "infra")); mkdirSync(path.join(dir, "edge"));
+  for (const file of ["infra/edge.json", "edge/stack.json"]) copyFileSync(path.join(source, file), path.join(dir, file));
+  return dir;
+}
+test("declarative stack and frontend route use the same domain and project", async () => {
+  const calls = [];
+  const fetcher = async (url, options) => {
+    calls.push({url, ...options, body: options.body && JSON.parse(options.body)});
+    if (url.endsWith("/edge-servers")) return Response.json({servers:[{id:"4",name:"jetson1"}],domainSuffix:"edge.example.invalid",capabilities:{isolatedStackV1:true,managedDomainsV1:true}});
+    if (url.endsWith("/workloads")) return Response.json({id:"11"});
+    if (url.endsWith("/proxy/rules/edge")) return Response.json({$id:"rule",status:"verified",edgeConfig:JSON.stringify({definitionName:"erpnext",service:"frontend"})});
+    return Response.json({status:"pending"});
+  };
+  const result = await installEdge({endpoint:"https://api.example.invalid/v1",projectId:"project",apiKey:"synthetic-key",root:root(),image,fetcher,output:()=>{}});
+  assert.equal(result.localApproval,"pending");
+  assert.equal(calls[1].body.stack.services['create-site'].environment.ERPNEXT_PUBLIC_URL,result.url);
+  assert.equal(calls[2].body.domain,new URL(result.url).hostname);
+  assert.equal(calls[2].body.service,"frontend");
+  assert.equal(calls[2].body.definitionName,"erpnext");
+  assert.deepEqual(calls[1].body.serverIds,[4]);
+  assert.ok(calls.every(c=>c.headers['X-Appwrite-Project']==='project'));
+  assert.ok(!JSON.stringify(calls[1].body).includes('synthetic-key'));
+});
+test("old platform capabilities fail before any mutation", async()=>{
+ let mutations=0;
+ await assert.rejects(installEdge({endpoint:"https://api.example.invalid/v1",projectId:"project",apiKey:"key",root:root(),image,fetcher:async(url,options)=>{if(options.method!=="GET")mutations++;return Response.json({servers:[]});},output:()=>{}}),/updates first/);
+ assert.equal(mutations,0);
+});
+test("ambiguous or foreign server never receives ERPNext",async()=>{
+ let mutations=0;
+ await assert.rejects(installEdge({endpoint:"https://api.example.invalid/v1",projectId:"project",apiKey:"key",root:root(),image,fetcher:async(url,options)=>{if(options.method!=="GET")mutations++;return Response.json({servers:[{id:"5",name:"other"}],capabilities:{isolatedStackV1:true,managedDomainsV1:true}});},output:()=>{}}),/unique assigned/);
+ assert.equal(mutations,0);
+});
+test("default edge domain is stable and distinct after slug normalization",()=>{
+ assert.equal(edgeDomain('project','edge.example'),edgeDomain('project','edge.example'));
+ assert.notEqual(edgeDomain('a_b','edge.example'),edgeDomain('a-b','edge.example'));
+});

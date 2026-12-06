@@ -1,0 +1,3 @@
+[submodule "edge/erpnext"]
+	path = edge/erpnext
+	url = https://github.com/edgez-ai/erpnext.git

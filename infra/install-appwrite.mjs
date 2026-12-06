@@ -11,4 +11,11 @@ installDatabase();
 installStorage();
 installFunction();
 installSite();
+if (process.env.EDGEZ_DEPLOY_EDGE === "1") {
+  const { installEdge } = await import("./edge.mjs");
+  const { config, rootDir } = await import("./appwrite.mjs");
+  await installEdge({ endpoint: config.endpoint, projectId: config.projectId,
+    apiKey: process.env.EDGEZ_EDGE_API_KEY || config.apiKey, root: rootDir,
+    image: process.env.ERPNEXT_IMAGE, domain: process.env.ERPNEXT_DOMAIN });
+}
 console.log("Invoice System infrastructure is installed.");

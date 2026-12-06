@@ -29,7 +29,9 @@ using `prepare-build.sh`, with both template and fork revisions in image labels.
 requires Node.js and rejects metadata that does not match the gitlink. Managed
 deployment also checks `infra/edge.json` source path/revision against the selected
 commit, so moving a submodule on a branch requires building and pinning its image.
-It can optionally publish `docker.io/jasonhao123/invoice-erpnext:sha-<template commit>`.
+It can optionally publish `docker.io/jasonhao123/invoice-erpnext:sha-<fork commit>`.
+The deployment tag follows the ERPNext source revision required by the platform;
+the template revision remains in image labels, artifacts and the build summary.
 A branch that has not built successfully does not imply an available image.
 
 For a local native ARM64 build from the template root:
@@ -118,7 +120,12 @@ neither. The existing project-authorized Docker management terminal can retrieve
 `admin_password` from `/run/erpnext-secrets/` using a one-off bootstrap image
 container with only that volume mounted; protect it like an administrator
 credential and do not print it to shared logs. `Administrator` is the initial
-ERP user. Changing a file does not rotate existing DB/ERP passwords.
+ERP user. The login form labels its identifier field "Email", but the built-in
+account accepts `Administrator`; changing its profile email does not change that
+login name. There is no shared `admin`/`admin` password. Changing a file does not
+rotate existing DB/ERP passwords. Credential retrieval through a management
+terminal requires the corresponding local owner approval; restore temporary
+management/deployment permissions after use.
 
 The fixed internal site name is `frontend`, independent of the public domain.
 Initialization checks installed apps and writes its marker only after success;
@@ -148,6 +155,11 @@ AOF and logs appropriately. `down -v` destroys local Compose data. Use
 Before upgrades quiesce writes/workers, rebuild/select a reviewed image and run
 `bench --site frontend migrate` before restarting. Restore matching DB/site/file
 and credential backups to roll back; older code over a migrated schema is unsafe.
+
+On first login complete ERPNext's setup wizard with the real company's details,
+Sweden, SEK, the numbered BAS 2024 chart and the intended business timezone
+(normally `Europe/Stockholm`). Infrastructure does not invent a company name,
+organization/VAT number or accounting entries.
 
 See [the fork's Swedish setup guide](erpnext/README.edgez.md) for the complete
 upstream BAS 2024 chart, explicit VAT categories, domestic invoice constraints

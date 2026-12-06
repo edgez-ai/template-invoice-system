@@ -23,7 +23,7 @@ jobs:
       - name: Test Sweden export
         run: PYTHONPATH=edge/erpnext/edgez/sweden python3 -m unittest discover -s edge/erpnext/edgez/sweden/tests -v
       - name: Define immutable source tag
-        run: echo "IMAGE=docker.io/jasonhao123/invoice-erpnext:sha-${GITHUB_SHA}" >> "$GITHUB_ENV"
+        run: echo "IMAGE=docker.io/jasonhao123/invoice-erpnext:sha-$(git -C edge/erpnext rev-parse HEAD)" >> "$GITHUB_ENV"
       - name: Prepare pinned fork source
         run: |
           echo "BUILD_CONTEXT=$(edge/prepare-build.sh)" >> "$GITHUB_ENV"
@@ -59,7 +59,7 @@ jobs:
         if: inputs.publish
         uses: docker/login-action@4907a6ddec9925e35a0a9e82d7399ccc52663121
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          username: jasonhao123
           password: ${{ secrets.DOCKERHUB_TOKEN }}
       - name: Publish only when explicitly selected
         if: inputs.publish
@@ -67,4 +67,5 @@ jobs:
       - name: Summarize
         run: |
           echo "ARM64 image: $IMAGE" >> "$GITHUB_STEP_SUMMARY"
+          echo "Template revision: $GITHUB_SHA; ERPNext source: $ERP_REVISION" >> "$GITHUB_STEP_SUMMARY"
           echo "Archive is a standard Docker archive, not an EdgeZ release asset. No device deployment occurred." >> "$GITHUB_STEP_SUMMARY"

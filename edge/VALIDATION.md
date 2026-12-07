@@ -291,9 +291,95 @@ using Frappe Password encryption; no global Agent admin token leaves the device.
 Guest configuration access was denied. Device management remains System Manager
 only and delegated approvals remain confined to this project's bindings.
 The gateway configuration UI loads and correctly shows Not configured:
-**ContextForge itself and a ChatGPT MCP connection are not deployed by this UI.**
+At that acceptance ContextForge itself was not deployed; the later container
+acceptance below supersedes that runtime status. A ChatGPT MCP connection remains
+unconfigured.
 
 Both durable rollback timers are stopped/disabled after acceptance; background
 permissions are restored to exactly inspect (revision 34). Routine ERP login and
 device status need no deploy/admin grant. This is runtime acceptance, not a
 business workflow certification or backup restore drill.
+
+
+## ContextForge container acceptance (7 December)
+
+Before adding the gateway, annotated baseline tag
+`invoice-lan-control-2026.12.07` was pushed at
+`c5e85c024e25388e93b5efa0fac944878a32b3ae`.
+
+The gateway uses IBM ContextForge v1.1.2's exact ARM64 manifest
+`sha256:89fef07ae5cda6f3e71f2c5d2fc3e9b003b63fd6f5f19f90912363a8afece126`
+(upstream source `ddc60dad6a825646bfb149c72d9d835fac80fceb`). The wrapper adds only
+a private persistent data directory and runtime-generated secrets, not live
+credentials or an alternate application implementation.
+[Native ARM64 build and runtime checks](https://github.com/edgez-ai/template-invoice-system/actions/runs/47831647701)
+passed and published the digest pinned in `contextforge/image.json`:
+`ghcr.io/edgez-ai/invoice-contextforge:sha-daddbc53bc52803c6a4b7472336e28f838eb3000@sha256:c1cb55961fb07a95ceb9bcab14e6934638127016a0375824cedbe5724eb2e79c`.
+The first CI attempt exposed the upstream loopback-only listener default. Setting
+HOST to the container network fixed it; no host port was published.
+
+The device independently imported the official runtime natively on ARM64. The
+wrapper ran as UID 10001, with owner-only secrets, HTTP health 200, anonymous
+/tools and MCP requests denied with 401, and unchanged secrets after an actual
+container restart. Its independent SQLite/secret volume also survived the later
+platform stack recreation. This is acceptance on this Jetson; upstream README's
+ARM64 production caveat and the single-worker/SQLite limits remain documented in
+`contextforge/README.md`.
+
+ERP's original prototype requested /version, which ContextForge protects as admin
+diagnostics. A tools.read token correctly failed there. The rejected probe token
+was revoked (zero active credentials left from that probe). The fork now checks
+/health and /tools, preserving the narrow credential rather than granting admin
+diagnostics. Fork `b87d6cdf1a7feebb66c281294bc5be8f43e623f0` and
+[its ARM64 release](https://github.com/edgez-ai/erpnext/actions/runs/47833622495)
+passed Sweden export, installed-app imports, real site bootstrap, backup,
+existing-company upgrade/rerun, HR/CRM assets and GL-to-SIE integration. The
+control-only recipe reuses the accepted cc8674f runtime and copies the fixed fork
+and Control source; no application dependency or frontend build changed. Normal
+full builds remain available through edgez/Dockerfile.
+The published and deployed ERP image is
+`ghcr.io/edgez-ai/erpnext:sha-b87d6cdf1a7feebb66c281294bc5be8f43e623f0@sha256:af3933ebfa1e9e1505692eabbbecba65a15bdfbf68b43eb84079c51a4d5e4fcd`.
+
+The organization initially prohibited public packages. The user explicitly
+approved enabling public-package creation and publishing invoice-contextforge,
+then separately approved the new ERP fix package. Both package settings were
+updated and anonymous pulls verified. No GitHub administrator credential was
+stored on Jetson. Other package settings and existing private package visibility
+were not changed. Published images contain no runtime-generated passwords/keys.
+
+Production Console deployed template commit
+`bb79b17371b9067083085a5d939f0fdf83a51737` to the unique assigned jetson1,
+with all cloud resources unchecked. ERP was quiesced for image-owned backup and
+migration; init exited 0 and Console reported Running. Actual inspection verifies
+13 scoped containers: nine ERP init/process containers at the new immutable ERP
+image, ContextForge at its own immutable image, and the unchanged MariaDB/Redis
+services. Both application images inspect as ARM64. Gateway is healthy and has
+no published host ports. Compose normalization, registered Gitlink/source-image
+validation, eight infrastructure tests and syntax checks pass; the three gateway
+secret lifecycle tests pass as well.
+
+The reviewed configure-erp.py helper created a 90-day tools.read API credential,
+verified tool reads succeed and API-credential listing is denied, and saved it
+using Frappe Password encryption. A failed ERP connection rolls back settings and
+revokes the new token. The helper does not transfer the bootstrap password or
+signing/encryption keys out of the gateway. The actual browser under the existing
+ERP account shows Connected and retains project-scoped device access at revision
+38. A fresh management page has no script errors. An existing tab recorded
+transient Socket.IO polling failures during rollout; fresh-page and authenticated
+WebSocket acceptance passed after service recovery.
+
+Final authenticated tests on both LAN and saved cloud IP passed login,
+Secure+HttpOnly session, QUERY, escaped-space CRM links, invalid-CSRF rejection,
+Socket.IO and logout. No business records were created. The original cloud staff
+site remains HTTP 200. Production counts remain one company, 1,894 accounts,
+three users and zero GL entries, sales/purchase invoices or payments; sixteen
+private backup files remain. Existing users/passwords were not reset.
+
+Agent still owns local HTTPS and certificates; the gateway remains internal at
+contextforge:4444. No separate project TLS proxy or shared wildcard key was
+introduced. Both rollback timers are inactive and the deployment timer is
+disabled; temporary authority is restored to exactly inspect (revision 38).
+
+**Container and ERP management integration are accepted. There are currently zero
+registered tools: ERP tool registration, a public MCP binding and ChatGPT
+connection/authorization are not configured by this change.**

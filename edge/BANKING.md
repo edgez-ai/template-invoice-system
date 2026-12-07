@@ -14,13 +14,23 @@ Transaction. It does not initiate payments or automatically create GL vouchers.
 
 ## Configure a Sandbox application first
 
-Open **Enable Banking Settings** as System Manager. Enter the application ID
+Open **Enable Banking** from the ERP home application grid as System Manager,
+or search for **Enable Banking Settings**. Both the Apps screen and Desktop Icons
+mode include this restricted entry, linking directly to the settings page.
+It is not an anonymous/public administration endpoint. Enter the application ID
 and register this exact URL in the provider application's Redirect URLs, while
 retaining any existing URLs:
 
 ```
 https://<ERP hostname>/api/method/enable_banking.onboarding.callback
 ```
+
+For **Parent Bank GL Account**, reuse the BAS bank group rather than rebuilding
+the chart. The bundled BAS 2024 numbered chart marks the 193 business-bank parent
+as `Bank`. Image migrations also repair existing Sweden/SEK charts conservatively:
+exactly one active Bank leaf 1930, its original BAS 193 parent with no existing
+type, and only Bank leaf children. Custom names/types, mixed children and ambiguous
+charts are left for an accountant to review. No accounts or GL entries are created.
 
 Use the existing same-domain HTTPS origin on LAN and public access. A callback
 is reachable without an ERP session, but requires a random, expiring, single-use

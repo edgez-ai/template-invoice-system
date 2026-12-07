@@ -618,3 +618,16 @@ retained and automatic sync is off. Twelve private backup files exist after the
 latest backup/retention run. Temporary authority is exactly inspect at revision
 48; the permission timer is inactive and disabled. No production application
 callback, key, bank consent or account mapping was changed by this acceptance.
+
+## Bank chart defaults and visible entry — image acceptance
+
+ERP fork `98aeb200f00c9a9ea94934a33b0787c9d86804dc` passed native ARM64
+workflow `47898077057` and published the digest pinned in `edge/image.json`.
+24 Sweden unit tests and 122 provider-mocked banking tests passed. The disposable
+Frappe stack verified that the fresh BAS chart exposes the 193 bank parent, an
+old blank parent is repaired on repeated migration without creating accounts,
+and the Enable Banking app/desktop entry is limited to System Manager. Its SVG
+was fetched through the real frontend. Existing HR/CRM/ContextForge upgrade and
+asset checks passed. These checks do not authorize a production bank or fetch
+real transactions. The running site's existing parent was independently fixed;
+this image acceptance does not claim that Jetson has upgraded to the new image.

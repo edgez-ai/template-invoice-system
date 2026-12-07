@@ -42,6 +42,7 @@ change('src/auth/AuthContext.tsx','window.location.href = "/app/login";','window
 change('src/pages/Login.tsx','window.location.href = `/auth/sso/login?next=${encodeURIComponent(returnTo)}`;','window.location.href = mounted(`/auth/sso/login?next=${encodeURIComponent(returnTo)}`);')
 change('src/api/servers.ts','authWindow.location.href = `/oauth/authorize/${validId}?popup=true&nonce=${encodeURIComponent(nonce)}`;','authWindow.location.href = mounted(`/oauth/authorize/${validId}?popup=true&nonce=${encodeURIComponent(nonce)}`);')
 change('server/src/routes/proxy/oauth-callback-url.ts','${resolvePublicOrigin(request)}/oauth/callback','${resolvePublicOrigin(request)}/contextforge/oauth/callback')
+(root/'.dockerignore').write_text((root/'.dockerignore').read_text()+'\n!LICENSE\n')
 # Runtime uses the upstream session and CSRF implementation unchanged. Only the
 # existing ERP frontend rebases response cookie paths and redirects.
 p=root/'Dockerfile'

@@ -140,5 +140,90 @@ isolated upgrade tests in
 [run 47789244270](https://github.com/edgez-ai/erpnext/actions/runs/47789244270)
 have passed: an existing full-BAS company/accounts remain unchanged, database
 backup is retained, HRMS/CRM doctypes and SPA assets exist, and a second initializer
-run succeeds. Publishing, production migration and browser HR/CRM acceptance are
-still in progress. No manual app download or install has occurred on the Jetson.
+run succeeds. That first check inspected built SPA HTML but did not request its
+referenced resources through Nginx. Production browser acceptance caught missing
+HRMS/CRM public-asset symlinks: CRM's entry script returned 404. The subsequent
+image fix links both apps' public directories before building and adds HTTP
+checks for every app script, module preload and stylesheet referenced by the
+built pages. No manual app download or install has occurred on the Jetson.
+
+## Declarative limits and GitHub connection follow-up (7 December)
+
+Platform `f435d021da5bfc7075c0babc21638ef4fa87146a` adds generic optional domain
+rate configuration (default 120, valid range 1–60,000) and explicitly accepts
+QUERY. It does not hardcode an ERPNext domain or a 1,200-request platform default.
+The invoice definition declares its own eight methods and 1,200 limit; the
+installer checks the returned configuration and rejects silently dropped values.
+The five infrastructure tests and syntax check passed.
+[Release 47790526670](https://github.com/edgez-ai/edge-platform/actions/runs/47790526670)
+passed all tests and published the image. All four gateway replicas run that
+revision. The resulting local binding is approved with rate 1,200, QUERY, the
+frontend service on port 8080, a 50 MiB body limit and a 120-second timeout.
+
+Native API `7fde8b7c49e69b418866ab5997ba2478bd408ff6` also fixes refresh of
+expiring GitHub App user tokens stored as non-personal installations. SQL-backed
+tests cover concurrent rotation, refusal and transient failures for both OAuth
+families. Refusal retains the family marker so repository reads cannot fall back
+to broader App-only access.
+[Release 47797467860](https://github.com/edgez-ai/edge-platform/actions/runs/47797467860)
+passed, and the published image digest is
+`sha256:ff3cfe09e2a2f6fb70ef2fbbafb5f48226727c524029cbd7374f38d35834fe89`.
+Both production API replicas run this revision. An authenticated Chrome session
+read the authorized repository, branch and exact template commit successfully;
+an anonymous installations request still returned 401 `general_unauthorized_scope`.
+Production credentials were not artificially expired to force refresh; that
+failure path was exercised by the SQL integration tests.
+
+## HR/CRM production acceptance (7 December)
+
+The final fork source is `aba90b1a372a5d28e5f6c5ae42219888de6bd60e`, pinned by
+template deployment commit `bc9ff9fd942a60ce5a7b7795e798860c1eb61c68` on
+`codex/jetson-erpnext`. [ARM64 release 47801126187](https://github.com/edgez-ai/erpnext/actions/runs/47801126187)
+passed the 20 Swedish export tests, existing-company upgrade/backup/rerun tests,
+real GL-to-SIE integration and Nginx HTTP checks for the HRMS/CRM SPA resources.
+Its published immutable image is
+`docker.io/jasonhao123/erpnext:sha-aba90b1a372a5d28e5f6c5ae42219888de6bd60e@sha256:8c20012d25b78ecfd239d7988ab871f763d0b5d268b609221370e8107b46a5b6`.
+Docker Hub advertises only `linux/arm64` for this image; the actual Jetson image
+inspection also reports ARM64 and the exact fork revision. The registered Gitlink
+and matching image/source metadata passed `edge/prepare-build.sh`; the five
+infrastructure tests and syntax checks passed after updating the pin.
+
+Deployment used the production Console's authorized repository/branch workflow,
+the unique `jetson1` server (ID 4), and no selected cloud resources. Existing ERP
+application processes were stopped before the image-owned init job backed up
+the database and public/private files, then migrated the existing site. The job
+exited 0, all application services started, and Console reported Running for the
+exact template commit above. An earlier attempt was canceled by approving the
+domain while Compose was still active: agent policy updates cancel active
+operations. Initialization finished safely, and retry completed. Later upgrades
+must reconcile/approve policy before starting Compose, then restore temporary
+permissions after deployment has finished.
+
+Read-only production checks after the final upgrade found the same company hash,
+one company, 1,894 accounts, three users and zero GL entries, sales/purchase
+invoices or payments. Frappe, ERPNext, Sweden, HRMS and CRM are installed;
+maintenance mode is off and both image upgrades' database/files backups remain
+in the existing private site volume. No production financial or HR/CRM business
+records were created by these checks.
+
+Actual authenticated Chrome acceptance loaded the HR employee list, CRM home,
+lead list and deal list without permission popups or browser script errors.
+The CRM's optional email onboarding was skipped with telemetry left unchecked;
+no mailbox, import or team invitation was configured. The previously missing
+CRM entry script now returns HTTP 200 `application/javascript` publicly. Cloud
+`https://invoice.edgez.ai/` still returns HTTP 200. The application remains at
+`https://invoice-52d6e3de-erpnext.edge.edgez.biz/`, with HR in the launcher and CRM
+at `/crm`. The local domain binding retains QUERY and 1,200 requests/minute.
+Temporary deploy/admin authority was restored to exactly `inspect` (revision 32),
+and the durable fallback rollback timer was stopped and disabled.
+
+This verifies deployment and module navigation, not Swedish payroll setup,
+production business workflows, an accountant's acceptance or a restore drill.
+Swedish localization remains the documented BAS 2024/VAT/invoice/SIE 4i scope;
+bank/tax integrations and Swedish payroll rules are not configured.
+The existing Jetson agent still rejects percent-encoded paths: a read-only
+request to the CRM UI's `/crm/data-import/doctype/CRM%20Lead` link returned
+HTTP 400 `noncanonical path`. Therefore CRM import/deep-link compatibility is a
+remaining agent limitation; successful list navigation does not validate those
+paths or every business workflow. No agent path-validation rules were weakened
+as part of the image upgrade.

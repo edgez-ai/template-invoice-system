@@ -189,6 +189,12 @@ Use the app launcher for HR/People and `/crm` for CRM. Existing Frappe roles gov
 access; installation creates no extra user, employee, payroll or CRM business record.
 Swedish payroll rules and bank/tax interfaces are not part of this localization.
 
+The currently deployed Jetson agent rejects percent-encoded URL paths. For
+example, CRM's `/crm/data-import/doctype/CRM%20Lead` link returns HTTP 400
+`noncanonical path` before reaching Frappe. The verified module home/list pages
+work, but encoded import/deep-link paths require an agent compatibility fix;
+this image does not bypass the agent's path validation.
+
 ## Verification
 
 ```sh

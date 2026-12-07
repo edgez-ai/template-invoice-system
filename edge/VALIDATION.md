@@ -588,3 +588,33 @@ Sandbox for future tests. Encrypted Sandbox settings remain available in ERP;
 automatic synchronization stays disabled. Config form GET/POST responses both
 report the configured-key flag as integer 1; Frappe's read-only visual checkbox
 uses the `disabled-selected` formatter class rather than a native checked input.
+
+## Final synchronization-route protection and recovery acceptance
+
+Fork `a6baca7efa76f14f54df7e8419c2ff194328c1b0` also requires POST on the
+three refresh/sync wrappers in `enable_banking.sync`. Its
+[ARM64 CI](https://github.com/edgez-ai/erpnext/actions/runs/47891463252)
+passed the 20 Sweden and 122 banking tests plus real authenticated HTTP checks
+that GET cannot start any of these three mutations. Console deployed template
+`b31b46811fd34873c9bd4394991e783cf03c248b`; final ERP image digest is
+`sha256:85fdac532a9e03c182799113f807aeac1e6b41b4cb85bcb818487cb62018b61d`.
+Backup/migration exited 0 and Console reported Running.
+
+The owner observed `approved container unavailable` during the deliberately
+quiesced ERP rollout. Direct inspection confirmed the host and Agent had not
+stopped: the host had been up for 23 days and Agent for four hours. ERP application
+workers resumed after migration. Refreshing the owner's actual error tab restored
+the Bank Account page, and the settings page opened normally. A subsequent
+owner-requested browser click on Sync Now visibly returned `Queued 0 account(s).`:
+the test connections had been revoked/removed, leaving no authorized mapped
+accounts. This was not a completed production import.
+
+Independent LAN/public-IP probes passed the three bank GET denials, configured-key
+status and active Sandbox configuration after upgrade. ERP login, Secure/HttpOnly
+session, QUERY, escaped CRM paths, CSRF rejection and authenticated WebSocket also
+passed on both paths. Final counts remain one company, 1,894 accounts, three users
+and zero Bank Accounts, Bank Transactions and GL Entries. Sandbox encryption is
+retained and automatic sync is off. Twelve private backup files exist after the
+latest backup/retention run. Temporary authority is exactly inspect at revision
+48; the permission timer is inactive and disabled. No production application
+callback, key, bank consent or account mapping was changed by this acceptance.

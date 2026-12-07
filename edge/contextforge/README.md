@@ -24,8 +24,7 @@ PostgreSQL and shared Redis separately instead of scaling this SQLite container.
 The gateway listens internally on `contextforge:4444`; it publishes no host
 ports. ERP uses its backend connection through EdgeZ Control. The external ERP
 HTTPS listener and certificates still belong to Agent. This change does not add
-another HTTPS listener or export the platform wildcard private key. No public
-ContextForge/ChatGPT MCP route is created by adding this container.
+another HTTPS listener or export the platform wildcard private key. No independent public host port or ChatGPT MCP route is created by adding this container.
 
 Authentication remains enabled for REST and MCP. The bootstrap admin is
 `admin@example.com` with a generated password; there is no shared default
@@ -62,51 +61,56 @@ nor signing/encryption keys leave the gateway container. The script prints only
 connection status and a tool count. Subsequent credential rotation is deliberate
 through the ERP configuration form, rather than silently replacing a user's key.
 
-### Native administrator interface in ERP
+### ContextForge Web UI in ERP
 
-System Managers can open the separate **ContextForge** ERP app entry. The native
-UI is served at `/contextforge/` through the existing ERP frontend, with an ERP
-role/session check on every request. It uses the same Agent-owned application
-HTTPS endpoint and does not publish a gateway port or another TLS proxy.
-Anonymous users, non-administrators and a gateway cookie without an authorized
-ERP session are denied. Gateway downtime does not prevent ERP Nginx startup.
+The maintained successor React Web UI/BFF is a separate ARM64 container; see
+[its build and runtime guide](../contextforge-web-ui/README.md). The bundled
+legacy admin UI is disabled rather than hiding its retirement banner. Open the
+separate **ContextForge** application on the ERP homepage/app switcher, at
+`/desk/contextforge`. The lightweight `edgez_contextforge` Frappe app owns that
+first-level entry; EdgeZ Control remains a separate device/status application.
+Both entries are restricted to **System Manager**, with backend checks as well.
 
-The device owner provisions the bootstrap administrator with `configure-ui.py
---compose-project <assigned-project>`, run on the assigned Docker host. It checks
-the native password and transfers it entirely within the device using captured
-pipes into Frappe's encrypted Password storage. This is application-managed
-storage using the site's encryption key, not an external Vault/KMS. Protect the
-site encryption key and its backups. The script refuses conflicting existing
-credentials; subsequent password rotations must deliberately update both sides.
+The device owner provisions the managed native administrator with
+`configure-ui.py --compose-project <assigned-project>`, run on the assigned
+Docker host. It checks the native password, then transfers it entirely within
+the device using captured pipes into Frappe's encrypted Password storage. This
+is application-managed storage using the site's encryption key, not an external
+Vault/KMS. Protect the site encryption key and its backups. The script refuses
+conflicting existing credentials. If rotating the native administrator password,
+update its managed encrypted ERP value through a controlled server-side
+procedure as well; the bootstrap file is not a password reset mechanism.
 No password is exported to the operator's computer, embedded in a URL, returned
-in an ERP API response or logged. The default email is `admin@example.com` and
-the password is independently generated on first gateway boot.
+in an ERP API response or logged. The default native email is `admin@example.com`
+with an independently generated password, separate from the ERP login.
 
-Opening the ERP entry exchanges the managed credentials over the private stack
-network for native session cookies. The browser receives a Secure, HttpOnly,
-SameSite Strict, one-hour JWT cookie scoped to `/contextforge` and a matching
-CSRF cookie. Native authentication and CSRF validation remain enabled. ERP
-logout or loss of the System Manager role blocks subsequent proxy requests.
+Opening the ERP entry exchanges those managed credentials with the private BFF.
+The gateway API JWT stays server-side in the BFF's dedicated Redis; the browser
+receives only opaque `bff_sid` and CSRF-secret cookies, Secure, HttpOnly and scoped
+to `/contextforge/`. Session SameSite is Lax and CSRF-cookie SameSite is Strict,
+following the maintained BFF. The SPA gets a derived CSRF token from the session
+endpoint; it never reads the secret cookie. Redis/cookie lifetime follows the
+upstream JWT expiry (currently the gateway's default 20 minutes); ERP's initial
+cookie lifetime is capped at one hour and never exceeds the returned BFF expiry.
+Use **Connect** to re-establish an expired gateway session through ERP.
+
+Every proxied UI/API request still independently requires an authorized ERP
+System Manager session. ERP logout/role revocation denies subsequent requests;
+open streams retain the existing Agent timeout bound. Only BFF cookies reach
+its server; ERP session cookies stay with ERP. The gateway publishes no host
+ports, and the existing ERP frontend composes the authenticated path without
+adding another TLS proxy container. Agent still owns device HTTPS/certificates.
+The cloud management proxy preserves narrower application cookie scopes.
+
 All ERP System Managers have native gateway administrator rights through a
 shared managed account: ERP records who opens a session, while native actions
 are attributed to that shared account. This is not per-user native SSO/audit.
-Only gateway cookies are forwarded to the gateway; ERP cookies stay with ERP.
+External OIDC/SSO and public ChatGPT MCP authorization are not configured.
+The existing tools.read status token remains independent; no ERP tools are
+registered or financial/HR API permissions granted by exposing the UI.
 
-The device management UI/API remains a separate LAN-only listener. Its source
-restriction uses the actual TCP peer and ignores forwarded IP headers, alongside
-existing administrator/project credentials. Do not expose that listener through
-a public proxy that hides clients behind a private source address. The signed
-cloud tunnel retains its independent policy checks.
-
-For this pinned Frappe version, both the Apps hook entries and explicit standard
-desktop-icon fixtures ship in the ERP image. The existing icon-grid homepage
-needs those fixtures to show two entries from one installed Frappe app; the
-image-owned migration imports them and checks both administrator-only icons.
-The gateway image also removes a stale upstream animation stylesheet reference
-(the animations already exist in Tailwind) and resolves Vite lazy preloads next
-to the executing module so the `/contextforge` prefix is preserved.
-
-Upstream's bundled v1.1.2 native admin UI displays a retirement notice for
-27 January 2027, pointing to its separate successor web UI. The notice remains
-visible. This integration does not hide that lifecycle limitation or claim to
-have deployed the successor UI. Plan that migration before upstream support ends.
+The direct device management listener remains LAN/loopback-only and requires
+its existing administrator or paired project credential. Its source check uses
+the actual TCP peer and ignores forwarded IP headers. Do not put an Internet
+proxy/NAT that masks remote clients as private peers in front of this listener.
+The signed cloud management tunnel retains its independent local policy checks.

@@ -4,7 +4,7 @@ x-edgez:
   mode: stack
   definition: edge/stack.json
   infrastructure: infra/edge.json
-  image: ghcr.io/edgez-ai/erpnext:sha-381aa3eaaf103bbf1efd46ae6f17792eab3fa843@sha256:7af641d7e1994903ea256800585f3823c3bb3b4acfa1331e6c854570abab1cd8
+  image: ghcr.io/edgez-ai/erpnext:sha-49fe8acd7b130d06157934ff06619265ed0c26aa@sha256:66b04c0d0eff44accbae51322c22f92901da1d7af612bb5e18f1ff562ab787d8
 
 x-erpnext: &erpnext
   image: ${ERPNEXT_IMAGE:?Set the reviewed fork ARM64 image tag or digest}
@@ -198,7 +198,7 @@ services:
       ALLOWED_ORIGINS: '["${ERPNEXT_PUBLIC_URL}"]'
       X_FRAME_OPTIONS: SAMEORIGIN
       COOKIE_SAMESITE: strict
-      MCPGATEWAY_UI_ENABLED: 'true'
+      MCPGATEWAY_UI_ENABLED: 'false'
       MCPGATEWAY_ADMIN_API_ENABLED: 'true'
       SECURE_COOKIES: 'true'
       # Only internal stack peers can connect; frontend overwrites forwarded headers.
@@ -221,7 +221,48 @@ services:
       timeout: 8s
       retries: 12
 
+  contextforge-ui-redis:
+    image: redis:6.2.21-alpine@sha256:d0d3a0cff409bcea8197b93963b2464bc327418742b0a468b97383df402270fd
+    platform: linux/arm64
+    restart: unless-stopped
+    command: [redis-server, --appendonly, 'yes']
+    volumes:
+      - contextforge-ui-redis-data:/data
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  contextforge-ui:
+    image: ${CONTEXTFORGE_WEB_UI_IMAGE:?Set the reviewed ARM64 ContextForge Web UI image}
+    platform: linux/arm64
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: '3000'
+      CONTEXTFORGE_URL: http://contextforge:4444
+      REDIS_URL: redis://contextforge-ui-redis:6379/0
+      REDIS_KEY_PREFIX: invoice-contextforge-ui
+      SESSION_TTL_SECONDS: '3600'
+      COOKIE_SECURE: 'true'
+      PUBLIC_ORIGIN: ${ERPNEXT_PUBLIC_URL:?Set the external HTTPS origin}
+      TRUST_PROXY: 'false'
+      SSO_ENABLED: 'false'
+      LOG_LEVEL: warn
+    depends_on:
+      contextforge: {condition: service_healthy}
+      contextforge-ui-redis: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      start_period: 30s
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
 volumes:
+  contextforge-ui-redis-data:
   contextforge-data:
   credentials:
   db-data:

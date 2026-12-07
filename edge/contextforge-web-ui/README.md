@@ -1,0 +1,54 @@
+# ContextForge successor Web UI
+
+This packages the maintained [ContextForge Web UI](https://github.com/contextforge-org/contextforge-web-ui)
+release **v0.3.2**, upstream commit `48fa90958f18655ec4a18ecfa3398308f7f69a2d`.
+The gateway API remains the separately packaged current stable v1.1.2. The UI
+upstream documents an API v1.1.1 schema; our real-gateway/browser checks validate
+its password login, session, CSRF and basic read flows against v1.1.2, rather
+than assuming every optional integration is configured.
+
+`image.json` records the immutable native ARM64 image, upstream/root source
+revisions and CI run. The workflow checks out that exact upstream source,
+applies the reviewable `patch.py`, and uses the upstream multi-stage Dockerfile
+with its digest-pinned Red Hat Node.js image. Production runtime contains the
+built React SPA and Fastify BFF, not a development server. Apache license and
+bundled third-party notices are retained. The existing public
+`invoice-contextforge` package is reused with `web-ui-sha-*` tags; no additional
+organization visibility setting or registry credential on Jetson is required.
+
+The prefix patch keeps the public SPA, browser history/deep reloads, login and
+API requests under `/contextforge/`, without weakening upstream session or CSRF
+validation. The frontend and BFF retain their original logical routes after
+the existing ERP Nginx frontend removes that prefix. Cookie paths and relative
+redirects are rebased there; the server's OAuth callback URL reports the same
+public prefix. External OAuth providers/SSO are not configured or accepted by
+these basic read-flow tests.
+
+The BFF listens only on `contextforge-ui:3000`; gateway API is
+`contextforge:4444`. `contextforge-ui-redis` is an isolated Redis instance using
+the pinned Redis >=6.2 commands supported by the upstream session store. Its
+AOF data has its own persistent volume. Neither service publishes a host port
+or mounts ERP credentials/site volumes. Set the deployment's exact HTTPS origin
+(without a trailing slash) as `PUBLIC_ORIGIN`; production uses Secure cookies and
+real Redis, so the upstream refuses an unsafe in-memory production fallback.
+Back up the BFF session Redis as sensitive runtime data, or deliberately let
+sessions expire; do not export active bearer tokens to an operator computer.
+
+The independent `edgez_contextforge` app baked into the ERP image provides the
+**first-level** System Manager-only launcher. Its server-side bridge reads the
+native gateway administrator from encrypted Frappe Password storage and calls
+BFF login internally. The browser receives opaque HttpOnly BFF cookies, not the
+API JWT or the administrator password. The JWT remains in private session Redis.
+The current native JWT expiry is 20 minutes; the BFF session cannot outlive it.
+The original ERP login, paired device credential and read-only inventory token
+are separate and unchanged. See [the authorization guide](../contextforge/README.md#contextforge-web-ui-in-erp)
+for the deliberate shared-native-account audit boundary.
+
+The CI runs on native ARM64, builds the real SPA/BFF and uses Chromium against a
+real gateway and Redis to check login, prefixed API/assets/navigation, deep-link
+reload, opaque sessions and missing-CSRF rejection. A second instance verifies
+production Secure/HttpOnly cookies. The HTTP/non-Secure instance exists only for
+disposable CI browser tests; deployment explicitly uses HTTPS and Secure cookies.
+The ERP image CI separately checks migration from the old nested Page, retained
+encrypted credentials, two distinct administrator app entries, prefixed assets,
+ERP-session gating and BFF-cookie/forged-identity denial.

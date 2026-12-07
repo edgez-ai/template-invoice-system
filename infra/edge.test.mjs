@@ -28,6 +28,7 @@ test("declarative stack and frontend route use the same domain and project", asy
   assert.equal(calls[1].body.stack.services.contextforge.environment.APP_DOMAIN,result.url);
   assert.deepEqual(JSON.parse(calls[1].body.stack.services.contextforge.environment.ALLOWED_ORIGINS),[result.url]);
   assert.equal(calls[1].body.stack.services.contextforge.environment.APP_ROOT_PATH,'/contextforge');
+  assert.equal(calls[1].body.stack.services['contextforge-ui'].environment.PUBLIC_ORIGIN,result.url);
   assert.equal(calls[2].body.domain,new URL(result.url).hostname);
   assert.equal(calls[2].body.service,"frontend");
   assert.equal(calls[2].body.definitionName,"erpnext");
@@ -76,4 +77,22 @@ test('ContextForge keeps its credentials and database isolated from ERP and host
   assert.ok(!('ports' in gateway));
   assert.ok(!JSON.stringify(gateway).includes('JWT_SECRET_KEY'));
   assert.ok(!stack.services.backend.depends_on.contextforge, 'Gateway outage must not prevent ERP startup');
+});
+
+test('successor UI uses a private BFF and isolated persisted session Redis',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const stack=JSON.parse(readFileSync(path.join(source,'edge/stack.json'),'utf8'));
+ const ui=stack.services['contextforge-ui'];
+ assert.match(ui.image,/^ghcr\.io\/edgez-ai\/invoice-contextforge:web-ui-sha-[a-f0-9]{40}@sha256:[a-f0-9]{64}$/);
+ assert.equal(ui.platform,'linux/arm64');
+ assert.equal(ui.environment.COOKIE_SECURE,'true');
+ assert.equal(ui.environment.NODE_ENV,'production');
+ assert.equal(ui.environment.CONTEXTFORGE_URL,'http://contextforge:4444');
+ assert.equal(ui.environment.REDIS_URL,'redis://contextforge-ui-redis:6379/0');
+ assert.ok(!ui.volumes&&!ui.ports);
+ assert.deepEqual(stack.services['contextforge-ui-redis'].volumes,['contextforge-ui-redis-data:/data']);
+ assert.ok(!stack.services['contextforge-ui-redis'].ports);
+ assert.equal(stack.services.contextforge.environment.MCPGATEWAY_UI_ENABLED,'false');
+ assert.ok(!stack.services.backend.depends_on['contextforge-ui']);
+ assert.ok(!stack.services.frontend.depends_on['contextforge-ui']);
 });

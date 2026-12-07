@@ -259,7 +259,7 @@ paths. A hosts mapping is machine specific and does not configure your router.
 The separate **ContextForge** app entry opens its native administrator UI inside
 ERP for System Managers. Provision its managed administrator on the assigned
 Docker host using `contextforge/configure-ui.py`; see
-[the gateway access guide](contextforge/README.md#native-administrator-interface-in-erp)
+[the gateway access guide](contextforge/README.md#contextforge-web-ui-in-erp)
 for encrypted storage, session lifetime and shared-account audit boundaries.
 This native administrator interface is distinct from a ChatGPT MCP connection.
 Agent's direct management UI/API is LAN-only and continues to require pairing

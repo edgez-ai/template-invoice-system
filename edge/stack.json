@@ -74,7 +74,7 @@
         "HOST": "0.0.0.0",
         "LOG_LEVEL": "WARNING",
         "MCPGATEWAY_ADMIN_API_ENABLED": "true",
-        "MCPGATEWAY_UI_ENABLED": "true",
+        "MCPGATEWAY_UI_ENABLED": "false",
         "MCP_CLIENT_AUTH_ENABLED": "true",
         "MCP_REQUIRE_AUTH": "true",
         "PLATFORM_ADMIN_EMAIL": "admin@example.com",
@@ -102,6 +102,68 @@
       "restart": "unless-stopped",
       "volumes": [
         "contextforge-data:/data"
+      ]
+    },
+    "contextforge-ui": {
+      "depends_on": {
+        "contextforge": {
+          "condition": "service_healthy"
+        },
+        "contextforge-ui-redis": {
+          "condition": "service_healthy"
+        }
+      },
+      "environment": {
+        "CONTEXTFORGE_URL": "http://contextforge:4444",
+        "COOKIE_SECURE": "true",
+        "HOST": "0.0.0.0",
+        "LOG_LEVEL": "warn",
+        "NODE_ENV": "production",
+        "PORT": "3000",
+        "PUBLIC_ORIGIN": "{{ERPNEXT_PUBLIC_URL}}",
+        "REDIS_KEY_PREFIX": "invoice-contextforge-ui",
+        "REDIS_URL": "redis://contextforge-ui-redis:6379/0",
+        "SESSION_TTL_SECONDS": "3600",
+        "SSO_ENABLED": "false",
+        "TRUST_PROXY": "false"
+      },
+      "healthcheck": {
+        "interval": "10s",
+        "retries": 30,
+        "start_period": "30s",
+        "test": [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+        ],
+        "timeout": "5s"
+      },
+      "image": "ghcr.io/edgez-ai/invoice-contextforge:web-ui-sha-b13c1ff4f95d25f8551682a597595b889e7286a9@sha256:bf4c92838743fcfb97b4b56fec1d6cbf37e6a16f704af9f14b8164c3e8b892a1",
+      "platform": "linux/arm64",
+      "restart": "unless-stopped"
+    },
+    "contextforge-ui-redis": {
+      "command": [
+        "redis-server",
+        "--appendonly",
+        "yes"
+      ],
+      "healthcheck": {
+        "interval": "5s",
+        "retries": 30,
+        "test": [
+          "CMD",
+          "redis-cli",
+          "ping"
+        ],
+        "timeout": "3s"
+      },
+      "image": "redis:6.2.21-alpine@sha256:d0d3a0cff409bcea8197b93963b2464bc327418742b0a468b97383df402270fd",
+      "platform": "linux/arm64",
+      "restart": "unless-stopped",
+      "volumes": [
+        "contextforge-ui-redis-data:/data"
       ]
     },
     "create-site": {
@@ -317,6 +379,7 @@
   },
   "volumes": {
     "contextforge-data": {},
+    "contextforge-ui-redis-data": {},
     "credentials": {},
     "db-data": {},
     "logs": {},

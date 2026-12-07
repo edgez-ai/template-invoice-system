@@ -19,6 +19,8 @@ for name, original in raw["services"].items():
     if original.get("ports") and name != "frontend":
         raise ValueError("Only the standalone frontend may publish a port")
     service = {key: value for key, value in original.items() if key in allowed}
+    if "CONTEXTFORGE_WEB_UI_IMAGE" in service["image"]:
+        service["image"] = json.loads(Path("edge/contextforge-web-ui/image.json").read_text())["image"]
     if "CONTEXTFORGE_IMAGE" in service["image"]:
         service["image"] = json.loads(Path("edge/contextforge/image.json").read_text())["image"]
     if "ERPNEXT_IMAGE" in service["image"]:

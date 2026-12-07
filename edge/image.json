@@ -1,17 +1,18 @@
 {
-  "image": "ghcr.io/edgez-ai/erpnext:sha-381aa3eaaf103bbf1efd46ae6f17792eab3fa843@sha256:7af641d7e1994903ea256800585f3823c3bb3b4acfa1331e6c854570abab1cd8",
+  "image": "ghcr.io/edgez-ai/erpnext:sha-49fe8acd7b130d06157934ff06619265ed0c26aa@sha256:66b04c0d0eff44accbae51322c22f92901da1d7af612bb5e18f1ff562ab787d8",
   "platform": "linux/arm64",
   "source": "https://github.com/edgez-ai/erpnext",
-  "revision": "381aa3eaaf103bbf1efd46ae6f17792eab3fa843",
-  "run": "https://github.com/edgez-ai/erpnext/actions/runs/47857387224",
+  "revision": "49fe8acd7b130d06157934ff06619265ed0c26aa",
+  "run": "https://github.com/edgez-ai/erpnext/actions/runs/47867537353",
   "tests": {
     "sweden": 20,
-    "bootstrap": "MariaDB, Redis, ERPNext site, Sweden app, web ping, full BAS chart, repeatable VAT setup and real GL-to-SIE export; existing-company HRMS/CRM upgrade, backup, repeat run and SPA assets; Nginx HTTP checks for SPA scripts, module preloads and stylesheets; EdgeZ Control page, admin-only settings and Guest denial; managed native ContextForge session, cookie scope, iframe policy, prefixed static resources and tools; ERP session/role gate, Guest and forged identity denial; separate standard desktop icons survive repeat migration and reject Guest visibility"
+    "bootstrap": "MariaDB/Redis/site bootstrap; 20 Sweden tests and real GL-to-SIE export; retained company/accounts, HRMS/CRM migration and SPA assets; upgrade from legacy nested Page to independent ContextForge module, retained encrypted managed credential, two distinct System Manager desktop/app entries; real React/BFF session, prefixed assets/tools, opaque Secure HttpOnly cookies, CSRF/origin denial and ERP-session gate"
   },
   "apps": {
     "hrms": "16.60.2",
     "crm": "16.7.0",
-    "edgez_control": "0.1.0"
+    "edgez_control": "0.1.0",
+    "edgez_contextforge": "0.1.0"
   },
   "recipe": "edgez/control.Dockerfile (accepted ARM64 runtime; control-only Python update)"
 }

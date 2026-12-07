@@ -1,0 +1,79 @@
+name: ContextForge Web UI Jetson ARM64
+on:
+  push:
+    branches: [codex/jetson-erpnext]
+    paths: [edge/contextforge-web-ui/**, .github/workflows/contextforge-web-ui.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+concurrency:
+  group: contextforge-web-ui-arm64
+  cancel-in-progress: false
+jobs:
+  ui:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: contextforge-org/contextforge-web-ui
+          ref: 48fa90958f18655ec4a18ecfa3398308f7f69a2d
+          path: upstream-ui
+          persist-credentials: false
+      - run: python3 edge/contextforge-web-ui/patch.py upstream-ui
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: upstream-ui/package-lock.json
+      - name: Install browser test dependencies
+        working-directory: upstream-ui
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Build native ARM64 UI and BFF from fixed upstream
+        run: |
+          test "$(uname -m)" = aarch64
+          echo "IMAGE=ghcr.io/edgez-ai/invoice-contextforge:web-ui-sha-$GITHUB_SHA" >> "$GITHUB_ENV"
+          docker build --build-arg VCS_REF="$GITHUB_SHA" -t "ghcr.io/edgez-ai/invoice-contextforge:web-ui-sha-$GITHUB_SHA" upstream-ui
+      - name: Verify real gateway authentication and prefixed browser flows
+        run: |
+          docker network create ui-test
+          docker run -d --name ui-redis --network ui-test redis:6.2.21-alpine@sha256:d0d3a0cff409bcea8197b93963b2464bc327418742b0a468b97383df402270fd
+          docker run -d --name ui-gateway --network ui-test \
+            -e DATABASE_URL=sqlite:////data/contextforge.db -e GUNICORN_WORKERS=1 \
+            -e PLATFORM_ADMIN_EMAIL=admin@example.com -e MCPGATEWAY_UI_ENABLED=false \
+            -e MCPGATEWAY_ADMIN_API_ENABLED=true -e AUTH_REQUIRED=true \
+            -e MCP_CLIENT_AUTH_ENABLED=true -e MCP_REQUIRE_AUTH=true \
+            ghcr.io/edgez-ai/invoice-contextforge:sha-e74156b5f86df1fb6a7f291e5ff96a97fe6a618c@sha256:4f70363b5558717539afd31d1cc79c1e20295d2cdb73caa648d16c166ac6b597
+          for i in $(seq 1 60); do docker exec ui-gateway python3 -c "import httpx;httpx.get('http://127.0.0.1:4444/health').raise_for_status()" && break || sleep 2; done
+          docker run -d --name ui-app --network ui-test -p 127.0.0.1:3000:3000 \
+            -e CONTEXTFORGE_URL=http://ui-gateway:4444 -e REDIS_URL=redis://ui-redis:6379/0 \
+            -e COOKIE_SECURE=false -e NODE_ENV=test -e PUBLIC_ORIGIN=http://127.0.0.1:8089 "$IMAGE"
+          docker run -d --name ui-secure --network ui-test -p 127.0.0.1:3001:3000 \
+            -e CONTEXTFORGE_URL=http://ui-gateway:4444 -e REDIS_URL=redis://ui-redis:6379/1 \
+            -e COOKIE_SECURE=true -e NODE_ENV=production -e PUBLIC_ORIGIN=https://ci.example.invalid "$IMAGE"
+          curl --retry 30 --retry-all-errors --retry-delay 2 -fsS http://127.0.0.1:3000/healthz >/dev/null
+          curl --retry 30 --retry-all-errors --retry-delay 2 -fsS http://127.0.0.1:3001/healthz >/dev/null
+          cp edge/contextforge-web-ui/ci-e2e.mjs upstream-ui/edgez-e2e.mjs
+          node upstream-ui/edgez-e2e.mjs
+          test "$(docker image inspect "$IMAGE" --format '{{.Architecture}}')" = arm64
+      - name: Failure diagnostics
+        if: failure()
+        run: |
+          docker logs --tail 40 ui-app || true
+          docker logs --tail 40 ui-secure || true
+      - uses: docker/login-action@4907a6ddec9925e35a0a9e82d7399ccc52663121
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish UI under the already public ContextForge package
+        run: docker push "$IMAGE"
+      - name: Clean disposable test containers
+        if: always()
+        run: docker rm -f ui-app ui-secure ui-gateway ui-redis || true

@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Deterministic v0.3.2 integration patch; upstream source remains SHA-pinned."""
+from pathlib import Path
+import sys
+root = Path(sys.argv[1])
+
+def change(name, old, new, count=1):
+    p = root/name
+    text = p.read_text()
+    assert text.count(old) == count, 'Review upstream change in '+name
+    p.write_text(text.replace(old,new))
+
+(root/'src/edgez-mount.ts').write_text('''// Browser paths stay inside the ERP's authenticated gateway prefix.
+export const MOUNT_PREFIX = "/contextforge";
+export function mounted(path: string): string {
+  if (!path.startsWith("/") || path.startsWith("//")) throw new Error("Invalid local UI path");
+  return MOUNT_PREFIX + path;
+}
+export function logical(path: string): string {
+  return path.startsWith(MOUNT_PREFIX + "/") ? path.slice(MOUNT_PREFIX.length) : path;
+}
+''')
+change('vite.config.ts','  base: "/",','  base: "/contextforge/",')
+imports = {
+ 'src/router/index.tsx': '../edgez-mount',
+ 'src/api/client.ts': '../edgez-mount',
+ 'src/auth/AuthContext.tsx': '../edgez-mount',
+ 'src/pages/Login.tsx': '../edgez-mount',
+ 'src/api/servers.ts': '../edgez-mount',
+}
+for name, module in imports.items():
+ p=root/name
+ used='mounted, logical' if name in ('src/router/index.tsx','src/api/client.ts') else 'mounted'
+ p.write_text('import { '+used+' } from "'+module+'";\n'+p.read_text())
+change('src/router/index.tsx','window.location.pathname + window.location.search','logical(window.location.pathname) + window.location.search',2)
+change('src/router/index.tsx','window.history.replaceState(null, "", safe);','window.history.replaceState(null, "", mounted(safe));')
+change('src/router/index.tsx','window.history.pushState(null, "", safe);','window.history.pushState(null, "", mounted(safe));')
+change('src/api/client.ts','new URL(path, window.location.origin)','new URL(mounted(path), window.location.origin)')
+change('src/api/client.ts','window.location.pathname + window.location.search','logical(window.location.pathname) + window.location.search')
+change('src/api/client.ts','window.location.replace(target);','window.location.replace(mounted(target));')
+change('src/auth/AuthContext.tsx','window.location.href = "/app/login";','window.location.href = mounted("/app/login");')
+change('src/pages/Login.tsx','window.location.href = `/auth/sso/login?next=${encodeURIComponent(returnTo)}`;','window.location.href = mounted(`/auth/sso/login?next=${encodeURIComponent(returnTo)}`);')
+change('src/api/servers.ts','authWindow.location.href = `/oauth/authorize/${validId}?popup=true&nonce=${encodeURIComponent(nonce)}`;','authWindow.location.href = mounted(`/oauth/authorize/${validId}?popup=true&nonce=${encodeURIComponent(nonce)}`);')
+change('server/src/routes/proxy/oauth-callback-url.ts','${resolvePublicOrigin(request)}/oauth/callback','${resolvePublicOrigin(request)}/contextforge/oauth/callback')
+# Runtime uses the upstream session and CSRF implementation unchanged. Only the
+# existing ERP frontend rebases response cookie paths and redirects.
+p=root/'Dockerfile'
+p.write_text(p.read_text()+'''\nCOPY --chown=1001:0 LICENSE /licenses/contextforge-web-ui-LICENSE
+ARG VCS_REF
+LABEL org.opencontainers.image.source="https://github.com/edgez-ai/template-invoice-system" \\
+      org.opencontainers.image.revision="${VCS_REF}" \\
+      ai.edgez.contextforge.ui.version="0.3.2" \\
+      ai.edgez.contextforge.ui.upstream="48fa90958f18655ec4a18ecfa3398308f7f69a2d"
+''')
+print('Applied fixed-prefix UI router/API/asset integration; upstream auth/CSRF retained')

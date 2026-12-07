@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import {execFileSync} from 'node:child_process';
+import {chromium} from '@playwright/test';
+
+// Disposable CI-only credentials, captured in process memory, never logged.
+const credential=JSON.parse(execFileSync('docker',['exec','ui-gateway','python3','-c',
+ 'import json,pathlib;v=json.loads(pathlib.Path("/data/secrets.json").read_text());print(json.dumps({"email":"admin@example.com","password":v["PLATFORM_ADMIN_PASSWORD"]}))'],{encoding:'utf8'}));
+const origin='http://127.0.0.1:8089';
+const prefix='/contextforge';
+const proxy=http.createServer((req,res)=>{
+ if(!req.url.startsWith(prefix+'/')){res.writeHead(404);res.end();return;}
+ const upstream=http.request('http://127.0.0.1:3000'+req.url.slice(prefix.length),{method:req.method,headers:req.headers},reply=>{
+  const headers={...reply.headers};
+  if(headers['set-cookie'])headers['set-cookie']=headers['set-cookie'].map(v=>v.replace(/Path=\//i,'Path='+prefix+'/'));
+  if(headers.location?.startsWith('/'))headers.location=prefix+headers.location;
+  res.writeHead(reply.statusCode,headers);reply.pipe(res);
+ });
+ upstream.on('error',()=>{res.writeHead(502);res.end();});req.pipe(upstream);
+});
+await new Promise(resolve=>proxy.listen(8089,'127.0.0.1',resolve));
+const browser=await chromium.launch({headless:true});
+try {
+ const context=await browser.newContext();
+ const page=await context.newPage();
+ const escaped=[],errors=[];
+ page.on('request',req=>{const u=new URL(req.url());if(u.origin===origin&&!u.pathname.startsWith(prefix+'/'))escaped.push(u.pathname);});
+ page.on('pageerror',()=>errors.push('browser script error'));
+ await page.goto(origin+prefix+'/app/');
+ await page.getByLabel('Email Address',{exact:true}).fill(credential.email);
+ await page.getByLabel('Password',{exact:true}).fill(credential.password);
+ await page.getByRole('button',{name:'Sign In',exact:true}).click();
+ await page.waitForURL(origin+prefix+'/app/',{timeout:30000});
+ await page.getByRole('button',{name:'Tools',exact:true}).first().click();
+ await page.waitForURL(origin+prefix+'/app/tools');
+ await page.reload();
+ await page.getByRole('button',{name:'Tools',exact:true}).first().waitFor();
+ assert.equal(new URL(page.url()).pathname,prefix+'/app/tools');
+ assert.deepEqual(escaped,[],'SPA navigation/assets/API requests must stay in the application prefix');
+ assert.deepEqual(errors,[],'SPA scripts must execute without runtime errors');
+ // Session and CSRF stay the upstream implementation; the API JWT stays server-side.
+ const session=await context.request.get(origin+prefix+'/auth/session');
+ assert.equal(session.status(),200);
+ const dto=await session.json();assert.ok(dto.user&&dto.csrfToken&&!dto.access_token);
+ const rejected=await context.request.post(origin+prefix+'/api/tools',{data:{name:'not-created'}});
+ assert.equal(rejected.status(),403,'Mutations without the BFF CSRF token must be denied');
+ await context.close();
+ // Same image, production cookie configuration, physically internal HTTP.
+ const secure=await fetch('http://127.0.0.1:3001/auth/login',{method:'POST',headers:{'Content-Type':'application/json','Origin':'https://ci.example.invalid'},body:JSON.stringify(credential)});
+ assert.equal(secure.status,200);
+ for(const name of ['bff_sid','bff_csrf']){
+  const cookie=secure.headers.getSetCookie().find(c=>c.startsWith(name+'='));
+  assert.ok(cookie?.includes('Secure')&&cookie.includes('HttpOnly'),'Production BFF cookies must be Secure and HttpOnly');
+ }
+ const secureBody=await secure.json();assert.ok(!secureBody.access_token,'Never return an API JWT to the browser');
+ console.log('New React UI login, prefixed routing/deep reload/assets/API, opaque session, CSRF rejection and production cookies passed');
+} finally {await browser.close();await new Promise(resolve=>proxy.close(resolve));}

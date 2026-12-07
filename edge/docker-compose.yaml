@@ -4,7 +4,7 @@ x-edgez:
   mode: stack
   definition: edge/stack.json
   infrastructure: infra/edge.json
-  image: ghcr.io/edgez-ai/erpnext:sha-b87d6cdf1a7feebb66c281294bc5be8f43e623f0@sha256:af3933ebfa1e9e1505692eabbbecba65a15bdfbf68b43eb84079c51a4d5e4fcd
+  image: ghcr.io/edgez-ai/erpnext:sha-5f3e222d3f1a929e0d9cd7d9d464d3e941f2a273@sha256:c37b4d1df1dc7d99f48411da2ef121208358d9fe09bf3ed3322625e78fe0b572
 
 x-erpnext: &erpnext
   image: ${ERPNEXT_IMAGE:?Set the reviewed fork ARM64 image tag or digest}
@@ -193,6 +193,16 @@ services:
       PORT: '4444'
       DATABASE_URL: sqlite:////data/contextforge.db
       GUNICORN_WORKERS: '1'
+      APP_ROOT_PATH: /contextforge
+      APP_DOMAIN: ${ERPNEXT_PUBLIC_URL:?Set the external HTTPS origin}
+      ALLOWED_ORIGINS: '["${ERPNEXT_PUBLIC_URL}"]'
+      X_FRAME_OPTIONS: SAMEORIGIN
+      COOKIE_SAMESITE: strict
+      MCPGATEWAY_UI_ENABLED: 'true'
+      MCPGATEWAY_ADMIN_API_ENABLED: 'true'
+      SECURE_COOKIES: 'true'
+      # Only internal stack peers can connect; frontend overwrites forwarded headers.
+      FORWARDED_ALLOW_IPS: '*'
       PLATFORM_ADMIN_EMAIL: admin@example.com
       AUTH_REQUIRED: 'true'
       MCP_CLIENT_AUTH_ENABLED: 'true'

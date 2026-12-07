@@ -1,7 +1,7 @@
 {
-  "image": "ghcr.io/edgez-ai/invoice-contextforge:sha-daddbc53bc52803c6a4b7472336e28f838eb3000@sha256:c1cb55961fb07a95ceb9bcab14e6934638127016a0375824cedbe5724eb2e79c",
+  "image": "ghcr.io/edgez-ai/invoice-contextforge:sha-e74156b5f86df1fb6a7f291e5ff96a97fe6a618c@sha256:4f70363b5558717539afd31d1cc79c1e20295d2cdb73caa648d16c166ac6b597",
   "platform": "linux/arm64",
   "upstream": "1.1.2",
-  "revision": "daddbc53bc52803c6a4b7472336e28f838eb3000",
-  "run": "https://github.com/edgez-ai/template-invoice-system/actions/runs/47831647701"
+  "revision": "e74156b5f86df1fb6a7f291e5ff96a97fe6a618c",
+  "run": "https://github.com/edgez-ai/template-invoice-system/actions/runs/47853431539"
 }

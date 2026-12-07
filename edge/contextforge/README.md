@@ -61,3 +61,39 @@ rolled back and the new gateway token is revoked. Neither the bootstrap password
 nor signing/encryption keys leave the gateway container. The script prints only
 connection status and a tool count. Subsequent credential rotation is deliberate
 through the ERP configuration form, rather than silently replacing a user's key.
+
+### Native administrator interface in ERP
+
+System Managers can open the separate **ContextForge** ERP app entry. The native
+UI is served at `/contextforge/` through the existing ERP frontend, with an ERP
+role/session check on every request. It uses the same Agent-owned application
+HTTPS endpoint and does not publish a gateway port or another TLS proxy.
+Anonymous users, non-administrators and a gateway cookie without an authorized
+ERP session are denied. Gateway downtime does not prevent ERP Nginx startup.
+
+The device owner provisions the bootstrap administrator with `configure-ui.py
+--compose-project <assigned-project>`, run on the assigned Docker host. It checks
+the native password and transfers it entirely within the device using captured
+pipes into Frappe's encrypted Password storage. This is application-managed
+storage using the site's encryption key, not an external Vault/KMS. Protect the
+site encryption key and its backups. The script refuses conflicting existing
+credentials; subsequent password rotations must deliberately update both sides.
+No password is exported to the operator's computer, embedded in a URL, returned
+in an ERP API response or logged. The default email is `admin@example.com` and
+the password is independently generated on first gateway boot.
+
+Opening the ERP entry exchanges the managed credentials over the private stack
+network for native session cookies. The browser receives a Secure, HttpOnly,
+SameSite Strict, one-hour JWT cookie scoped to `/contextforge` and a matching
+CSRF cookie. Native authentication and CSRF validation remain enabled. ERP
+logout or loss of the System Manager role blocks subsequent proxy requests.
+All ERP System Managers have native gateway administrator rights through a
+shared managed account: ERP records who opens a session, while native actions
+are attributed to that shared account. This is not per-user native SSO/audit.
+Only gateway cookies are forwarded to the gateway; ERP cookies stay with ERP.
+
+The device management UI/API remains a separate LAN-only listener. Its source
+restriction uses the actual TCP peer and ignores forwarded IP headers, alongside
+existing administrator/project credentials. Do not expose that listener through
+a public proxy that hides clients behind a private source address. The signed
+cloud tunnel retains its independent policy checks.

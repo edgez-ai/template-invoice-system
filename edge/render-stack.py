@@ -28,8 +28,9 @@ for name, original in raw["services"].items():
     for options in service.get("depends_on", {}).values():
         options.pop("required", None)
         options.pop("restart", None)
-    if "ERPNEXT_PUBLIC_URL" in service.get("environment", {}):
-        service["environment"]["ERPNEXT_PUBLIC_URL"] = "{{ERPNEXT_PUBLIC_URL}}"
+    for key, value in service.get("environment", {}).items():
+        if "ERPNEXT_PUBLIC_URL" in value:
+            service["environment"][key] = value.replace("${ERPNEXT_PUBLIC_URL:?Set the external HTTPS origin}", "{{ERPNEXT_PUBLIC_URL}}").replace("${ERPNEXT_PUBLIC_URL}", "{{ERPNEXT_PUBLIC_URL}}")
     for key in ["command", "entrypoint"]:
         if key in service:
             service[key] = [value.replace("$$", "$") for value in service[key]]

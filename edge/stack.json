@@ -62,19 +62,28 @@
     },
     "contextforge": {
       "environment": {
+        "ALLOWED_ORIGINS": "[\"{{ERPNEXT_PUBLIC_URL}}\"]",
+        "APP_DOMAIN": "{{ERPNEXT_PUBLIC_URL}}",
+        "APP_ROOT_PATH": "/contextforge",
         "AUTH_REQUIRED": "true",
+        "COOKIE_SAMESITE": "strict",
         "CORS_ENABLED": "false",
         "DATABASE_URL": "sqlite:////data/contextforge.db",
+        "FORWARDED_ALLOW_IPS": "*",
         "GUNICORN_WORKERS": "1",
         "HOST": "0.0.0.0",
         "LOG_LEVEL": "WARNING",
+        "MCPGATEWAY_ADMIN_API_ENABLED": "true",
+        "MCPGATEWAY_UI_ENABLED": "true",
         "MCP_CLIENT_AUTH_ENABLED": "true",
         "MCP_REQUIRE_AUTH": "true",
         "PLATFORM_ADMIN_EMAIL": "admin@example.com",
         "PORT": "4444",
+        "SECURE_COOKIES": "true",
         "SSRF_ALLOW_LOCALHOST": "false",
         "SSRF_ALLOW_PRIVATE_NETWORKS": "false",
-        "SSRF_PROTECTION_ENABLED": "true"
+        "SSRF_PROTECTION_ENABLED": "true",
+        "X_FRAME_OPTIONS": "SAMEORIGIN"
       },
       "healthcheck": {
         "interval": "15s",
@@ -88,7 +97,7 @@
         ],
         "timeout": "8s"
       },
-      "image": "ghcr.io/edgez-ai/invoice-contextforge:sha-daddbc53bc52803c6a4b7472336e28f838eb3000@sha256:c1cb55961fb07a95ceb9bcab14e6934638127016a0375824cedbe5724eb2e79c",
+      "image": "ghcr.io/edgez-ai/invoice-contextforge:sha-e74156b5f86df1fb6a7f291e5ff96a97fe6a618c@sha256:4f70363b5558717539afd31d1cc79c1e20295d2cdb73caa648d16c166ac6b597",
       "platform": "linux/arm64",
       "restart": "unless-stopped",
       "volumes": [

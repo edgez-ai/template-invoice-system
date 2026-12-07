@@ -383,3 +383,29 @@ disabled; temporary authority is restored to exactly inspect (revision 38).
 **Container and ERP management integration are accepted. There are currently zero
 registered tools: ERP tool registration, a public MCP binding and ChatGPT
 connection/authorization are not configured by this change.**
+
+## LAN-only Agent management API (7 December, subsequent update)
+
+Agent source `b29353871d4148d9a10206e870066bf2b7480023` passed the local
+race suite and [dual-architecture CI](https://github.com/edgez-ai/agent/actions/runs/47849481377).
+The ARM64 artifact was SHA256-checked and installed on the assigned Jetson with
+fenced rollback. An initial attempt omitted the loopback binding used by the
+owner's local helper and automatically restored the previous Agent. The corrected
+installation retains loopback and the device LAN address, with no wildcard
+management binding: port 9081 is published only on `192.168.12.136` and `127.0.0.1`.
+The existing Agent-owned LAN application HTTPS listener remains unchanged.
+
+The local management handler rejects public, malformed and link-local TCP peers
+before serving UI, pairing or integration APIs. Tests cover IPv4, IPv6 ULA,
+IPv4-mapped addresses, valid/invalid authentication and forged forwarding headers.
+Only the actual TCP peer grants LAN eligibility. A public proxy/NAT that masks
+remote clients as local peers must never be placed in front of this listener.
+This is separate from the signed cloud tunnel and its local authorization policy.
+
+Device checks confirmed the new Agent image, exact port bindings, authenticated
+owner access, and unauthenticated LAN API HTTP 401. ERP login, Secure/HttpOnly
+session, QUERY, escaped CRM paths, CSRF rejection and authenticated WebSocket
+passed independently through LAN and the saved public IP. No business records
+were created. Background permissions remain exactly `inspect` at revision 38;
+the Agent rollback timer was disabled after acceptance. Public-source denial is
+covered by the handler tests, not a claimed test from an external Internet host.

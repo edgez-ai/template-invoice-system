@@ -5,9 +5,8 @@ LABEL org.opencontainers.image.source="https://github.com/edgez-ai/template-invo
       org.opencontainers.image.revision="${VCS_REF}" \
       ai.edgez.contextforge.upstream="ddc60dad6a825646bfb149c72d9d835fac80fceb"
 USER root
-# v1.1.2 includes these animations in the compiled Tailwind stylesheet, but
-# two native templates still reference a nonexistent standalone stylesheet.
-RUN python3 -c 'from pathlib import Path; root=Path("/app/mcpgateway"); assert (root/"static/css/tailwind.min.css").stat().st_size>0; assert (root/"static/.vite/manifest.json").exists(); [(lambda p: p.write_text(p.read_text().replace("    <link rel=\"stylesheet\" href=\"{{ root_path }}/static/css/auth-animations.css\" />\n", "")))(root/"templates"/name) for name in ("admin.html", "change-password-required.html")]'
+COPY ui-assets.py /tmp/edgez-ui-assets.py
+RUN python3 /tmp/edgez-ui-assets.py && rm /tmp/edgez-ui-assets.py
 RUN mkdir -p /data && chown 10001:10001 /data && chmod 700 /data
 COPY --chown=10001:10001 entrypoint.py /app/edgez-entrypoint.py
 USER 10001:10001

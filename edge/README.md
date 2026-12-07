@@ -275,3 +275,10 @@ Sandbox AIS authorization and keep automatic sync off until the account mapping
 and initial booked-transaction import have been verified. See the
 [banking setup and validation guide](BANKING.md). Bank credentials are configured
 after deployment using encrypted site storage; they are never image build inputs.
+
+### ChatGPT finance connection
+
+The optional [read-only finance MCP connection](AI.md) uses the existing public
+ERP domain at `/mcp/erp`, with a dedicated scoped key and three company-bound
+read tools. It grants no access until owner provisioning is completed. Gateway
+administration and the Agent management API retain their existing restrictions.

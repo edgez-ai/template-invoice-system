@@ -1,13 +1,14 @@
 {
-  "image": "ghcr.io/edgez-ai/erpnext:sha-98aeb200f00c9a9ea94934a33b0787c9d86804dc@sha256:6cb6d5ffafc7eae2f07de285ffc357800547106e9a93bc5d565538d533e27dd5",
+  "image": "ghcr.io/edgez-ai/erpnext:sha-b7bc185951aa894afe48ad76cae28fac71051db2@sha256:9efc9d240aed2d4c4aefd0dc2d89038d62850b9826e76965e402fdaf5392517b",
   "platform": "linux/arm64",
   "source": "https://github.com/edgez-ai/erpnext",
-  "revision": "98aeb200f00c9a9ea94934a33b0787c9d86804dc",
-  "run": "https://github.com/edgez-ai/erpnext/actions/runs/47898077057",
+  "revision": "b7bc185951aa894afe48ad76cae28fac71051db2",
+  "run": "https://github.com/edgez-ai/erpnext/actions/runs/47918935874",
   "tests": {
     "sweden": 24,
     "bootstrap": "MariaDB/Redis/site bootstrap; 24 Sweden tests and real GL-to-SIE export; retained company/accounts, HRMS/CRM migration and SPA assets; upgrade from legacy nested Page to independent ContextForge module, retained encrypted managed credential, two distinct System Manager desktop/app entries; real React/BFF session, prefixed assets/tools, opaque Secure HttpOnly cookies, CSRF/origin denial and ERP-session gate; BAS 193 Bank group on fresh chart and idempotent legacy repair without new accounts",
-    "banking": "122 provider-mocked tests; real Frappe app install disabled by default, encrypted RSA storage/Guest denial, no provider network during suite; System Manager app/desktop entry, served SVG and Guest denial"
+    "banking": "122 provider-mocked tests; real Frappe app install disabled by default, encrypted RSA storage/Guest denial, no provider network during suite; System Manager app/desktop entry, served SVG and Guest denial",
+    "finance": "9 unit tests; real Frappe encrypted persistent reader, company-bound GET permissions; authenticated MCP initialize/list/read, anonymous/write/HR/admin UI denial"
   },
   "apps": {
     "hrms": "16.60.2",

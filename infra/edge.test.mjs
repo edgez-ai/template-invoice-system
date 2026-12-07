@@ -24,6 +24,7 @@ test("declarative stack and frontend route use the same domain and project", asy
   };
   const result = await installEdge({endpoint:"https://api.example.invalid/v1",projectId:"project",apiKey:"synthetic-key",root:root(),image,fetcher,output:()=>{}});
   assert.equal(result.localApproval,"pending");
+  assert.equal(result.mcpUrl,result.url+"/mcp/erp");
   assert.equal(calls[1].body.stack.services['create-site'].environment.ERPNEXT_PUBLIC_URL,result.url);
   assert.equal(calls[1].body.stack.services.contextforge.environment.APP_DOMAIN,result.url);
   assert.deepEqual(JSON.parse(calls[1].body.stack.services.contextforge.environment.ALLOWED_ORIGINS),[result.url]);

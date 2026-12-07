@@ -44,7 +44,7 @@ export async function installEdge({ endpoint, projectId, apiKey, root, image, do
   if (config.definitionName !== definition.domain.definitionName || config.service !== "frontend") throw new Error("Backend did not preserve the managed frontend binding; stop and inspect before approving it.");
   if (config.ratePerMinute !== definition.domain.ratePerMinute || JSON.stringify(config.methods) !== JSON.stringify(definition.domain.methods)) throw new Error("Backend did not preserve the reviewed application methods/rate limit; update the platform before approving this binding.");
   const approval = await request("GET", `/edge-servers/domains/${encodeURIComponent(rule.$id)}/approval`);
-  const result = { url: publicUrl.origin, serverId, serverName: targets[0].name, workloadId, ruleId: rule.$id, dnsStatus: rule.status, localApproval: approval.status, image };
+  const result = { url: publicUrl.origin, mcpUrl: publicUrl.origin + "/mcp/erp", serverId, serverName: targets[0].name, workloadId, ruleId: rule.$id, dnsStatus: rule.status, localApproval: approval.status, image };
   writeFileSync(path.join(root, "edge/outputs.json"), JSON.stringify(result, null, 2) + "\n", { mode: 0o600 });
   output(`ERPNext URL: ${result.url}; DNS/TLS: ${result.dnsStatus}; local approval: ${result.localApproval}`);
   output("Workload acceptance is asynchronous. Verify agent/container status and bootstrap before treating the URL as ready.");

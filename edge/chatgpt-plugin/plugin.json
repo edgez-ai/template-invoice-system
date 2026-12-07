@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "edgez-finance",
+  "version": "0.1.0",
+  "description": "Read company sales invoices and imported bank transactions through the authenticated EdgeZ ContextForge gateway.",
+  "author": {"name": "EdgeZ"},
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "EdgeZ Finance",
+        "shortDescription": "Invoices and bank activity",
+        "longDescription": "Read-only access to the assigned ERP company's sales invoices and imported bank transactions. No HR, payment initiation, accounting writes or gateway administration. A scoped connection key is required.",
+        "developerName": "EdgeZ",
+        "category": "Finance",
+        "logo": "assets/finance.svg",
+        "composerIcon": "assets/finance.svg",
+        "defaultPrompt": "Summarize recent invoices and imported bank transactions."
+      }
+    }
+  }
+}

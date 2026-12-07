@@ -36,10 +36,10 @@ and update the new token in ERP's System Manager-only gateway form. Do not copy
 the signing or encryption keys into that form.
 
 Outbound SSRF protection remains enabled and private/loopback targets remain
-blocked. No ERP tools or broad financial/HR API permissions are registered by
-this container addition. A future ERP MCP connection must allow only its assigned
-upstream and use explicit ERP user permissions. ChatGPT authorization and public
-MCP routing remain separate setup steps.
+blocked. Adding this container alone registers no ERP tools or financial/HR
+permissions. The optional [finance MCP owner setup](../AI.md) registers three
+company-bound read tools and a separate scoped ChatGPT key. It uses the assigned
+ERP HTTPS origin; HR and write access remain excluded.
 
 Builds run on GitHub's native ARM64 runner. The workflow tests first-boot secrets,
 refuses corruption/weak file permissions, checks authenticated startup,
@@ -109,7 +109,8 @@ The cloud management proxy preserves narrower application cookie scopes.
 All ERP System Managers have native gateway administrator rights through a
 shared managed account: ERP records who opens a session, while native actions
 are attributed to that shared account. This is not per-user native SSO/audit.
-External OIDC/SSO and public ChatGPT MCP authorization are not configured.
+External OIDC/SSO is not configured. Public finance MCP authorization uses the
+separate optional API-key workflow; this shared native UI login does not grant it.
 The existing tools.read status token remains independent; no ERP tools are
 registered or financial/HR API permissions granted by exposing the UI.
 

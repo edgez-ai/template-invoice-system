@@ -1,0 +1,34 @@
+{
+  "tag": "invoice-banking-2026.12.07",
+  "purpose": "Verified baseline before the finance AI connection",
+  "repositories": {
+    "template-invoice-system": {
+      "url": "https://github.com/edgez-ai/template-invoice-system",
+      "revision": "191d342007ce66786e5a2f44feb3f94a277657d5"
+    },
+    "erpnext": {
+      "url": "https://github.com/edgez-ai/erpnext",
+      "revision": "98aeb200f00c9a9ea94934a33b0787c9d86804dc"
+    },
+    "agent": {
+      "url": "https://github.com/edgez-ai/agent",
+      "revision": "b29353871d4148d9a10206e870066bf2b7480023"
+    },
+    "console": {
+      "url": "https://github.com/edgez-ai/console",
+      "revision": "e616c450db84099c5d1bf7501f4a09f8a7892706"
+    },
+    "edge-platform": {
+      "url": "https://github.com/edgez-ai/edge-platform",
+      "revision": "b70abc40974a04ab893cf53fc67d27e0410bfe73"
+    },
+    "portainer": {
+      "url": "https://github.com/edgez-ai/portainer",
+      "revision": "1e95c48fda20823f195a922266d599d347d2d581"
+    }
+  },
+  "notes": [
+    "Tags are code snapshots, not database or runtime-secret backups.",
+    "The edge-platform revision identifies the deployed management-specific image build; other platform services retain their previously verified revisions."
+  ]
+}

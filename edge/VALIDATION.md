@@ -95,3 +95,50 @@ Real-company setup, accountant review of invoices/current BAS changes, recipient
 SIE import, business-load capacity and production backup/restore remain operator
 acceptance steps. This record does not claim those have run. A successful image
 build or accepted stack request alone is not public-login verification.
+
+
+Browser JavaScript follow-up: the HTTP form checks above did not execute the
+page's JavaScript. An actual Chrome check subsequently found `frappe.ready is
+not a function`: the management UI's CSP was inherited by the independent ERP
+origin and blocked Frappe's inline bootstrap/login scripts. This was an
+acceptance gap in the earlier HTTP-only login check.
+
+The scoped fix is in management fork commit
+`f3ac29e5d33583435b4a777e5e67a90b294c2178`, pinned by platform commit
+`210054143dad9dc4945504ae5672d6e249837fa3`. Regression tests cover upstream CSP
+and report-only preservation, framework responses without their own CSP,
+forged-attestation rejection and the unchanged management-origin sandbox.
+[The full release workflow](https://github.com/edgez-ai/edge-platform/actions/runs/47686955543)
+passed management, gateway/platform and SQL integration checks. Its immutable image
+`sha-210054143dad9dc4945504ae5672d6e249837fa3@sha256:a3e84c0a2478d16c299f64f5d0bff15f7f3d37db1b4f81e8f6a024008e1cc558`
+was rolled out to all three management replicas. The ERP response no longer
+inherits management CSP, while the management status response retains its CSP.
+The management UI's CSP and CSRF controls are not globally disabled.
+
+Actual Chrome verification then confirmed the user signed in under their email
+and completed company setup. Read-only server checks found `setup_complete=1`,
+one company, 1,894 accounts, one fiscal year and five warehouses. The email user
+has read/write/create access to Company, Sales Invoice and Account. No roles,
+passwords, company records or financial entries were changed during diagnosis.
+
+The earlier generic permission popups were proxy-level denials, not missing
+company roles. The installed Frappe source uses HTTP `QUERY` for list and number
+card requests (`frappe/list/base_list.js`, `frappe/widgets/number_card_widget.js`).
+The current Jetson agent supports QUERY and its binding explicitly includes it.
+The platform/template whitelist update preserves that reviewed method.
+
+Agent audit also confirmed 429 denials at the old 120-request limit. On 7 December
+the user explicitly approved increasing only this application's limit to 1,200
+requests/minute. The local policy read-back confirmed revision 27, limit 1,200,
+QUERY retained and background permissions still exactly `inspect`. Actual Chrome
+verification then loaded the company's Sweden/SEK row and the complete Home
+charts/cards without the prior permission popup. No company or user was reset.
+
+HR/CRM image follow-up: fork revision `7114833` locks official HRMS 16.60.2 and
+Frappe CRM 16.7.0 archives by full commit and SHA-256. The native ARM64 build and
+isolated upgrade tests in
+[run 47789244270](https://github.com/edgez-ai/erpnext/actions/runs/47789244270)
+have passed: an existing full-BAS company/accounts remain unchanged, database
+backup is retained, HRMS/CRM doctypes and SPA assets exist, and a second initializer
+run succeeds. Publishing, production migration and browser HR/CRM acceptance are
+still in progress. No manual app download or install has occurred on the Jetson.

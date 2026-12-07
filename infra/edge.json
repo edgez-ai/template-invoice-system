@@ -8,8 +8,8 @@
       "Jetson One",
       "jetson1"
     ],
-    "image": "docker.io/jasonhao123/erpnext:sha-cbbb0eb6921e8206cd84faf3c3cba0ded8024e07@sha256:6d49fffe45bf8f889a10a3b8ee60777865e7f859d0247989ea6b08a24531b738",
-    "sourceRevision": "cbbb0eb6921e8206cd84faf3c3cba0ded8024e07",
+    "image": "docker.io/jasonhao123/erpnext:sha-7114833e80c8fedb86705617fbe9e5804d381a94@sha256:77bf00ddc44233250b446937be4aed2a5cc205cc812cc2b29b9415efe1294b67",
+    "sourceRevision": "7114833e80c8fedb86705617fbe9e5804d381a94",
     "sourcePath": "edge/erpnext"
   },
   "domain": {
@@ -25,9 +25,11 @@
       "PUT",
       "PATCH",
       "DELETE",
-      "OPTIONS"
+      "OPTIONS",
+      "QUERY"
     ],
     "maxBodyBytes": 52428800,
-    "timeoutSeconds": 120
+    "timeoutSeconds": 120,
+    "ratePerMinute": 1200
   }
 }

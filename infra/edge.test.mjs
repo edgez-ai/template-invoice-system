@@ -19,7 +19,7 @@ test("declarative stack and frontend route use the same domain and project", asy
     calls.push({url, ...options, body: options.body && JSON.parse(options.body)});
     if (url.endsWith("/edge-servers")) return Response.json({servers:[{id:"4",name:"jetson1"}],domainSuffix:"edge.example.invalid",capabilities:{isolatedStackV1:true,managedDomainsV1:true}});
     if (url.endsWith("/workloads")) return Response.json({id:"11"});
-    if (url.endsWith("/proxy/rules/edge")) return Response.json({$id:"rule",status:"verified",edgeConfig:JSON.stringify({definitionName:"erpnext",service:"frontend"})});
+    if (url.endsWith("/proxy/rules/edge")) return Response.json({$id:"rule",status:"verified",edgeConfig:JSON.stringify({definitionName:"erpnext",service:"frontend",ratePerMinute:1200,methods:JSON.parse(options.body).methods})});
     return Response.json({status:"pending"});
   };
   const result = await installEdge({endpoint:"https://api.example.invalid/v1",projectId:"project",apiKey:"synthetic-key",root:root(),image,fetcher,output:()=>{}});
@@ -28,6 +28,8 @@ test("declarative stack and frontend route use the same domain and project", asy
   assert.equal(calls[2].body.domain,new URL(result.url).hostname);
   assert.equal(calls[2].body.service,"frontend");
   assert.equal(calls[2].body.definitionName,"erpnext");
+  assert.equal(calls[2].body.ratePerMinute,1200);
+  assert.ok(calls[2].body.methods.includes("QUERY"));
   assert.deepEqual(calls[1].body.serverIds,[4]);
   assert.ok(calls.every(c=>c.headers['X-Appwrite-Project']==='project'));
   assert.ok(!JSON.stringify(calls[1].body).includes('synthetic-key'));
@@ -45,4 +47,15 @@ test("ambiguous or foreign server never receives ERPNext",async()=>{
 test("default edge domain is stable and distinct after slug normalization",()=>{
  assert.equal(edgeDomain('project','edge.example'),edgeDomain('project','edge.example'));
  assert.notEqual(edgeDomain('a_b','edge.example'),edgeDomain('a-b','edge.example'));
+});
+
+test("silently dropped application limits never proceed to local approval",async()=>{
+ let approvalRead=false;
+ await assert.rejects(installEdge({endpoint:"https://api.example.invalid/v1",projectId:"project",apiKey:"key",root:root(),image,fetcher:async(url)=>{
+  if(url.endsWith("/edge-servers"))return Response.json({servers:[{id:"4",name:"jetson1"}],domainSuffix:"edge.example.invalid",capabilities:{isolatedStackV1:true,managedDomainsV1:true}});
+  if(url.endsWith("/workloads"))return Response.json({id:"12"});
+  if(url.endsWith("/proxy/rules/edge"))return Response.json({$id:"rule",edgeConfig:JSON.stringify({definitionName:"erpnext",service:"frontend"})});
+  approvalRead=true;return Response.json({status:"pending"});
+ },output:()=>{}}),/reviewed application methods\/rate limit/);
+ assert.equal(approvalRead,false);
 });

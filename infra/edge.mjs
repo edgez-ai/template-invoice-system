@@ -42,6 +42,7 @@ export async function installEdge({ endpoint, projectId, apiKey, root, image, do
   const rule = await request("POST", "/proxy/rules/edge", { ...definition.domain, domain: hostname, serverId, workloadId });
   const config = JSON.parse(rule.edgeConfig);
   if (config.definitionName !== definition.domain.definitionName || config.service !== "frontend") throw new Error("Backend did not preserve the managed frontend binding; stop and inspect before approving it.");
+  if (config.ratePerMinute !== definition.domain.ratePerMinute || JSON.stringify(config.methods) !== JSON.stringify(definition.domain.methods)) throw new Error("Backend did not preserve the reviewed application methods/rate limit; update the platform before approving this binding.");
   const approval = await request("GET", `/edge-servers/domains/${encodeURIComponent(rule.$id)}/approval`);
   const result = { url: publicUrl.origin, serverId, serverName: targets[0].name, workloadId, ruleId: rule.$id, dnsStatus: rule.status, localApproval: approval.status, image };
   writeFileSync(path.join(root, "edge/outputs.json"), JSON.stringify(result, null, 2) + "\n", { mode: 0o600 });

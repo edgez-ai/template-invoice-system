@@ -4,7 +4,7 @@ x-edgez:
   mode: stack
   definition: edge/stack.json
   infrastructure: infra/edge.json
-  image: docker.io/jasonhao123/erpnext:sha-cbbb0eb6921e8206cd84faf3c3cba0ded8024e07@sha256:6d49fffe45bf8f889a10a3b8ee60777865e7f859d0247989ea6b08a24531b738
+  image: docker.io/jasonhao123/erpnext:sha-7114833e80c8fedb86705617fbe9e5804d381a94@sha256:77bf00ddc44233250b446937be4aed2a5cc205cc812cc2b29b9415efe1294b67
 
 x-erpnext: &erpnext
   image: ${ERPNEXT_IMAGE:?Set the reviewed fork ARM64 image tag or digest}
@@ -117,7 +117,7 @@ services:
         python -c 'import os; from urllib.parse import urlsplit; u=urlsplit(os.environ["ERPNEXT_PUBLIC_URL"]); assert u.scheme == "https" and u.hostname and not u.username and not u.password and u.path in ("", "/") and not u.query and not u.fragment, "Expected public HTTPS origin"'
         if [ -f sites/frontend/.edgez-initialized ]; then
           bench --site frontend list-apps --format json | python -c 'import json,sys; assert {"erpnext", "edgez_sweden"} <= set(json.load(sys.stdin)["frontend"]), "Required apps missing"'
-          bench --site frontend set-config host_name "$$ERPNEXT_PUBLIC_URL"
+          python apps/erpnext/edgez/site_apps.py
           exit 0
         fi
         if [ -e sites/frontend ]; then
@@ -129,7 +129,7 @@ services:
           --admin-password "$$(cat /run/erpnext-secrets/admin_password)" \
           --mariadb-user-host-login-scope '%' --install-app erpnext --set-default
         bench --site frontend install-app edgez_sweden
-        bench --site frontend set-config host_name "$$ERPNEXT_PUBLIC_URL"
+        python apps/erpnext/edgez/site_apps.py
         touch sites/frontend/.edgez-initialized
     depends_on:
       configurator: {condition: service_completed_successfully}

@@ -91,7 +91,12 @@ The Console displays the managed resource, its URL and DNS/TLS/local approval
 status. The local agent remains the approval authority. A pending binding is not
 a working public route. Approve the concrete proposal in the existing local
 agent UI; deployment does not silently bypass that control. Domain policy
-includes standard application methods, 50 MiB uploads and 120 s HTTP timeout.
+includes the reviewed application methods, 1,200 requests/minute, 50 MiB uploads
+and a 120 s HTTP timeout. These limits are part of the locally approved binding. Frappe v16 also
+uses explicit HTTP `QUERY` for list/chart reads. The platform and the device agent
+must both support it; a standard-method-only agent cannot serve the full UI.
+Jetson One's current agent has that support. This template does not replace the
+agent image or expand background host-management permissions.
 Use root base path `/`; subpath hosting is not enabled for this ERP site.
 
 ## Standalone Docker Compose
@@ -139,7 +144,10 @@ binding → frontend:8080. No second internet entry point is created. Nginx sets
 `X-Frappe-Site-Name: frontend`, forwards the trusted proxy's HTTPS scheme and
 preserves the browser Origin for socket.io's Host/Origin checks. Only the trusted
 agent should reach the managed front end. Do not disable CSRF or enable broad
-CORS. Assets remain `/assets`, files `/files`, realtime `/socket.io`.
+CORS. The separate application origin retains its own CSP; the management
+UI's CSP must not be inherited by Frappe's page. The signed application proxy
+separates those response policies while keeping management-origin protections.
+Assets remain `/assets`, files `/files`, realtime `/socket.io`.
 
 On the actual public URL verify login POST, the secure sid cookie, refresh,
 logout, a CSRF-protected write, private file access, PDF links and WebSocket 101
@@ -152,9 +160,14 @@ Keep stack/project name stable. Back up `db-data`, `sites`, `credentials`, queue
 AOF and logs appropriately. `down -v` destroys local Compose data. Use
 `bench --site frontend backup --with-files`, preserve `site_config.json`
 (including encryption key), store encrypted copies off device, and test restore.
-Before upgrades quiesce writes/workers, rebuild/select a reviewed image and run
-`bench --site frontend migrate` before restarting. Restore matching DB/site/file
-and credential backups to roll back; older code over a migrated schema is unsafe.
+Before upgrades, stop frontend, backend, websocket, workers and scheduler while
+keeping DB/Redis running. Select the reviewed image and run the Compose deployment:
+the image-owned create-site job backs up an existing initialized site, installs
+missing baked apps, migrates and clears caches before application services start.
+A completed image revision is checked on rerun. Failure leaves maintenance enabled
+and the original backup intact; retry that same image or restore a matching backup.
+Restore matching DB/site/file and credential backups to roll back; older code over
+a migrated schema is unsafe. Never run `bench get-app` on a deployed container.
 
 On first login complete ERPNext's setup wizard with the real company's details,
 Sweden, SEK, the numbered BAS 2024 chart and the intended business timezone
@@ -165,6 +178,16 @@ See [the fork's Swedish setup guide](erpnext/README.edgez.md) for the complete
 upstream BAS 2024 chart, explicit VAT categories, domestic invoice constraints
 and SIE 4i usage. This is not a claim that BAS 2026 or SIE 4E annual balances are
 implemented. No production financial transactions are created by infrastructure.
+
+## Included HR and CRM
+
+HRMS 16.60.2 and Frappe CRM 16.7.0 are compiled into the same native ARM64 image,
+including Python dependencies and frontend assets. Their official commits and
+archive hashes live in `edge/erpnext/edgez/apps.lock.json`. The deployment init job
+installs/migrates these baked apps on the existing site; it downloads no app code.
+Use the app launcher for HR/People and `/crm` for CRM. Existing Frappe roles govern
+access; installation creates no extra user, employee, payroll or CRM business record.
+Swedish payroll rules and bank/tax interfaces are not part of this localization.
 
 ## Verification
 

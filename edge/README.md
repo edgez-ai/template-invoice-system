@@ -256,8 +256,10 @@ actual local client and does not invent a cloud identity. The Agent enforces the
 binding's QUERY permission, 1,200/minute limit, body limit and revocation on both
 paths. A hosts mapping is machine specific and does not configure your router.
 
-The separate first-level **ContextForge** app entry opens the maintained React Web UI inside
-ERP for System Managers. Provision its managed administrator on the assigned
+The first-level **ContextForge** app entry opens the maintained React Web UI as
+the full page for System Managers, with its own single navigation sidebar.
+The ERP launch page establishes the protected session and redirects; it does
+not wrap the UI in an iframe. Provision its managed administrator on the assigned
 Docker host using `contextforge/configure-ui.py`; see
 [the gateway access guide](contextforge/README.md#contextforge-web-ui-in-erp)
 for encrypted storage, session lifetime and shared-account audit boundaries.

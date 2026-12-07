@@ -4,7 +4,7 @@ x-edgez:
   mode: stack
   definition: edge/stack.json
   infrastructure: infra/edge.json
-  image: ghcr.io/edgez-ai/erpnext:sha-49fe8acd7b130d06157934ff06619265ed0c26aa@sha256:66b04c0d0eff44accbae51322c22f92901da1d7af612bb5e18f1ff562ab787d8
+  image: ghcr.io/edgez-ai/erpnext:sha-5d908d405ebc943d85b59538c3dd7337a279c608@sha256:ea282e59b7e89872e94c71607fc45a40bfb03b4b011f2ac4035f4c7b8572ac73
 
 x-erpnext: &erpnext
   image: ${ERPNEXT_IMAGE:?Set the reviewed fork ARM64 image tag or digest}
@@ -200,6 +200,10 @@ services:
       COOKIE_SAMESITE: strict
       MCPGATEWAY_UI_ENABLED: 'false'
       MCPGATEWAY_ADMIN_API_ENABLED: 'true'
+      PLUGINS_ENABLED: 'true'
+      PLUGINS_CONFIG_FILE: /app/edgez-plugins.yaml
+      PLUGINS_CAN_OVERRIDE_RBAC: 'false'
+      PLUGINS_CAN_OVERRIDE_AUTH_HEADERS: 'false'
       SECURE_COOKIES: 'true'
       # Only internal stack peers can connect; frontend overwrites forwarded headers.
       FORWARDED_ALLOW_IPS: '*'

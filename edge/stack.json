@@ -78,6 +78,10 @@
         "MCP_CLIENT_AUTH_ENABLED": "true",
         "MCP_REQUIRE_AUTH": "true",
         "PLATFORM_ADMIN_EMAIL": "admin@example.com",
+        "PLUGINS_CAN_OVERRIDE_AUTH_HEADERS": "false",
+        "PLUGINS_CAN_OVERRIDE_RBAC": "false",
+        "PLUGINS_CONFIG_FILE": "/app/edgez-plugins.yaml",
+        "PLUGINS_ENABLED": "true",
         "PORT": "4444",
         "SECURE_COOKIES": "true",
         "SSRF_ALLOW_LOCALHOST": "false",
@@ -97,7 +101,7 @@
         ],
         "timeout": "8s"
       },
-      "image": "ghcr.io/edgez-ai/invoice-contextforge:sha-e74156b5f86df1fb6a7f291e5ff96a97fe6a618c@sha256:4f70363b5558717539afd31d1cc79c1e20295d2cdb73caa648d16c166ac6b597",
+      "image": "ghcr.io/edgez-ai/invoice-contextforge:sha-c359d2395679c0e44ad2d88aa6851550711a2568@sha256:8d433f8fa00ab8ea2483f1c04e89d7417ca1e0efc007d9a0ef63224c3c91af0d",
       "platform": "linux/arm64",
       "restart": "unless-stopped",
       "volumes": [

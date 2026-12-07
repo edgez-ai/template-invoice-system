@@ -73,6 +73,10 @@ test('ContextForge keeps its credentials and database isolated from ERP and host
   assert.equal(gateway.environment.AUTH_REQUIRED, 'true');
   assert.equal(gateway.environment.MCP_CLIENT_AUTH_ENABLED, 'true');
   assert.equal(gateway.environment.MCP_REQUIRE_AUTH, 'true');
+  assert.equal(gateway.environment.PLUGINS_ENABLED, 'true');
+  assert.equal(gateway.environment.PLUGINS_CONFIG_FILE, '/app/edgez-plugins.yaml');
+  assert.equal(gateway.environment.PLUGINS_CAN_OVERRIDE_RBAC, 'false');
+  assert.equal(gateway.environment.PLUGINS_CAN_OVERRIDE_AUTH_HEADERS, 'false');
   assert.deepEqual(gateway.volumes, ['contextforge-data:/data']);
   assert.ok(!('ports' in gateway));
   assert.ok(!JSON.stringify(gateway).includes('JWT_SECRET_KEY'));

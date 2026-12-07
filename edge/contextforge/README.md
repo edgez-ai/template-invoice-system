@@ -70,6 +70,9 @@ separate **ContextForge** application on the ERP homepage/app switcher, at
 `/desk/contextforge`. The lightweight `edgez_contextforge` Frappe app owns that
 first-level entry; EdgeZ Control remains a separate device/status application.
 Both entries are restricted to **System Manager**, with backend checks as well.
+The entry establishes the managed session and replaces the whole browser page
+with `/contextforge/app/`. There is no outer ERP sidebar around the gateway UI;
+browser Back returns to the preceding ERP page without a redirect loop.
 
 The device owner provisions the managed native administrator with
 `configure-ui.py --compose-project <assigned-project>`, run on the assigned
@@ -92,7 +95,8 @@ following the maintained BFF. The SPA gets a derived CSRF token from the session
 endpoint; it never reads the secret cookie. Redis/cookie lifetime follows the
 upstream JWT expiry (currently the gateway's default 20 minutes); ERP's initial
 cookie lifetime is capped at one hour and never exceeds the returned BFF expiry.
-Use **Connect** to re-establish an expired gateway session through ERP.
+Reopen the ContextForge entry from ERP to re-establish an expired gateway session.
+If the launch fails, its retry **Connect** button remains available.
 
 Every proxied UI/API request still independently requires an authorized ERP
 System Manager session. ERP logout/role revocation denies subsequent requests;
@@ -108,6 +112,17 @@ are attributed to that shared account. This is not per-user native SSO/audit.
 External OIDC/SSO and public ChatGPT MCP authorization are not configured.
 The existing tools.read status token remains independent; no ERP tools are
 registered or financial/HR API permissions granted by exposing the UI.
+
+### Plugins
+
+The plugin subsystem is enabled using `PLUGINS_ENABLED=true`, with the pinned
+upstream catalog packaged into `/app/edgez-plugins.yaml`. The Plugins page lists
+available plugins. Individual sample policies start disabled so merely enabling
+the subsystem does not introduce PII filtering, request rewriting or external
+services. Plugin activation/configuration is a separate deliberate operation.
+Plugin overrides of RBAC and authentication headers remain explicitly disabled.
+Custom plugin code/dependencies must be reviewed and packaged into the image;
+the container does not download executable plugins at startup.
 
 The direct device management listener remains LAN/loopback-only and requires
 its existing administrator or paired project credential. Its source check uses

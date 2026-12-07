@@ -10,7 +10,7 @@
   "gatewayRevision": "d8260cde8bf71926e76423ccc7742d71998a73fb",
   "gatewayImage": "docker.io/jasonhao123/edge-platform:sha-d8260cde8bf71926e76423ccc7742d71998a73fb@sha256:4308f5f5734c8bbd007b6cd56ebc00edc211864afe04d8fac30907ce9e324575",
   "gatewayRun": "https://github.com/edgez-ai/edge-platform/actions/runs/47926347418",
-  "pluginVersion": "0.2.0",
+  "pluginVersion": "0.3.0",
   "pluginUrl": "https://chatgpt.com/plugins/plugins_6b172470135c8191b6b83d123c11aeac",
   "verified": [
     "ARM64 real HTTP login/CSRF consent, code S256/client/redirect/resource/scope checks",
@@ -20,10 +20,18 @@
     "Jetson migration exit 0; business counts and encrypted banking configuration preserved",
     "Private gateway credential encrypted in ERP settings; Agent restored to inspect-only revision 54",
     "Public and LAN RFC 9728/8414 discovery; real ChatGPT form discovered the correct finance issuer and stable callback",
-    "Public ERP secure login, QUERY, CSRF, CRM path and WebSocket regression"
+    "Public ERP secure login, QUERY, CSRF, CRM path and WebSocket regression",
+    "Agent default-deny redirect regression matrix and device-only approval; both architectures built",
+    "Jetson Agent upgraded with preserved LAN-only management and HTTPS certificate; inspect-only background permissions",
+    "Exact POST /oauth/finance/approve callback approved only on the active ERP frontend binding",
+    "Original private plugin now reuses the saved registered MCP App; no duplicate direct MCP connection"
   ],
   "pending": [
-    "User approves the prepared ChatGPT OAuth connection and ERP consent",
-    "Actual ChatGPT tool invocation after consent"
-  ]
+    "Fresh ChatGPT OAuth consent and actual tool invocation after correcting the Agent callback guard"
+  ],
+  "registeredAppId": "asdk_app_6b172ff75de081919b1d77360d8bc08c",
+  "agentRevision": "70d972516a6149c644180400e6c006529740196b",
+  "agentRun": "https://github.com/edgez-ai/agent/actions/runs/47933225017",
+  "agentArtifactSHA256": "31e289c7f80cf5787e9f1ecaeaed8d38ba31155f8c81944af9ea9f9d0a416698",
+  "agentPolicyRevision": 55
 }

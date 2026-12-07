@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    {
+      "method": "POST",
+      "path": "/oauth/finance/approve",
+      "url": "https://chatgpt.com/connector_platform_oauth_redirect"
+    }
+  ]
+}

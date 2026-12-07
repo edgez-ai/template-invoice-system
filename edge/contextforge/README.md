@@ -110,7 +110,7 @@ All ERP System Managers have native gateway administrator rights through a
 shared managed account: ERP records who opens a session, while native actions
 are attributed to that shared account. This is not per-user native SSO/audit.
 External OIDC/SSO is not configured. Public finance MCP authorization uses the
-separate optional API-key workflow; this shared native UI login does not grant it.
+separate optional OAuth workflow; this shared native UI login does not grant it.
 The existing tools.read status token remains independent; no ERP tools are
 registered or financial/HR API permissions granted by exposing the UI.
 

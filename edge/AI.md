@@ -115,3 +115,25 @@ file (`url` and `token`, owner-only). The owner provisioning output is a private
 gateway key and is deliberately no longer accepted by the public MCP route.
 Do not extract ChatGPT-managed tokens to run a probe. CLI acceptance is not a
 substitute for a real ChatGPT connection and tool call after user consent.
+
+## Agent-owned OAuth callback approval
+
+The Agent blocks external HTTP Location redirects by default. In addition to
+approving the domain binding, its local owner must apply the endpoint-only rule
+in `edge/local-oauth-return.example.json` to the ERP **frontend** binding. The
+rule allows only POST `/oauth/finance/approve` to the exact registered ChatGPT
+HTTPS callback; OAuth code/state/issuer query values may vary. Every other
+external destination, source path or method remains denied. Never disable the
+redirect guard globally. The Agent's LAN-only owner UI exposes this under
+Approved external sign-in returns; its local policy API also accepts the rule.
+Cloud binding proposals deliberately cannot grant external return rules. This
+local approval persists across redeployments of the same domain binding; a new
+binding needs a new owner approval. An older Agent without this feature returns
+`local upstream unavailable` for a successful OAuth redirect.
+
+For this private ChatGPT deployment, the registered connection App can be reused
+by the original plugin with `package.py --registered-app-id <verified App ID>`.
+This mode packages a private `.app.json` mapping plus the same skill and icon,
+without a second direct MCP connection. Only use an App ID read from the owned
+connection's source. Default packaging remains portable OAuth MCP for other
+hosts. The private registered-App package is not a public-submission archive.

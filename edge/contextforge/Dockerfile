@@ -8,5 +8,6 @@ USER root
 RUN mkdir -p /data && chown 10001:10001 /data && chmod 700 /data
 COPY --chown=10001:10001 entrypoint.py /app/edgez-entrypoint.py
 USER 10001:10001
+ENV HOST=0.0.0.0 PORT=4444
 ENTRYPOINT ["python3", "/app/edgez-entrypoint.py"]
 CMD []

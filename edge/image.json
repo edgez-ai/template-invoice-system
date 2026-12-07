@@ -1,15 +1,15 @@
 {
-  "image": "ghcr.io/edgez-ai/erpnext:sha-01de1eb81a3193c38b27787b254e994d703f9631@sha256:7403d41e1da7068585b494f2044c012b0588d34e81de0f1424d04d5d0fc04909",
+  "image": "ghcr.io/edgez-ai/erpnext:sha-fc7f3d8687a102adeea5f0824ebc3cd6246b1dab@sha256:d74aeb7d35e18f302654e9aa3a14c4946f1ec7194b9eb97faa36da32c959a7a9",
   "platform": "linux/arm64",
   "source": "https://github.com/edgez-ai/erpnext",
-  "revision": "01de1eb81a3193c38b27787b254e994d703f9631",
-  "run": "https://github.com/edgez-ai/erpnext/actions/runs/47928495568",
+  "revision": "fc7f3d8687a102adeea5f0824ebc3cd6246b1dab",
+  "run": "https://github.com/edgez-ai/erpnext/actions/runs/47940318493",
   "tests": {
     "sweden": 24,
     "bootstrap": "MariaDB/Redis/site bootstrap; 24 Sweden tests and real GL-to-SIE export; retained company/accounts, HRMS/CRM migration and SPA assets; upgrade from legacy nested Page to independent ContextForge module, retained encrypted managed credential, two distinct System Manager desktop/app entries; real React/BFF session, prefixed assets/tools, opaque Secure HttpOnly cookies, CSRF/origin denial and ERP-session gate; BAS 193 Bank group on fresh chart and idempotent legacy repair without new accounts",
     "banking": "122 provider-mocked tests; real Frappe app install disabled by default, encrypted RSA storage/Guest denial, no provider network during suite; System Manager app/desktop entry, served SVG and Guest denial",
     "finance": "9 unit tests; real Frappe encrypted persistent reader, company-bound GET permissions; authenticated MCP initialize/list/read, anonymous/write/HR/admin UI denial",
-    "oauth": "Real HTTP ERP login/CSRF consent; OAuthlib S256 code, bound client/redirect/resource/scope; code replay denial, refresh rotation/replay-family revocation, digest-only SQL storage, no native ERP bearer tokens; MCP read tools and generic ERP/HR/admin denial"
+    "oauth": "Real HTTP ERP login/CSRF consent; OAuthlib S256 code, bound client/redirect/resource/scope; code replay denial, refresh rotation/replay-family revocation, digest-only SQL storage, no native ERP bearer tokens; MCP read tools and generic ERP/HR/admin denial; explicit missing/expired/revoked challenge versus role/company 403; every parallel read checked; Chromium consent callback allow and old/self-only/unapproved-origin denial"
   },
   "apps": {
     "hrms": "16.60.2",

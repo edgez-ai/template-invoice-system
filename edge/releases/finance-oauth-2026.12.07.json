@@ -5,12 +5,12 @@
   "scope": [
     "finance.read"
   ],
-  "erpRevision": "01de1eb81a3193c38b27787b254e994d703f9631",
-  "erpRun": "https://github.com/edgez-ai/erpnext/actions/runs/47928495568",
+  "erpRevision": "fc7f3d8687a102adeea5f0824ebc3cd6246b1dab",
+  "erpRun": "https://github.com/edgez-ai/erpnext/actions/runs/47940318493",
   "gatewayRevision": "d8260cde8bf71926e76423ccc7742d71998a73fb",
   "gatewayImage": "docker.io/jasonhao123/edge-platform:sha-d8260cde8bf71926e76423ccc7742d71998a73fb@sha256:4308f5f5734c8bbd007b6cd56ebc00edc211864afe04d8fac30907ce9e324575",
   "gatewayRun": "https://github.com/edgez-ai/edge-platform/actions/runs/47926347418",
-  "pluginVersion": "0.3.0",
+  "pluginVersion": "0.3.2",
   "pluginUrl": "https://chatgpt.com/plugins/plugins_6b172470135c8191b6b83d123c11aeac",
   "verified": [
     "ARM64 real HTTP login/CSRF consent, code S256/client/redirect/resource/scope checks",
@@ -24,10 +24,14 @@
     "Agent default-deny redirect regression matrix and device-only approval; both architectures built",
     "Jetson Agent upgraded with preserved LAN-only management and HTTPS certificate; inspect-only background permissions",
     "Exact POST /oauth/finance/approve callback approved only on the active ERP frontend binding",
-    "Original private plugin now reuses the saved registered MCP App; no duplicate direct MCP connection"
+    "Original private plugin now reuses the saved registered MCP App; no duplicate direct MCP connection",
+    "ARM64 CI: explicit missing/expired/revoked grant challenge and permission/company denial without reauthentication loop",
+    "ARM64 Chromium: consent callback works; old self-only and unapproved origins blocked in local-only fixture",
+    "Private plugin 0.3.2 preserves registered App and forbids browser/SSH/direct-HTTP fallback when MCP is disconnected"
   ],
   "pending": [
-    "Fresh ChatGPT OAuth consent and actual tool invocation after correcting the Agent callback guard"
+    "Jetson upgrade and live consent CSP verification for fc7f3d8",
+    "Fresh user ChatGPT OAuth consent and actual MCP tool invocation"
   ],
   "registeredAppId": "asdk_app_6b172ff75de081919b1d77360d8bc08c",
   "agentRevision": "70d972516a6149c644180400e6c006529740196b",

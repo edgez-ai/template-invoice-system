@@ -137,3 +137,28 @@ This mode packages a private `.app.json` mapping plus the same skill and icon,
 without a second direct MCP connection. Only use an App ID read from the owned
 connection's source. Default packaging remains portable OAuth MCP for other
 hosts. The private registered-App package is not a public-submission archive.
+
+## In-chat connection prompts
+
+The MCP finance tool descriptors declare OAuth `finance.read` in both
+`securitySchemes` and `_meta.securitySchemes`. A tool call without a valid grant
+returns a data-free error result with `_meta["mcp/www_authenticate"]`, allowing
+ChatGPT to offer its native Connect / Sign in flow. Initialize/discovery requests
+without authorization still return HTTP 401 and the protected-resource challenge.
+A valid grant whose ERP role or company access has been removed returns 403
+without an authentication challenge; signing in again cannot expand permissions.
+The host controls how and when it renders the connection card.
+
+POST requests use a finite JSON-RPC adapter while ContextForge executes the
+three allowlisted tools. ERP cookies and OAuth tokens are never forwarded to
+the private gateway. Finance tool reads run one at a time with a non-blocking
+Redis lease, leaving ERP workers available for gateway callbacks; a concurrent
+read receives an explicit retryable busy result. GET SSE and DELETE keep their
+native authenticated ContextForge transport.
+
+The consent page restricts `form-action` to its own origin and the exact
+registered ChatGPT callback. Chromium enforces this policy across the form's
+redirect, so a self-only policy blocks a successful approval. CI verifies the
+real consent policy with a synthetic browser redirect, maps the callback to a
+second local fixture origin, and confirms that other origins remain blocked. No user consent,
+provider credentials or bank data are used by that browser regression.

@@ -4,7 +4,7 @@ The ERP image adds an authenticated MCP endpoint at `https://<ERP hostname>/mcp/
 It uses the existing managed domain, public reverse proxy and Agent-owned LAN
 HTTPS listener. There is no new host port. ContextForge's management UI remains
 behind the ERP System Manager session check. Merely deploying the image grants
-no ChatGPT access: a device owner must explicitly provision the reader and key.
+no ChatGPT access: a device owner must explicitly provision the reader and private gateway key.
 
 ## Scope and authentication
 
@@ -14,21 +14,29 @@ Bank tools read imported ERP transactions; they do not call the bank or initiate
 payments. There are no HR, generic document, arbitrary method, posting or write
 tools. Invoice queries support at most 366 days and pages of at most 100 records.
 
-ChatGPT uses a dedicated, revocable ContextForge API token with 90-day expiry,
-limited to this virtual server and `servers.use`, `tools.read`, `tools.execute`.
-The plugin declares API-key authentication with the `X-ContextForge-Key` header.
-This application-specific header is necessary because the platform reserves
-`Authorization`, `X-API-Key` and `X-EdgeZ-*` for its own control plane. The ERP
-frontend turns the app key into the normal Bearer header for ContextForge, which
-verifies it. No platform header filtering or Agent authorization is weakened.
-Credentials never belong in query strings, plugin archives, Compose or GitHub.
+ChatGPT signs in through OAuth authorization code + mandatory S256 PKCE. The
+pre-registered public client `edgez-finance-chatgpt` uses no client secret and
+allows exactly `https://chatgpt.com/connector_platform_oauth_redirect`. The
+server publishes RFC 9728 resource metadata, RFC 8414 issuer metadata and RFC
+9207 `iss` in authorization responses. The canonical resource is the exact
+site URL plus `/mcp/erp`; authorization and token requests must include it.
 
-The cloud application proxy must preserve `X-ContextForge-Key`, `X-Auth-Token`,
-`MCP-Protocol-Version`, `Mcp-Session-Id` and `Last-Event-ID`. The gateway-only
-forwarding change is in Edge Platform branch `codex/application-mcp-forward`;
-reserved platform authorization and tenancy attestations remain filtered. Run
-`edge/mcp-probe.py` against the public IP as well as LAN: a LAN-only success
-does not verify the cloud header path.
+Only ERP System Managers with access to the configured company may consent.
+The consent grants `finance.read` for up to 30 days. Access tokens last one hour;
+refresh tokens rotate, and replay revokes the whole consent grant. Revocation,
+user disablement, role removal, company changes and expiry block access. Codes
+are single-use, five-minute and bound to the exact client, redirect and S256
+challenge. Only SHA-256 token/code digests are persisted in the private EdgeZ
+OAuth tables. These tokens do not belong to Frappe's general OAuth table and
+cannot authenticate generic ERP APIs or its native MCP endpoint.
+
+The cloud proxy carries an incoming application Bearer token in
+`X-Application-Authorization`, independently of its reserved transport/service
+credentials. It ignores visitor-supplied forwarding headers. The ERP frontend
+validates OAuth on every MCP request before substituting the private scoped
+ContextForge key. ERP cookies, original bearer tokens and identity headers do
+not reach ContextForge. The private key is encrypted in ERP Password storage;
+its validation response header is hidden globally by the frontend.
 
 ContextForge's three REST tools use a separate `X-Auth-Token` credential.
 It is encrypted in Frappe Password storage and ContextForge's tool authentication
@@ -53,12 +61,14 @@ python3 provision-mcp.py \
 
 The helper refuses ambiguous service selection, conflicting company/reader
 configuration, and an existing output file. It reuses the ERP secret rather than
-silently rotating it and creates a separate scoped ChatGPT token. The output file
+silently rotating it, creates a private scoped gateway token and encrypts that
+token in ERP settings for the OAuth-to-ContextForge bridge. The output file
 is owner-readable only and contains a credential: do not commit, print or upload
 it. Do not mount the gateway's bootstrap signing/encryption secrets into ERP or
-copy the gateway administrator credential to ChatGPT. Revoke a ChatGPT token
-through ContextForge Tokens; disable the internal ERP reader or expire its
-credential to stop all tool reads. Rotate both deliberately before expiry.
+copy the gateway administrator credential to ChatGPT. Revoke an OAuth grant through `/oauth/finance/revoke` with its access or refresh
+token and public client ID; disable the internal ERP reader or expire its
+credential to stop all tool reads. Rotate the private gateway and ERP reader credentials deliberately before their
+90-day expiry. The gateway token is internal and must not be entered into ChatGPT.
 
 ## Build and connect a private ChatGPT plugin
 
@@ -70,14 +80,13 @@ python3 edge/chatgpt-plugin/package.py \
 
 The archive contains only the portable plugin manifest, real MCP endpoint,
 authentication metadata, icon and read workflow. Save it as a private plugin and
-complete its supported API-key connection flow in ChatGPT. Enter the dedicated
-scoped token through that credential form, never a gateway admin password or ERP
-password. Creation of a private plugin alone does not establish authentication;
+connect it in ChatGPT. The OAuth flow opens ERP login and a read-only consent
+page; no key is pasted into ChatGPT. Creation of a private plugin alone does not establish authentication;
 verify discovery of exactly three tools and a read call after connecting.
 
-The first version uses API-key authentication, not OAuth SSO. Preserve this
-distinction when configuring clients: an OAuth-only custom-server form cannot
-use a pasted token in place of OAuth. Use the plugin's API-key connection flow.
+Version 0.2 uses OAuth. The previous API-key manifest was accepted by the
+package schema but the tested ChatGPT page had no key-entry flow. Do not select
+No authentication or put the old key in the archive to work around that limit.
 
 ## Verification
 

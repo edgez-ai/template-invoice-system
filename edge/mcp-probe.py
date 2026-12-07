@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify authenticated MCP without printing credentials or financial records."""
+"""Verify an independent OAuth MCP session without printing credentials or records."""
 import argparse
 import ipaddress
 import json
@@ -27,7 +27,7 @@ def request(payload,authenticated=True):
     settings={'url':credential['url'],'request':'POST','data':json.dumps(payload)}
     config=[key+' = '+json.dumps(value) for key,value in settings.items()]
     headers=['Content-Type: application/json','Accept: application/json, text/event-stream','MCP-Protocol-Version: 2025-11-25']
-    if authenticated:headers.append('X-ContextForge-Key: '+credential['token'])
+    if authenticated:headers.append('Authorization: Bearer '+credential['token'])
     if session:headers.append('Mcp-Session-Id: '+session)
     config += ['header = '+json.dumps(value) for value in headers]
     with tempfile.TemporaryDirectory(prefix='edgez-mcp-check-') as tmp:

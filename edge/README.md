@@ -217,7 +217,9 @@ digest; local parsing/unit checks alone cannot prove device runtime.
 The image now includes **EdgeZ Control**, available to System Managers at
 `/desk/edgez-control`. ContextForge remains a separate service: this first UI
 stores its credential encrypted on the ERP backend and exposes connection/tool
-status. It does not install ContextForge or publish an MCP endpoint by itself.
+status. The stack now also includes the separately packaged ContextForge service;
+see `contextforge/README.md` for authentication, persistence and access boundaries.
+Adding the container does not publish a ChatGPT MCP endpoint by itself.
 The fixed internal gateway origin is `http://contextforge:4444`.
 
 Device management uses the ERP login. The device owner issues a five-minute,

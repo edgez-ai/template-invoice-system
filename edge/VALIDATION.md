@@ -631,3 +631,25 @@ was fetched through the real frontend. Existing HR/CRM/ContextForge upgrade and
 asset checks passed. These checks do not authorize a production bank or fetch
 real transactions. The running site's existing parent was independently fixed;
 this image acceptance does not claim that Jetson has upgraded to the new image.
+
+### Jetson upgrade verified
+
+Deployed template commit `114346c11f18154bd494a0ee3cd07981d476a7da` to
+Jetson One through the existing platform, selecting only the edge workload.
+The image-owned backup/migration task exited 0 and the platform reported Running.
+Company/account/user, bank integration, transaction and GL record counts matched
+the pre-upgrade snapshot; a hash of the bank configuration and encrypted key
+matched as well. Four database backup archives were retained. LAN and public
+HTTPS login, Secure/HttpOnly session cookies, QUERY, CSRF rejection and real-time
+WebSocket probes passed. ContextForge managed launch, SPA assets, tools, device
+access and logout isolation passed after service startup. The actual ERP home
+showed the Enable Banking app entry after refresh; clicking it opened Settings.
+Temporary deployment authority was restored to inspect-only (policy revision 50)
+and its restoration timer disabled. SSH sessions were closed.
+
+Production Test Configuration succeeded in the UI. The integration account list
+was empty. An explicit Connect Bank flow reused the existing BAS parent and
+selected Sweden/Lunar/business, one-day consent and automatic sync off. It reached
+Lunar's own identity-verification page and was handed to the account holder;
+this is not evidence that production bank authorization or transaction import
+has completed.

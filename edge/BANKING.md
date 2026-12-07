@@ -29,6 +29,17 @@ Do not send keys to CI, repository settings, Compose environment or screenshots.
 Use the app's managed private-key method: it encrypts the RSA key with Frappe's
 site key in `__Auth`; protect that encryption key and its backups.
 
+For operator/bootstrap automation, `banking/configure-sandbox.py` also accepts
+`ENABLE_BANKING_APPLICATION_ID` and `ENABLE_BANKING_PRIVATE_KEY_B64` from its
+process environment. The latter is the PEM file encoded as a single Base64 line.
+Alternatively `ENABLE_BANKING_PRIVATE_KEY` accepts the PEM with literal `\n`
+line separators. Exactly one key source is allowed. Base64 is transport encoding,
+not encryption: keep any environment file owner-readable only and outside Git.
+The helper validates active Sandbox AIS and the registered callback before
+transferring the key over HTTPS to ERP's encrypted-password method. These are
+bootstrap-process variables, not values committed to long-running Compose
+services or sent to GitHub Actions. Automatic synchronization remains disabled.
+
 **Test Configuration** must report the intended application environment and AIS
 service before connecting. The provider API origin remains fixed to its official
 HTTPS endpoint. This site stores one active application configuration. Keep

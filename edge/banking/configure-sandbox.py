@@ -8,6 +8,7 @@ import argparse
 import base64
 import http.cookiejar
 import json
+import os
 from pathlib import Path
 import re
 import time
@@ -20,16 +21,26 @@ from cryptography.hazmat.primitives.asymmetric import padding
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--erp-url', required=True)
-parser.add_argument('--application-id', required=True)
-parser.add_argument('--private-key-file', type=Path, required=True)
+parser.add_argument('--application-id', default=os.environ.get('ENABLE_BANKING_APPLICATION_ID'))
+parser.add_argument('--private-key-file', type=Path)
 parser.add_argument('--erp-password-file', type=Path, required=True)
 args = parser.parse_args()
 origin = args.erp_url.rstrip('/')
 parsed = urllib.parse.urlsplit(origin)
 assert parsed.scheme == 'https' and parsed.hostname and not parsed.username and not parsed.password and not parsed.path and not parsed.query and not parsed.fragment
-assert re.fullmatch(r'[a-f0-9-]{36}', args.application_id)
-assert args.private_key_file.stat().st_size <= 65536
-private_key = args.private_key_file.read_text()
+assert args.application_id and re.fullmatch(r'[a-f0-9-]{36}', args.application_id)
+encoded_key = os.environ.get('ENABLE_BANKING_PRIVATE_KEY_B64')
+escaped_key = os.environ.get('ENABLE_BANKING_PRIVATE_KEY')
+assert sum(bool(v) for v in (args.private_key_file, encoded_key, escaped_key)) == 1, 'Supply exactly one private-key source'
+if args.private_key_file:
+    assert args.private_key_file.stat().st_size <= 65536
+    private_key = args.private_key_file.read_text()
+elif encoded_key:
+    assert len(encoded_key) <= 90000
+    private_key = base64.b64decode(encoded_key, validate=True).decode('utf-8')
+else:
+    private_key = escaped_key.replace('\\n', '\n')
+assert len(private_key.encode()) <= 65536
 key = serialization.load_pem_private_key(private_key.encode(), password=None)
 def encoded(value):
     return base64.urlsafe_b64encode(json.dumps(value,separators=(',',':')).encode()).rstrip(b'=')
@@ -67,7 +78,7 @@ try:
     rpc('run_doc_method',{'dt':settings,'dn':settings,'method':'set_private_key','args':{'private_key':private_key}})
     checked = rpc('run_doc_method',{'dt':settings,'dn':settings,'method':'test_configuration'})['message']
     assert checked['environment'] == 'SANDBOX' and checked['active']
-    rpc('frappe.client.set_value',{'doctype':settings,'name':settings,'fieldname':{'enabled':1,'automatic_sync':0}})
+    rpc('frappe.client.set_value',{'doctype':settings,'name':settings,'fieldname':{'enabled':1,'automatic_sync':0,'private_key_configured':1}})
     print('Sandbox application verified and configured using encrypted ERP storage; automatic synchronization remains disabled')
 finally:
     try:

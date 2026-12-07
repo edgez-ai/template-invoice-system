@@ -267,3 +267,11 @@ The legacy bundled admin UI is disabled. This administrator interface is distinc
 from a ChatGPT MCP connection.
 Agent's direct management UI/API is LAN-only and continues to require pairing
 or administrator authentication; its signed cloud tunnel is independently gated.
+
+### Bank transaction synchronization
+
+The ERP image also packages the pinned Enable Banking Frappe app. Start with
+Sandbox AIS authorization and keep automatic sync off until the account mapping
+and initial booked-transaction import have been verified. See the
+[banking setup and validation guide](BANKING.md). Bank credentials are configured
+after deployment using encrypted site storage; they are never image build inputs.

@@ -516,3 +516,48 @@ sales/purchase invoices or payments. Managed encrypted credentials remain presen
 twenty private backup files exist after this upgrade. Temporary permissions were
 restored to exactly inspect at revision 44 and the rollback timer is inactive
 and disabled. Agent's LAN management and HTTPS ownership were not changed.
+
+## Enable Banking package and Sandbox setup (7 December)
+
+Template `915d553bad7471a2678cb410bb046cb69613ae6c` deployed ERP fork
+`2774de50d1a273f61b0dfe26f336ccb51f53d291` to jetson1, with cloud resources
+unchecked. The immutable ERP image digest is
+`sha256:cc5ff691aeff2eca1aa918fe1fee41c1eefa75d002224f766cca2545eb6e6bb3`.
+[Native ARM64 CI](https://github.com/edgez-ai/erpnext/actions/runs/47882285434)
+passed 20 Sweden tests and 122 provider-mocked banking tests, app installation,
+real Frappe RSA-key encryption/Guest denial, migration and the existing HR/CRM
+and ContextForge acceptance. Provider network requests are forbidden inside the
+banking suite; no user bank credentials were supplied to GitHub Actions.
+
+The image vendors the community Enable Banking app at upstream
+`3202ab039d13f87535fbaf51ba4b39a6e0bff324`, including AGPL source/license.
+Browser mutation methods require POST. Installation defaults to disabled with no
+key. Device backup/migration exited 0 and Console reported Running. Temporary
+deployment authority was restored to exactly inspect at revision 46; the timer
+is inactive/disabled. Both LAN and public ERP login, QUERY, escaped CRM paths,
+CSRF rejection and authenticated WebSocket passed after upgrade.
+
+The owner provided Sandbox credentials and approved adding this ERP's exact
+callback to that Sandbox application, retaining the original callback. The
+provider API verified active SANDBOX/AIS and the callback whitelist. The real
+production application was not modified or used. Its console lists a Lunar
+association, but this is not a production transaction-read acceptance result.
+
+The owner also requested environment-string input. A private operator env file
+was created outside Git with mode 0600; Base64 round-trip/RSA parsing passed.
+The setup helper accepts Base64 or escaped-newline PEM from process environment,
+verifies SANDBOX before configuring ERP, and transfers the key over HTTPS into
+Frappe encrypted storage. The actual env-based setup and browser **Test
+Configuration** both succeeded. Automatic sync remains off. No key/JWT is in
+the image, Compose, repository, CI or these records.
+
+The Swedish Sandbox directory does not list Lunar. A clearly named Mock ASPSP
+test account and two wholly synthetic SEK booked transactions were created in
+the provider's Sandbox. ERP's flow additionally requires a Bank-type group, so
+an explicitly named temporary Sandbox group was created for the authorization
+test. No Bank Transaction or GL Entry was created in ERP. The browser reached
+the provider's Sandbox consent page; accepting its service terms requires the
+owner's explicit confirmation. **End-to-end provider authorization and transaction
+reads are still pending that confirmation.** The temporary group and pending
+test authorization must be cleaned up after this test, without touching unrelated
+accounts. See `BANKING.md` for the one-active-application/site boundary.

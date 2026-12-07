@@ -1,12 +1,12 @@
 {
-  "image": "docker.io/jasonhao123/erpnext:sha-7114833e80c8fedb86705617fbe9e5804d381a94@sha256:77bf00ddc44233250b446937be4aed2a5cc205cc812cc2b29b9415efe1294b67",
+  "image": "docker.io/jasonhao123/erpnext:sha-aba90b1a372a5d28e5f6c5ae42219888de6bd60e@sha256:8c20012d25b78ecfd239d7988ab871f763d0b5d268b609221370e8107b46a5b6",
   "platform": "linux/arm64",
   "source": "https://github.com/edgez-ai/erpnext",
-  "revision": "7114833e80c8fedb86705617fbe9e5804d381a94",
-  "run": "https://github.com/edgez-ai/erpnext/actions/runs/47789244270",
+  "revision": "aba90b1a372a5d28e5f6c5ae42219888de6bd60e",
+  "run": "https://github.com/edgez-ai/erpnext/actions/runs/47801126187",
   "tests": {
     "sweden": 20,
-    "bootstrap": "MariaDB, Redis, ERPNext site, Sweden app, web ping, full BAS chart, repeatable VAT setup and real GL-to-SIE export; existing-company HRMS/CRM upgrade, backup, repeat run and SPA assets"
+    "bootstrap": "MariaDB, Redis, ERPNext site, Sweden app, web ping, full BAS chart, repeatable VAT setup and real GL-to-SIE export; existing-company HRMS/CRM upgrade, backup, repeat run and SPA assets; Nginx HTTP checks for SPA scripts, module preloads and stylesheets"
   },
   "apps": {
     "hrms": "16.60.2",

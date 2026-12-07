@@ -8,8 +8,8 @@
       "Jetson One",
       "jetson1"
     ],
-    "image": "docker.io/jasonhao123/erpnext:sha-7114833e80c8fedb86705617fbe9e5804d381a94@sha256:77bf00ddc44233250b446937be4aed2a5cc205cc812cc2b29b9415efe1294b67",
-    "sourceRevision": "7114833e80c8fedb86705617fbe9e5804d381a94",
+    "image": "docker.io/jasonhao123/erpnext:sha-aba90b1a372a5d28e5f6c5ae42219888de6bd60e@sha256:8c20012d25b78ecfd239d7988ab871f763d0b5d268b609221370e8107b46a5b6",
+    "sourceRevision": "aba90b1a372a5d28e5f6c5ae42219888de6bd60e",
     "sourcePath": "edge/erpnext"
   },
   "domain": {

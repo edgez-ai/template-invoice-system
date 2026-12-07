@@ -1,0 +1,45 @@
+name: ContextForge Jetson ARM64
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+concurrency:
+  group: contextforge-arm64
+  cancel-in-progress: false
+jobs:
+  gateway:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s edge/contextforge -v
+      - name: Build native image
+        run: |
+          test "$(uname -m)" = aarch64
+          echo "IMAGE=ghcr.io/edgez-ai/invoice-contextforge:sha-$GITHUB_SHA" >> "$GITHUB_ENV"
+          docker build --build-arg VCS_REF="$GITHUB_SHA" -t "ghcr.io/edgez-ai/invoice-contextforge:sha-$GITHUB_SHA" edge/contextforge
+      - name: Runtime and persistence checks
+        run: |
+          docker run -d --name gateway -p 127.0.0.1:4444:4444 -v gateway-data:/data \
+            -e DATABASE_URL=sqlite:////data/contextforge.db -e GUNICORN_WORKERS=1 \
+            -e PLATFORM_ADMIN_EMAIL=admin@example.com -e AUTH_REQUIRED=true \
+            -e MCP_CLIENT_AUTH_ENABLED=true -e MCP_REQUIRE_AUTH=true "$IMAGE"
+          curl --retry 60 --retry-all-errors --retry-delay 3 -fsS http://127.0.0.1:4444/health > /dev/null
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4444/tools)" = 401
+          docker exec gateway python3 -c 'from pathlib import Path; import hashlib; Path("/data/probe.sha").write_text(hashlib.sha256(Path("/data/secrets.json").read_bytes()).hexdigest())'
+          docker restart gateway
+          curl --retry 60 --retry-all-errors --retry-delay 3 -fsS http://127.0.0.1:4444/health > /dev/null
+          docker exec gateway python3 -c 'from pathlib import Path; import hashlib; assert Path("/data/probe.sha").read_text()==hashlib.sha256(Path("/data/secrets.json").read_bytes()).hexdigest()'
+          test "$(docker image inspect "$IMAGE" --format '{{.Architecture}}')" = arm64
+      - name: Failure diagnostics
+        if: failure()
+        run: docker logs --tail 70 gateway
+      - name: Publish reviewed image
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE"

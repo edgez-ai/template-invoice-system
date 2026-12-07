@@ -1,0 +1,12 @@
+# Official v1.1.2 native ARM64 manifest; no AMD64 emulation.
+FROM ghcr.io/ibm/mcp-context-forge:v1.1.2@sha256:89fef07ae5cda6f3e71f2c5d2fc3e9b003b63fd6f5f19f90912363a8afece126
+ARG VCS_REF
+LABEL org.opencontainers.image.source="https://github.com/edgez-ai/template-invoice-system" \
+      org.opencontainers.image.revision="${VCS_REF}" \
+      ai.edgez.contextforge.upstream="ddc60dad6a825646bfb149c72d9d835fac80fceb"
+USER root
+RUN mkdir -p /data && chown 10001:10001 /data && chmod 700 /data
+COPY --chown=10001:10001 entrypoint.py /app/edgez-entrypoint.py
+USER 10001:10001
+ENTRYPOINT ["python3", "/app/edgez-entrypoint.py"]
+CMD []

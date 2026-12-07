@@ -59,3 +59,18 @@ test("silently dropped application limits never proceed to local approval",async
  },output:()=>{}}),/reviewed application methods\/rate limit/);
  assert.equal(approvalRead,false);
 });
+
+test('ContextForge keeps its credentials and database isolated from ERP and host ports', async () => {
+  const { readFileSync } = await import('node:fs');
+  const stack = JSON.parse(readFileSync(path.join(source, 'edge/stack.json'), 'utf8'));
+  const gateway = stack.services.contextforge;
+  assert.match(gateway.image, /^ghcr\.io\/edgez-ai\/invoice-contextforge:sha-[a-f0-9]{40}@sha256:[a-f0-9]{64}$/);
+  assert.equal(gateway.platform, 'linux/arm64');
+  assert.equal(gateway.environment.AUTH_REQUIRED, 'true');
+  assert.equal(gateway.environment.MCP_CLIENT_AUTH_ENABLED, 'true');
+  assert.equal(gateway.environment.MCP_REQUIRE_AUTH, 'true');
+  assert.deepEqual(gateway.volumes, ['contextforge-data:/data']);
+  assert.ok(!('ports' in gateway));
+  assert.ok(!JSON.stringify(gateway).includes('JWT_SECRET_KEY'));
+  assert.ok(!stack.services.backend.depends_on.contextforge, 'Gateway outage must not prevent ERP startup');
+});

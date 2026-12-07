@@ -184,7 +184,35 @@ services:
       backend: {condition: service_started}
       websocket: {condition: service_started}
 
+  contextforge:
+    image: ${CONTEXTFORGE_IMAGE:?Set the reviewed native ARM64 ContextForge image}
+    platform: linux/arm64
+    restart: unless-stopped
+    environment:
+      HOST: 0.0.0.0
+      PORT: '4444'
+      DATABASE_URL: sqlite:////data/contextforge.db
+      GUNICORN_WORKERS: '1'
+      PLATFORM_ADMIN_EMAIL: admin@example.com
+      AUTH_REQUIRED: 'true'
+      MCP_CLIENT_AUTH_ENABLED: 'true'
+      MCP_REQUIRE_AUTH: 'true'
+      CORS_ENABLED: 'false'
+      SSRF_PROTECTION_ENABLED: 'true'
+      SSRF_ALLOW_PRIVATE_NETWORKS: 'false'
+      SSRF_ALLOW_LOCALHOST: 'false'
+      LOG_LEVEL: WARNING
+    volumes:
+      - contextforge-data:/data
+    healthcheck:
+      test: [CMD, python3, -c, "import httpx; httpx.get('http://127.0.0.1:4444/health', timeout=5).raise_for_status()"]
+      start_period: 90s
+      interval: 15s
+      timeout: 8s
+      retries: 12
+
 volumes:
+  contextforge-data:
   credentials:
   db-data:
   redis-queue-data:

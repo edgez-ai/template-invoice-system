@@ -1,0 +1,7 @@
+{
+  "image": "ghcr.io/edgez-ai/invoice-contextforge:sha-daddbc53bc52803c6a4b7472336e28f838eb3000@sha256:c1cb55961fb07a95ceb9bcab14e6934638127016a0375824cedbe5724eb2e79c",
+  "platform": "linux/arm64",
+  "upstream": "1.1.2",
+  "revision": "daddbc53bc52803c6a4b7472336e28f838eb3000",
+  "run": "https://github.com/edgez-ai/template-invoice-system/actions/runs/47831647701"
+}

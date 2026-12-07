@@ -47,6 +47,7 @@ change('server/src/routes/proxy/oauth-callback-url.ts','${resolvePublicOrigin(re
 # existing ERP frontend rebases response cookie paths and redirects.
 p=root/'Dockerfile'
 p.write_text(p.read_text()+'''\nCOPY --chown=1001:0 LICENSE /licenses/contextforge-web-ui-LICENSE
+COPY --chown=1001:0 THIRD-PARTY-NOTICES /licenses/contextforge-web-ui-THIRD-PARTY-NOTICES
 ARG VCS_REF
 LABEL org.opencontainers.image.source="https://github.com/edgez-ai/template-invoice-system" \\
       org.opencontainers.image.revision="${VCS_REF}" \\

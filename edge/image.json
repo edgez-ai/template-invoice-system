@@ -1,18 +1,20 @@
 {
-  "image": "ghcr.io/edgez-ai/erpnext:sha-5d908d405ebc943d85b59538c3dd7337a279c608@sha256:ea282e59b7e89872e94c71607fc45a40bfb03b4b011f2ac4035f4c7b8572ac73",
+  "image": "ghcr.io/edgez-ai/erpnext:sha-2774de50d1a273f61b0dfe26f336ccb51f53d291@sha256:cc5ff691aeff2eca1aa918fe1fee41c1eefa75d002224f766cca2545eb6e6bb3",
   "platform": "linux/arm64",
   "source": "https://github.com/edgez-ai/erpnext",
-  "revision": "5d908d405ebc943d85b59538c3dd7337a279c608",
-  "run": "https://github.com/edgez-ai/erpnext/actions/runs/47874717629",
+  "revision": "2774de50d1a273f61b0dfe26f336ccb51f53d291",
+  "run": "https://github.com/edgez-ai/erpnext/actions/runs/47882285434",
   "tests": {
     "sweden": 20,
-    "bootstrap": "MariaDB/Redis/site bootstrap; 20 Sweden tests and real GL-to-SIE export; retained company/accounts, HRMS/CRM migration and SPA assets; upgrade from legacy nested Page to independent ContextForge module, retained encrypted managed credential, two distinct System Manager desktop/app entries; real React/BFF session, prefixed assets/tools, opaque Secure HttpOnly cookies, CSRF/origin denial and ERP-session gate"
+    "bootstrap": "MariaDB/Redis/site bootstrap; 20 Sweden tests and real GL-to-SIE export; retained company/accounts, HRMS/CRM migration and SPA assets; upgrade from legacy nested Page to independent ContextForge module, retained encrypted managed credential, two distinct System Manager desktop/app entries; real React/BFF session, prefixed assets/tools, opaque Secure HttpOnly cookies, CSRF/origin denial and ERP-session gate",
+    "banking": "122 provider-mocked tests; real Frappe app install disabled by default, encrypted RSA storage/Guest denial, no provider network during suite"
   },
   "apps": {
     "hrms": "16.60.2",
     "crm": "16.7.0",
     "edgez_control": "0.1.0",
-    "edgez_contextforge": "0.1.0"
+    "edgez_contextforge": "0.1.0",
+    "enable_banking": "16.0.0"
   },
   "recipe": "edgez/control.Dockerfile (accepted ARM64 runtime; control-only Python update)"
 }

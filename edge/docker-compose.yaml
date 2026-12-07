@@ -4,7 +4,7 @@ x-edgez:
   mode: stack
   definition: edge/stack.json
   infrastructure: infra/edge.json
-  image: ghcr.io/edgez-ai/erpnext:sha-5d908d405ebc943d85b59538c3dd7337a279c608@sha256:ea282e59b7e89872e94c71607fc45a40bfb03b4b011f2ac4035f4c7b8572ac73
+  image: ghcr.io/edgez-ai/erpnext:sha-2774de50d1a273f61b0dfe26f336ccb51f53d291@sha256:cc5ff691aeff2eca1aa918fe1fee41c1eefa75d002224f766cca2545eb6e6bb3
 
 x-erpnext: &erpnext
   image: ${ERPNEXT_IMAGE:?Set the reviewed fork ARM64 image tag or digest}

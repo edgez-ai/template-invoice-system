@@ -28,10 +28,13 @@ jobs:
         run: |
           docker run -d --name gateway -p 127.0.0.1:4444:4444 -v gateway-data:/data \
             -e DATABASE_URL=sqlite:////data/contextforge.db -e GUNICORN_WORKERS=1 \
+            -e APP_ROOT_PATH=/contextforge -e MCPGATEWAY_UI_ENABLED=true -e MCPGATEWAY_ADMIN_API_ENABLED=true \
             -e PLATFORM_ADMIN_EMAIL=admin@example.com -e AUTH_REQUIRED=true \
             -e MCP_CLIENT_AUTH_ENABLED=true -e MCP_REQUIRE_AUTH=true "$IMAGE"
           curl --retry 60 --retry-all-errors --retry-delay 3 -fsS http://127.0.0.1:4444/health > /dev/null
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4444/tools)" = 401
+          curl -fsS http://127.0.0.1:4444/contextforge/static/css/tailwind.min.css > /dev/null
+          curl -fsS http://127.0.0.1:4444/contextforge/admin/login > /dev/null
           docker exec gateway python3 -c 'from pathlib import Path; import hashlib; Path("/data/probe.sha").write_text(hashlib.sha256(Path("/data/secrets.json").read_bytes()).hexdigest())'
           docker restart gateway
           curl --retry 60 --retry-all-errors --retry-delay 3 -fsS http://127.0.0.1:4444/health > /dev/null

@@ -162,3 +162,10 @@ redirect, so a self-only policy blocks a successful approval. CI verifies the
 real consent policy with a synthetic browser redirect, maps the callback to a
 second local fixture origin, and confirms that other origins remain blocked. No user consent,
 provider credentials or bank data are used by that browser regression.
+
+For an unconfigured ChatGPT connection, tools may be absent from the chat
+entirely, so the server has no request on which to return an authentication
+challenge. In the tested host, start that first connection with the private
+plugin page's Connect control. An inline card after tool authentication failure
+still depends on the host. The plugin skill requires waiting for MCP consent
+and forbids using Browser, an ERP web session, SSH or direct HTTP as a fallback.

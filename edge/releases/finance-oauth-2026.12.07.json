@@ -27,15 +27,21 @@
     "Original private plugin now reuses the saved registered MCP App; no duplicate direct MCP connection",
     "ARM64 CI: explicit missing/expired/revoked grant challenge and permission/company denial without reauthentication loop",
     "ARM64 Chromium: consent callback works; old self-only and unapproved origins blocked in local-only fixture",
-    "Private plugin 0.3.2 preserves registered App and forbids browser/SSH/direct-HTTP fallback when MCP is disconnected"
+    "Private plugin 0.3.2 preserves registered App and forbids browser/SSH/direct-HTTP fallback when MCP is disconnected",
+    "Jetson fc7f3d8 migration exit 0; platform Running; pre/post business counts and encrypted banking settings identical",
+    "LAN and public live consent CSP includes only self and the exact ChatGPT callback; synthetic consent not submitted",
+    "LAN and public missing/invalid OAuth tool calls return data-free mcp/www_authenticate results",
+    "LAN and public secure login, QUERY, CSRF, CRM path and realtime WebSocket regression after fc7f3d8 deployment",
+    "Owner-only callback approval retained; Agent inspect-only revision 57 and rollback timer disabled"
   ],
   "pending": [
-    "Jetson upgrade and live consent CSP verification for fc7f3d8",
-    "Fresh user ChatGPT OAuth consent and actual MCP tool invocation"
+    "Fresh user ChatGPT OAuth consent and actual MCP tool invocation",
+    "ChatGPT inline Connect-card rendering: MCP-only disconnected chat waits for authorization; initial unconfigured connection still requires the plugin page Connect control"
   ],
   "registeredAppId": "asdk_app_6b172ff75de081919b1d77360d8bc08c",
   "agentRevision": "70d972516a6149c644180400e6c006529740196b",
   "agentRun": "https://github.com/edgez-ai/agent/actions/runs/47933225017",
   "agentArtifactSHA256": "31e289c7f80cf5787e9f1ecaeaed8d38ba31155f8c81944af9ea9f9d0a416698",
-  "agentPolicyRevision": 55
+  "agentPolicyRevision": 57,
+  "deployedTemplateRevision": "42dc025265d52f574a591801819fc568b5c9b81c"
 }

@@ -561,3 +561,30 @@ owner's explicit confirmation. **End-to-end provider authorization and transacti
 reads are still pending that confirmation.** The temporary group and pending
 test authorization must be cleaned up after this test, without touching unrelated
 accounts. See `BANKING.md` for the one-active-application/site boundary.
+
+## Actual Sandbox authorization/read/import acceptance (subsequent approval)
+
+After the owner explicitly accepted the Sandbox-only service terms, the older
+provider request failed to update its authorization status. A fresh request with
+the same Mock ASPSP/business/one-day scope completed: the browser returned to an
+AUTHORIZED ERP connection with one discovered synthetic SEK account. Production
+Lunar credentials and account access were not used.
+
+Inside the existing ERP container, the packaged client rechecked SANDBOX and read
+the two specifically identified synthetic booked entries from the provider. A
+temporary mapping was exercised within a database transaction with commits
+explicitly forbidden: first import created two Bank Transactions; the second
+created zero and reported two duplicates. No GL Entry was generated. The entire
+import/mapping transaction was rolled back and baseline counts were rechecked.
+Thus this verifies actual provider reads and actual database deduplication,
+without retaining test financial records in the business site.
+
+The provider Sandbox session was then revoked through the app lifecycle action.
+The scoped temporary connection, discovered account, authorization records and
+Sandbox Bank group were removed. Counts returned to one company, 1,894 accounts,
+three users and zero Bank Accounts, Bank Transactions, GL Entries, invoices and
+payments. The provider's clearly named synthetic account/data remain in its
+Sandbox for future tests. Encrypted Sandbox settings remain available in ERP;
+automatic synchronization stays disabled. Config form GET/POST responses both
+report the configured-key flag as integer 1; Frappe's read-only visual checkbox
+uses the `disabled-selected` formatter class rather than a native checked input.

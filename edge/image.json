@@ -1,9 +1,9 @@
 {
-  "image": "ghcr.io/edgez-ai/erpnext:sha-2774de50d1a273f61b0dfe26f336ccb51f53d291@sha256:cc5ff691aeff2eca1aa918fe1fee41c1eefa75d002224f766cca2545eb6e6bb3",
+  "image": "ghcr.io/edgez-ai/erpnext:sha-a6baca7efa76f14f54df7e8419c2ff194328c1b0@sha256:85fdac532a9e03c182799113f807aeac1e6b41b4cb85bcb818487cb62018b61d",
   "platform": "linux/arm64",
   "source": "https://github.com/edgez-ai/erpnext",
-  "revision": "2774de50d1a273f61b0dfe26f336ccb51f53d291",
-  "run": "https://github.com/edgez-ai/erpnext/actions/runs/47882285434",
+  "revision": "a6baca7efa76f14f54df7e8419c2ff194328c1b0",
+  "run": "https://github.com/edgez-ai/erpnext/actions/runs/47891463252",
   "tests": {
     "sweden": 20,
     "bootstrap": "MariaDB/Redis/site bootstrap; 20 Sweden tests and real GL-to-SIE export; retained company/accounts, HRMS/CRM migration and SPA assets; upgrade from legacy nested Page to independent ContextForge module, retained encrypted managed credential, two distinct System Manager desktop/app entries; real React/BFF session, prefixed assets/tools, opaque Secure HttpOnly cookies, CSRF/origin denial and ERP-session gate",

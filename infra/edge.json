@@ -8,8 +8,8 @@
       "Jetson One",
       "jetson1"
     ],
-    "image": "docker.io/jasonhao123/erpnext:sha-aba90b1a372a5d28e5f6c5ae42219888de6bd60e@sha256:8c20012d25b78ecfd239d7988ab871f763d0b5d268b609221370e8107b46a5b6",
-    "sourceRevision": "aba90b1a372a5d28e5f6c5ae42219888de6bd60e",
+    "image": "docker.io/jasonhao123/erpnext:sha-cc8674f8954d499381e9cb0ccae951e155416b03@sha256:9f723784384f0ded841e100b54f22b60b65afdfa338ed81a8307daf09004bd0b",
+    "sourceRevision": "cc8674f8954d499381e9cb0ccae951e155416b03",
     "sourcePath": "edge/erpnext"
   },
   "domain": {
@@ -31,5 +31,11 @@
     "maxBodyBytes": 52428800,
     "timeoutSeconds": 120,
     "ratePerMinute": 1200
+  },
+  "lan": {
+    "mode": "device-agent",
+    "address": "192.168.12.136",
+    "httpsPort": 443,
+    "certificateMode": "dedicated-http01"
   }
 }

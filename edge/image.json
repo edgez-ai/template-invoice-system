@@ -1,15 +1,16 @@
 {
-  "image": "docker.io/jasonhao123/erpnext:sha-aba90b1a372a5d28e5f6c5ae42219888de6bd60e@sha256:8c20012d25b78ecfd239d7988ab871f763d0b5d268b609221370e8107b46a5b6",
+  "image": "docker.io/jasonhao123/erpnext:sha-cc8674f8954d499381e9cb0ccae951e155416b03@sha256:9f723784384f0ded841e100b54f22b60b65afdfa338ed81a8307daf09004bd0b",
   "platform": "linux/arm64",
   "source": "https://github.com/edgez-ai/erpnext",
-  "revision": "aba90b1a372a5d28e5f6c5ae42219888de6bd60e",
-  "run": "https://github.com/edgez-ai/erpnext/actions/runs/47801126187",
+  "revision": "cc8674f8954d499381e9cb0ccae951e155416b03",
+  "run": "https://github.com/edgez-ai/erpnext/actions/runs/47816859736",
   "tests": {
     "sweden": 20,
-    "bootstrap": "MariaDB, Redis, ERPNext site, Sweden app, web ping, full BAS chart, repeatable VAT setup and real GL-to-SIE export; existing-company HRMS/CRM upgrade, backup, repeat run and SPA assets; Nginx HTTP checks for SPA scripts, module preloads and stylesheets"
+    "bootstrap": "MariaDB, Redis, ERPNext site, Sweden app, web ping, full BAS chart, repeatable VAT setup and real GL-to-SIE export; existing-company HRMS/CRM upgrade, backup, repeat run and SPA assets; Nginx HTTP checks for SPA scripts, module preloads and stylesheets; EdgeZ Control page, admin-only settings and Guest denial"
   },
   "apps": {
     "hrms": "16.60.2",
-    "crm": "16.7.0"
+    "crm": "16.7.0",
+    "edgez_control": "0.1.0"
   }
 }

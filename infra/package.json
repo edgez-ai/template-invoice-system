@@ -8,9 +8,9 @@
     "install:solution": "node install-appwrite.mjs",
     "clean": "node clean-appwrite.mjs",
     "uninstall:solution": "node clean-appwrite.mjs",
-    "check": "node --check appwrite.mjs && node --check auth.mjs && node --check database.mjs && node --check storage.mjs && node --check function.mjs && node --check site.mjs && node --check install-appwrite.mjs && node --check clean-appwrite.mjs && node --check edge.mjs && node --check install-edge.mjs",
+    "check": "node --check appwrite.mjs && node --check auth.mjs && node --check database.mjs && node --check storage.mjs && node --check function.mjs && node --check site.mjs && node --check install-appwrite.mjs && node --check clean-appwrite.mjs && node --check edge.mjs && node --check install-edge.mjs && node --check lan-tls.mjs",
     "deploy:edge": "node install-edge.mjs",
-    "test": "node --test edge.test.mjs"
+    "test": "node --test edge.test.mjs lan-tls.test.mjs"
   },
   "dependencies": {
     "appwrite-cli": "27.3.0"

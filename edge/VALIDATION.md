@@ -221,9 +221,79 @@ This verifies deployment and module navigation, not Swedish payroll setup,
 production business workflows, an accountant's acceptance or a restore drill.
 Swedish localization remains the documented BAS 2024/VAT/invoice/SIE 4i scope;
 bank/tax integrations and Swedish payroll rules are not configured.
-The existing Jetson agent still rejects percent-encoded paths: a read-only
+At that earlier acceptance, the Jetson agent still rejected percent-encoded paths: a read-only
 request to the CRM UI's `/crm/data-import/doctype/CRM%20Lead` link returned
 HTTP 400 `noncanonical path`. Therefore CRM import/deep-link compatibility is a
 remaining agent limitation; successful list navigation does not validate those
 paths or every business workflow. No agent path-validation rules were weakened
 as part of the image upgrade.
+
+
+## Agent-owned LAN HTTPS and ERP Control acceptance (7 December)
+
+Template deployment `6eec10aaa608f67dc038f484bc9a0092c6f7aa7d` pins ERP fork
+`cc8674f8954d499381e9cb0ccae951e155416b03` and its immutable ARM64 image in
+`image.json`. [ERP release](https://github.com/edgez-ai/erpnext/actions/runs/47816859736)
+passed existing-site backup/upgrade/rerun, real GL-to-SIE, HR/CRM assets and the
+new admin-only Control page checks. Compose normalization exactly matches
+`stack.json`; the seven infrastructure tests and syntax checks pass.
+
+The production Console deployed only the ERP workload to the unique Jetson
+from that exact template commit and reported Running. Init backed up database,
+public/private files and configuration, installed baked EdgeZ Control and migrated
+successfully (exit 0). All six application processes are running, database and
+Redis are healthy, maintenance is off. Counts remain one company, 1,894 accounts,
+three users and zero GL entries, sales/purchase invoices or payments. Twelve
+backup files remain in the private site volume. No production business records
+were created by this acceptance.
+
+Device Agent source `1c7fb6499eea3390a06f7d7237f5ffcfc98162b5` passed
+[race/integration and dual-architecture CI](https://github.com/edgez-ai/agent/actions/runs/47817321596).
+Its ARM64 binary was packaged over the device's existing runtime as
+`edgez-agent:sha-1c7fb6499eea3390a06f7d7237f5ffcfc98162b5`, preserving Agent
+identity, data and authorized Docker networks. The first container-create attempt
+failed on the device's older Docker networking API and restored the old Agent;
+the corrected install joined networks separately and passed. The stopped old
+container is retained for rollback. The device-wide listener publishes only
+`192.168.12.136:443` to its internal HTTPS port. No project TLS proxy was deployed.
+
+The cloud broker's [tested release](https://github.com/edgez-ai/edge-platform/actions/runs/47812752244)
+serves only the ERP-specific certificate Secret through authenticated HTTPS.
+Anonymous fetch returns 401. HTTP-01 issuance succeeded for the exact ERP
+hostname; the certificate expires 7 March 2027. The existing cloud wildcard was
+not exported or replaced. Agent initial sync and trusted LAN TLS were verified;
+hourly refresh and atomic renewal are implemented and covered by tests, but a
+future live ACME renewal has not yet occurred.
+
+The user executed the prepared Mac hosts helper with local sudo authorization.
+It preserved the original file at
+`/private/etc/hosts.edgez-backup-20261207-134333` and added only the ERP hostname
+pointing at `192.168.12.136`. System resolver and a normal hostname TLS connection
+both reach the Jetson with the exact-domain trusted certificate. `nslookup`
+still returns the public address because it queries DNS directly, bypassing hosts.
+Remove only the marked `# EdgeZ ERP LAN test` line with Mac administrator rights
+to return this Mac to public DNS; flush the DNS cache afterward. Other LAN
+clients need their own mapping or a router DNS override.
+
+Authenticated acceptance through both the LAN IP and saved public cloud IP passed
+login, Secure+HttpOnly session cookie, identity, CSRF rejection, QUERY list reads,
+CRM's escaped-space import URL and authenticated Socket.IO WebSocket. Test
+sessions logged out. Backend `FORWARDED_ALLOW_IPS=*` fixes Gunicorn's default
+loopback-only trust for the private frontend; backend has no host port. This
+supersedes the earlier encoded-path limitation above. Public cloud ERP and the
+original cloud staff website both return 200 independently of the Mac hosts map.
+
+The actual browser loaded `/desk/edgez-control` under the existing ERP account,
+refreshed project-scoped device/domain status and reported no JavaScript errors.
+A locally approved single-use code paired ERP with its assigned Agent over
+pinned, hostname-verified device TLS. The revocable project credential is stored
+using Frappe Password encryption; no global Agent admin token leaves the device.
+Guest configuration access was denied. Device management remains System Manager
+only and delegated approvals remain confined to this project's bindings.
+The gateway configuration UI loads and correctly shows Not configured:
+**ContextForge itself and a ChatGPT MCP connection are not deployed by this UI.**
+
+Both durable rollback timers are stopped/disabled after acceptance; background
+permissions are restored to exactly inspect (revision 34). Routine ERP login and
+device status need no deploy/admin grant. This is runtime acceptance, not a
+business workflow certification or backup restore drill.

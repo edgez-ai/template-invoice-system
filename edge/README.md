@@ -189,11 +189,10 @@ Use the app launcher for HR/People and `/crm` for CRM. Existing Frappe roles gov
 access; installation creates no extra user, employee, payroll or CRM business record.
 Swedish payroll rules and bank/tax interfaces are not part of this localization.
 
-The currently deployed Jetson agent rejects percent-encoded URL paths. For
-example, CRM's `/crm/data-import/doctype/CRM%20Lead` link returns HTTP 400
-`noncanonical path` before reaching Frappe. The verified module home/list pages
-work, but encoded import/deep-link paths require an agent compatibility fix;
-this image does not bypass the agent's path validation.
+The updated device Agent supports canonical escaped spaces and UTF-8 paths.
+Authenticated checks through both LAN and cloud now return HTTP 200 for CRM's
+`/crm/data-import/doctype/CRM%20Lead` link. Traversal, encoded separators,
+double encoding, control bytes and invalid UTF-8 remain rejected.
 
 ## Verification
 
@@ -212,3 +211,45 @@ ERPNext v16.62.0 (`d906cb…`), MariaDB 11.8.6 (`a7a644…`), Redis 6.2.21-alpin
 [ARM64 guide](https://github.com/frappe/frappe_docker/blob/main/docs/01-getting-started/03-arm64.md).
 Actual build/deployment results must be recorded with their run URL and image
 digest; local parsing/unit checks alone cannot prove device runtime.
+
+## Device-owned LAN HTTPS and ERP management
+
+The image now includes **EdgeZ Control**, available to System Managers at
+`/desk/edgez-control`. ContextForge remains a separate service: this first UI
+stores its credential encrypted on the ERP backend and exposes connection/tool
+status. It does not install ContextForge or publish an MCP endpoint by itself.
+The fixed internal gateway origin is `http://contextforge:4444`.
+
+Device management uses the ERP login. The device owner issues a five-minute,
+single-use pairing code for this project's existing bindings, optionally granting
+approval of that project's domains. Pair with the device's public TLS certificate;
+ERP stores the resulting revocable 90-day project credential encrypted. It never
+stores the device administrator token. Revoke/renew the integration in the local
+Agent UI. Domain decisions are revision checked and cannot target other projects.
+Pairing and device management require the deployment-owned backend address
+`EDGEZ_DEVICE_ORIGIN`; changing it requires a deployment, not a browser URL field.
+
+Local HTTPS belongs to the **Agent**, not this Compose stack. Enable the Agent's
+LAN listener and approve this application's existing public root binding locally.
+The device-wide listener routes by matching TLS SNI and HTTP Host; other projects
+can join through their own approved bindings. The stack publishes no host ports
+through the platform. Backend `FORWARDED_ALLOW_IPS=*` is intentional: it accepts
+HTTPS asserted by the private stack frontend. Do not publish backend port 8000 or
+attach untrusted services to this stack's internal network.
+
+`infra/lan-tls.mjs` renders an exact-domain HTTP-01 Certificate, issuer, and
+credential-gated certificate broker. The broker image must be digest pinned.
+Supply the existing ACME account Secret reference, email and a separately
+provisioned per-device client Secret; the renderer never embeds secret values.
+The production cloud wildcard stays in the cloud. The Agent pulls only this
+application's separate certificate/key over verified HTTPS, checks the exact SAN,
+chain, matching key and validity, then atomically replaces its local certificate.
+Failed refresh retains the previous valid certificate; Agent refresh runs hourly.
+
+For LAN access, resolve the **same ERP hostname** to the Jetson LAN address in
+local DNS or this Mac's hosts file; keep public DNS pointing at the cloud.
+Use HTTPS on port 443 on both paths. Each path has its own valid certificate;
+ERP cookies and application permissions still apply. The LAN path identifies the
+actual local client and does not invent a cloud identity. The Agent enforces the
+binding's QUERY permission, 1,200/minute limit, body limit and revocation on both
+paths. A hosts mapping is machine specific and does not configure your router.

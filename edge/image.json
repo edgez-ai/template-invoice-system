@@ -1,12 +1,12 @@
 {
-  "image": "ghcr.io/edgez-ai/erpnext:sha-5f3e222d3f1a929e0d9cd7d9d464d3e941f2a273@sha256:c37b4d1df1dc7d99f48411da2ef121208358d9fe09bf3ed3322625e78fe0b572",
+  "image": "ghcr.io/edgez-ai/erpnext:sha-381aa3eaaf103bbf1efd46ae6f17792eab3fa843@sha256:7af641d7e1994903ea256800585f3823c3bb3b4acfa1331e6c854570abab1cd8",
   "platform": "linux/arm64",
   "source": "https://github.com/edgez-ai/erpnext",
-  "revision": "5f3e222d3f1a929e0d9cd7d9d464d3e941f2a273",
-  "run": "https://github.com/edgez-ai/erpnext/actions/runs/47853850564",
+  "revision": "381aa3eaaf103bbf1efd46ae6f17792eab3fa843",
+  "run": "https://github.com/edgez-ai/erpnext/actions/runs/47857387224",
   "tests": {
     "sweden": 20,
-    "bootstrap": "MariaDB, Redis, ERPNext site, Sweden app, web ping, full BAS chart, repeatable VAT setup and real GL-to-SIE export; existing-company HRMS/CRM upgrade, backup, repeat run and SPA assets; Nginx HTTP checks for SPA scripts, module preloads and stylesheets; EdgeZ Control page, admin-only settings and Guest denial; managed native ContextForge session, cookie scope, iframe policy, prefixed static resources and tools; ERP session/role gate, Guest and forged identity denial"
+    "bootstrap": "MariaDB, Redis, ERPNext site, Sweden app, web ping, full BAS chart, repeatable VAT setup and real GL-to-SIE export; existing-company HRMS/CRM upgrade, backup, repeat run and SPA assets; Nginx HTTP checks for SPA scripts, module preloads and stylesheets; EdgeZ Control page, admin-only settings and Guest denial; managed native ContextForge session, cookie scope, iframe policy, prefixed static resources and tools; ERP session/role gate, Guest and forged identity denial; separate standard desktop icons survive repeat migration and reject Guest visibility"
   },
   "apps": {
     "hrms": "16.60.2",

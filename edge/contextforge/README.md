@@ -97,3 +97,16 @@ restriction uses the actual TCP peer and ignores forwarded IP headers, alongside
 existing administrator/project credentials. Do not expose that listener through
 a public proxy that hides clients behind a private source address. The signed
 cloud tunnel retains its independent policy checks.
+
+For this pinned Frappe version, both the Apps hook entries and explicit standard
+desktop-icon fixtures ship in the ERP image. The existing icon-grid homepage
+needs those fixtures to show two entries from one installed Frappe app; the
+image-owned migration imports them and checks both administrator-only icons.
+The gateway image also removes a stale upstream animation stylesheet reference
+(the animations already exist in Tailwind) and resolves Vite lazy preloads next
+to the executing module so the `/contextforge` prefix is preserved.
+
+Upstream's bundled v1.1.2 native admin UI displays a retirement notice for
+27 January 2027, pointing to its separate successor web UI. The notice remains
+visible. This integration does not hide that lifecycle limitation or claim to
+have deployed the successor UI. Plan that migration before upstream support ends.

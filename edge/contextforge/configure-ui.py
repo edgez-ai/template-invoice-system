@@ -36,7 +36,7 @@ email=os.environ.get('PLATFORM_ADMIN_EMAIL','admin@example.com')
 password=values['PLATFORM_ADMIN_PASSWORD']
 with httpx.Client(base_url='http://127.0.0.1:4444',trust_env=False,timeout=15,follow_redirects=False) as c:
  r=c.post('/auth/email/login',json={'email':email,'password':password});r.raise_for_status()
- c.post('/auth/email/logout',headers={'Authorization':'Bearer '+r.json()['access_token']}).raise_for_status()
+ c.post('/auth/logout',headers={'Authorization':'Bearer '+r.json()['access_token']}).raise_for_status()
 print(json.dumps({'email':email,'password':password}))
 ''')
 result = execute('backend', '''import sys,json,frappe

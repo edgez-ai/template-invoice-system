@@ -55,7 +55,7 @@ credential = execute('contextforge', GATEWAY_PREFIX+'''try:
   c.delete("/tokens/"+data["token"]["id"],headers=auth).raise_for_status();raise
  print(json.dumps({"token":data["access_token"],"id":data["token"]["id"]}))
 finally:
- c.post("/auth/email/logout",headers=auth);c.close()
+ c.post("/auth/logout",headers=auth);c.close()
 ''')
 try:
     result = execute('backend', ERP_PREFIX+'''try:
@@ -71,7 +71,7 @@ except BaseException:
 try:
  payload=json.load(sys.stdin);c.delete("/tokens/"+payload["id"],headers=auth).raise_for_status();print("{}")
 finally:
- c.post("/auth/email/logout",headers=auth);c.close()
+ c.post("/auth/logout",headers=auth);c.close()
 ''', {'id': credential['id']})
     raise
 print('ERP gateway connected; tool count:', result['tools'])

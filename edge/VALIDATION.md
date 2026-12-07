@@ -473,3 +473,46 @@ bound only to loopback and the Jetson LAN address. Temporary deployment authorit
 was restored to exactly inspect at revision 42; its rollback timer is inactive
 and disabled. There are still zero registered ERP tools: public ChatGPT MCP
 authorization and tool registration are not implied by this UI deployment.
+
+## Full-page first-level navigation and Plugins (7 December, subsequent correction)
+
+The owner's screenshot clarified that the outer ERP sidebar plus embedded
+ContextForge sidebar was still a second navigation layer. The launch Page now
+performs the same protected POST/session exchange and replaces the whole tab with
+`/contextforge/app/`; it no longer creates an iframe or surrounding management
+description/buttons. The existing first-level app entry remains the starting
+point, and browser Back returns to ERP without re-entering the launch bridge.
+
+Console deployed template `84388045ef3c7c78a8cef23fd89e7c3f57be7718` to jetson1,
+with all cloud resources unchecked. ERP fork/submodule
+`5d908d405ebc943d85b59538c3dd7337a279c608` passed
+[native ARM64 and full integration CI](https://github.com/edgez-ai/erpnext/actions/runs/47874717629),
+including Sweden, HR/CRM migration and BFF authorization. Its deployed image
+digest is `sha256:ea282e59b7e89872e94c71607fc45a40bfb03b4b011f2ac4035f4c7b8572ac73`.
+
+The plugin subsystem is now explicitly enabled. Gateway build
+`c359d2395679c0e44ad2d88aa6851550711a2568`, digest
+`sha256:8d433f8fa00ab8ea2483f1c04e89d7417ca1e0efc007d9a0ef63224c3c91af0d`,
+passed [ARM64 runtime/restart/plugin checks](https://github.com/edgez-ai/template-invoice-system/actions/runs/47875043264).
+The image packages the pinned upstream catalog with individual sample policies
+disabled. RBAC/auth-header overrides remain disabled. This enables discovery and
+plugin infrastructure, not all sample filters or arbitrary third-party code.
+Seven infrastructure tests, syntax checks, source/gitlink consistency and three
+gateway secret-lifecycle tests passed locally.
+
+Image-owned backup/migration exited 0; Console reported Running. Real Chrome
+opened the first-level ERP app and reached the full ContextForge page, with zero
+iframes and no script errors. Plugins displayed 44 catalog entries instead of
+the globally-disabled notice. Back navigation returned to the ERP homepage;
+reopening the app worked. Device-local acceptance verified the subsystem is
+enabled, catalog nonempty, no sample policies activated and anonymous API denied.
+Separate LAN/public-IP probes passed managed login, assets/tools/plugins API,
+opaque Secure HttpOnly scoped cookies, CSRF denial and ERP logout isolation.
+ERP login, QUERY, CRM escaped paths, invalid-CSRF rejection and authenticated
+WebSocket passed on both paths after deployment.
+
+Counts remain one company, 1,894 accounts, three users and zero GL entries,
+sales/purchase invoices or payments. Managed encrypted credentials remain present;
+twenty private backup files exist after this upgrade. Temporary permissions were
+restored to exactly inspect at revision 44 and the rollback timer is inactive
+and disabled. Agent's LAN management and HTTPS ownership were not changed.

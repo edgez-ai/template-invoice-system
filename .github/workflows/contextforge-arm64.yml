@@ -1,6 +1,9 @@
 name: ContextForge Jetson ARM64
 on:
   workflow_dispatch:
+  push:
+    branches: [codex/jetson-erpnext]
+    paths: [edge/contextforge/**, .github/workflows/contextforge-arm64.yml]
 permissions:
   contents: read
   packages: write

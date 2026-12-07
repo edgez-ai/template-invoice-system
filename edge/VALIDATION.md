@@ -409,3 +409,67 @@ passed independently through LAN and the saved public IP. No business records
 were created. Background permissions remain exactly `inspect` at revision 38;
 the Agent rollback timer was disabled after acceptance. Public-source denial is
 covered by the handler tests, not a claimed test from an external Internet host.
+
+## Maintained ContextForge Web UI and first-level app (7 December)
+
+Production Console deployed template commit
+`28eb379995fe9d8be428cd475598b71e9848ada4` to the assigned jetson1, with all
+three cloud resources unchecked. The ERP image is pinned to fork commit
+`49fe8acd7b130d06157934ff06619265ed0c26aa`, digest
+`sha256:66b04c0d0eff44accbae51322c22f92901da1d7af612bb5e18f1ff562ab787d8`.
+[ERP ARM64 integration CI](https://github.com/edgez-ai/erpnext/actions/runs/47867537353)
+passed Swedish localization, HR/CRM upgrade, backup/migration, legacy Page
+migration, encrypted credential retention, app permissions and BFF isolation.
+
+The maintained successor UI is upstream v0.3.2 at
+`48fa90958f18655ec4a18ecfa3398308f7f69a2d`, with our deterministic mount-prefix
+adapter. The deployed UI image is `web-ui-sha-b13c1ff4f95d25f8551682a597595b889e7286a9`
+in the existing invoice-contextforge package, digest
+`sha256:bf4c92838743fcfb97b4b56fec1d6cbf37e6a16f704af9f14b8164c3e8b892a1`.
+[UI ARM64 browser CI](https://github.com/edgez-ai/template-invoice-system/actions/runs/47868408404)
+passed login, navigation, deep reload, assets, session and production cookie
+checks. ERP integration CI used the preceding functionally identical UI image;
+the final UI image adds license/third-party notices. The exact final ERP/UI pair
+was subsequently accepted on Jetson. Both actual running images inspect as
+linux/arm64. The legacy bundled UI is disabled; the gateway API remains v1.1.2.
+
+There are now fifteen scoped services, including a separate Node UI/BFF and its
+dedicated persistent Redis. Neither publishes host ports. The BFF keeps API JWTs
+server-side; browser cookies are opaque, Secure, HttpOnly and scoped to
+`/contextforge/`. Managed credentials remain encrypted in Frappe, not exported to
+the Mac. Every UI/API request still requires an ERP System Manager session.
+
+The cloud cookie fix is Portainer source
+`1e95c48fda20823f195a922266d599d347d2d581`, parent build
+`b70abc40974a04ab893cf53fc67d27e0410bfe73`.
+[Targeted race/signature tests](https://github.com/edgez-ai/edge-platform/actions/runs/47867671776)
+passed. The production **edge-management StatefulSet**, all three replicas,
+runs the management-specific image at digest
+`sha256:ce7b8d8ae4a4dfb6c4f30c743709eb2b716bb206605c5316ef92adfcc66ccce5`.
+It replaces only the management binary over its exact existing runtime base.
+An initial update targeted the outer gateway instead; that gateway was restored
+to its original image before the correct management service was updated.
+The resulting proxy preserves narrower application cookie paths and strips
+upstream cookie domains while retaining Secure/HttpOnly/SameSite protections.
+
+Image-owned backup/migration exited 0 and Console reported Running. Device
+inspection confirms all seven apps installed, Page.module ContextForge, managed
+password retained, one company, 1,894 accounts, three users and zero GL entries,
+sales/purchase invoices or payments. Sixteen private backup files remain after
+the upgrade. No business records were created or existing credentials reset.
+
+Real Chrome shows **ContextForge as its own first-level ERP homepage app**,
+separate from EdgeZ Control. `/desk/contextforge` opens the React v0.3.2 UI;
+Tools navigation and `/contextforge/app/tools` refresh work without script errors
+or the retired UI banner. Independently pinned LAN and public-IP HTTPS probes
+passed managed launch, UI/assets/tools, session DTO without JWT, cookie path and
+flags, CSRF rejection, private device status and denial after ERP logout.
+An initial probe during UI startup returned 417; the ready-state repeat passed.
+Both paths also passed ERP login, QUERY, escaped CRM paths, CSRF rejection and
+authenticated WebSocket. The original cloud staff site remains HTTP 200.
+
+Agent continues to own HTTPS/certificate routing. Management port 9081 remains
+bound only to loopback and the Jetson LAN address. Temporary deployment authority
+was restored to exactly inspect at revision 42; its rollback timer is inactive
+and disabled. There are still zero registered ERP tools: public ChatGPT MCP
+authorization and tool registration are not implied by this UI deployment.

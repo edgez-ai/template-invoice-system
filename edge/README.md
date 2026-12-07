@@ -256,11 +256,12 @@ actual local client and does not invent a cloud identity. The Agent enforces the
 binding's QUERY permission, 1,200/minute limit, body limit and revocation on both
 paths. A hosts mapping is machine specific and does not configure your router.
 
-The separate **ContextForge** app entry opens its native administrator UI inside
+The separate first-level **ContextForge** app entry opens the maintained React Web UI inside
 ERP for System Managers. Provision its managed administrator on the assigned
 Docker host using `contextforge/configure-ui.py`; see
 [the gateway access guide](contextforge/README.md#contextforge-web-ui-in-erp)
 for encrypted storage, session lifetime and shared-account audit boundaries.
-This native administrator interface is distinct from a ChatGPT MCP connection.
+The legacy bundled admin UI is disabled. This administrator interface is distinct
+from a ChatGPT MCP connection.
 Agent's direct management UI/API is LAN-only and continues to require pairing
 or administrator authentication; its signed cloud tunnel is independently gated.

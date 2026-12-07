@@ -53,6 +53,7 @@ init={'jsonrpc':'2.0','id':1,'method':'initialize','params':{'protocolVersion':'
     'capabilities':{},'clientInfo':{'name':'edgez-acceptance','version':'1.0'}}}
 assert request(init,False)[0]==401
 _,message,session=request(init)
+assert message is not None, 'Authenticated MCP initialize was rejected'
 assert 'result' in message
 request({'jsonrpc':'2.0','method':'notifications/initialized'})
 _,message,_=request({'jsonrpc':'2.0','id':2,'method':'tools/list','params':{}})

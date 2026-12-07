@@ -23,6 +23,13 @@ frontend turns the app key into the normal Bearer header for ContextForge, which
 verifies it. No platform header filtering or Agent authorization is weakened.
 Credentials never belong in query strings, plugin archives, Compose or GitHub.
 
+The cloud application proxy must preserve `X-ContextForge-Key`, `X-Auth-Token`,
+`MCP-Protocol-Version`, `Mcp-Session-Id` and `Last-Event-ID`. The gateway-only
+forwarding change is in Edge Platform branch `codex/application-mcp-forward`;
+reserved platform authorization and tenancy attestations remain filtered. Run
+`edge/mcp-probe.py` against the public IP as well as LAN: a LAN-only success
+does not verify the cloud header path.
+
 ContextForge's three REST tools use a separate `X-Auth-Token` credential.
 It is encrypted in Frappe Password storage and ContextForge's tool authentication
 storage. The corresponding internal ERP reader has only read permissions on

@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-07",
+  "endpoint": "https://invoice-52d6e3de-erpnext.edge.edgez.biz/mcp/erp",
+  "erpRevision": "b7bc185951aa894afe48ad76cae28fac71051db2",
+  "erpRun": "https://github.com/edgez-ai/erpnext/actions/runs/47918935874",
+  "gatewayRevision": "eb13c41996efeeed4ff280bdb2c4da36f16f6a26",
+  "gatewayImage": "docker.io/jasonhao123/edge-platform:sha-eb13c41996efeeed4ff280bdb2c4da36f16f6a26@sha256:bd8421fb10387c28493d6a3b9beb89b5e30ffd989638e04f35a60adb6d830d3d",
+  "gatewayRun": "https://github.com/edgez-ai/edge-platform/actions/runs/47921794827",
+  "verified": [
+    "Jetson migration exit 0; existing business counts and encrypted bank configuration preserved",
+    "Agent background permissions restored to inspect only",
+    "Public and LAN authenticated MCP initialize/list and finance reads",
+    "Anonymous denied; exactly three read tools; unknown write tool denied",
+    "Public ERP secure login, QUERY, CSRF, CRM path and WebSocket regression"
+  ],
+  "chatgptConnection": "Private plugin created; user API-key connection still required"
+}

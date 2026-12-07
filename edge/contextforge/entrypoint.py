@@ -15,7 +15,7 @@ def load_secrets(directory):
     if not path.exists():
         values = {key: secrets.token_urlsafe(48) + 'Aa1!' for key in KEYS}
         # One process owns first boot; exclusive creation refuses concurrent writers.
-        with path.open('x', opener=lambda p, f: os.open(p, f, 0o600)) as stream:
+        with open(path, 'x', opener=lambda p, f: os.open(p, f, 0o600)) as stream:
             json.dump(values, stream)
             stream.flush()
             os.fsync(stream.fileno())

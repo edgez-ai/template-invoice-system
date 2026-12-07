@@ -97,3 +97,21 @@ requests, write-tool calls, HR access and attempts to use the MCP token for the
 admin UI must fail. Its private-network exception exists only in the isolated
 CI Compose file; it is absent from the deployment stack. No real bank/provider
 is contacted by these tests.
+
+## ChatGPT web connection
+
+The private portable plugin keeps its identity and OAuth configuration, but a
+web conversation also needs a registered MCP connection. In ChatGPT Plugins,
+choose Add > Add custom MCP server, use the canonical `/mcp/erp` URL and OAuth,
+and review the discovered **finance** issuer (not Frappe's general OAuth server).
+Use User-Defined OAuth Client, client ID `edgez-finance-chatgpt`, auth method
+`none`, no client secret, and base scope `finance.read`. Keep OIDC disabled.
+The callback must exactly match the displayed stable ChatGPT callback above.
+The user then approves the connection and the ERP read-only consent popup.
+Never enter the private ContextForge key in ChatGPT or select No authentication.
+
+The optional `mcp-probe.py` expects an independently obtained OAuth access-token
+file (`url` and `token`, owner-only). The owner provisioning output is a private
+gateway key and is deliberately no longer accepted by the public MCP route.
+Do not extract ChatGPT-managed tokens to run a probe. CLI acceptance is not a
+substitute for a real ChatGPT connection and tool call after user consent.

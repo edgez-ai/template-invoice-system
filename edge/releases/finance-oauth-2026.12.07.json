@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-07",
+  "endpoint": "https://invoice-52d6e3de-erpnext.edge.edgez.biz/mcp/erp",
+  "authentication": "OAuth authorization_code + S256 PKCE; pre-registered public client; no client secret",
+  "scope": [
+    "finance.read"
+  ],
+  "erpRevision": "01de1eb81a3193c38b27787b254e994d703f9631",
+  "erpRun": "https://github.com/edgez-ai/erpnext/actions/runs/47928495568",
+  "gatewayRevision": "d8260cde8bf71926e76423ccc7742d71998a73fb",
+  "gatewayImage": "docker.io/jasonhao123/edge-platform:sha-d8260cde8bf71926e76423ccc7742d71998a73fb@sha256:4308f5f5734c8bbd007b6cd56ebc00edc211864afe04d8fac30907ce9e324575",
+  "gatewayRun": "https://github.com/edgez-ai/edge-platform/actions/runs/47926347418",
+  "pluginVersion": "0.2.0",
+  "pluginUrl": "https://chatgpt.com/plugins/plugins_6b172470135c8191b6b83d123c11aeac",
+  "verified": [
+    "ARM64 real HTTP login/CSRF consent, code S256/client/redirect/resource/scope checks",
+    "Code replay denial; rotating refresh tokens; refresh replay revokes the active family",
+    "Digest-only SQL token storage; no general ERP OAuth bearer tokens",
+    "Exactly three read-only MCP tools; generic ERP/HR/admin and write-tool denial",
+    "Jetson migration exit 0; business counts and encrypted banking configuration preserved",
+    "Private gateway credential encrypted in ERP settings; Agent restored to inspect-only revision 54",
+    "Public and LAN RFC 9728/8414 discovery; real ChatGPT form discovered the correct finance issuer and stable callback",
+    "Public ERP secure login, QUERY, CSRF, CRM path and WebSocket regression"
+  ],
+  "pending": [
+    "User approves the prepared ChatGPT OAuth connection and ERP consent",
+    "Actual ChatGPT tool invocation after consent"
+  ]
+}

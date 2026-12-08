@@ -37,15 +37,43 @@
     "Jetson synthetic native MCP hooks with real GPU: three allowed/masked reads and two hard-rule rejections before upstream; metadata-only policy audit and conversation correlation",
     "Repeated strict synthetic Qwen classifier cases on Jetson GPU",
     "Baked non-root UID 10001/GID44 image GPU readiness, 100% GPU model offload and no published host ports",
-    "Final licensed image strict four-case GPU classification passed; approximately 1.5\u20131.7 seconds per decision"
+    "Final licensed image strict four-case GPU classification passed; approximately 1.5\u20131.7 seconds per decision",
+    "Final native privacy-key guard passed 12 tests; identifiers in dynamic keys fail before model/client and ordinary financial keys stay intact",
+    "Exact accepted gateway and licensed Ollama images passed synthetic native GPU hooks before rollout; three reads masked and two hard denials never reached upstream",
+    "Live Jetson deployment reports Running; create-site exited 0; gateway, UI and Ollama healthy; all image pins and source labels match the deployed manifest",
+    "Live Ollama uses NVIDIA runtime and UID10001/GID44, publishes no host port, model reports 100% GPU offload and 1351320861 GPU bytes",
+    "Live connected Finance MCP invoice read and imported bank read succeeded; four real GPU-checked pre/post policy events captured; bank result had a bank-identifier mask; both traces retain the same conversation",
+    "Live browser managed login and first-level Audit trace policy panel show pre allow/post mask, bank occurrence count, model and timings; financial values/prompts are absent from this view",
+    "Public and LAN HTTPS authenticated login, Secure/HttpOnly session, QUERY, CRM encoded route, CSRF rejection and realtime WebSocket passed",
+    "Business counts, banking configuration, native gateway secret, catalogue and previous trace/audit counts preserved; no business writes",
+    "Temporary deployment permissions restored to inspect-only at revision 65; automatic restoration timer disabled after successful restore; only synthetic fixtures/volumes and superseded test model images removed"
   ],
-  "pending": [
-    "Controller image publication and image-only rollout",
-    "Live stack deployment and acceptance"
-  ],
+  "pending": [],
   "limitations": [
     "JetPack 5 requires pinned Ollama 0.40.17 CUDA backend; newer upstream releases removed it",
     "Secondary LLM screening is probabilistic and uses a bounded already-masked sample; mandatory deterministic masking traverses the supported full result",
     "Unsupported result formats and unavailable/CPU-only model fail closed; low-volume serialized inference"
-  ]
+  ],
+  "deploymentSource": "b6671e6adae4ca21227bef6f085f0c8b7502c821",
+  "platform": {
+    "controllerImage": "docker.io/jasonhao123/edge-platform:sha-de500a0795ed6d260713c8f4d814d2785c6a683a@sha256:7a9f5985d4cfffb606126db9a3df90b33fd024c2325787eeb0072136c1412f2f",
+    "controllerRun": "https://github.com/edgez-ai/edge-platform/actions/runs/48057171489",
+    "apiImage": "docker.io/jasonhao123/edge-platform:sha-8803dc720a3d8df98a78403cdb6e96658f4a97a2@sha256:0c259429568a8a24b44ca9c92d44485825e73d94a92c91a53a67731570e41390",
+    "apiRun": "https://github.com/edgez-ai/edge-platform/actions/runs/48052341848",
+    "capability": "isolatedStackNvidiaV1",
+    "rollout": "Guarded image-only rolling updates from each deployed component baseline; healthy; all other Pod settings preserved"
+  },
+  "livePolicy": {
+    "invoiceRead": "allow",
+    "bankRead": "mask",
+    "bankMaskOccurrences": 1,
+    "sameConversation": true,
+    "preAndPostModelChecked": true,
+    "policyLatencyMs": [
+      1605.49,
+      1977.95,
+      1782.75,
+      1623.77
+    ]
+  }
 }

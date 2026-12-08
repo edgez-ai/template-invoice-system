@@ -22,9 +22,9 @@ try:
  with httpx.Client(base_url='http://127.0.0.1:4444',trust_env=False,timeout=45) as c:
   r=c.post('/auth/email/login',json={'email':'admin@example.com','password':values['PLATFORM_ADMIN_PASSWORD']});r.raise_for_status()
   auth={'Authorization':'Bearer '+r.json()['access_token']}
-  r=c.post('/tools',headers=auth,json={'name':'trace_read_ci','description':'Synthetic metadata trace acceptance',
+  r=c.post('/tools',headers=auth,json={'tool':{'name':'trace_read_ci','description':'Synthetic metadata trace acceptance',
    'url':'http://127.0.0.1:18555/read','request_type':'GET','integration_type':'REST',
-   'inputSchema':{'type':'object','properties':{'description':{'type':'string'}}}});r.raise_for_status();tool=r.json()
+   'inputSchema':{'type':'object','properties':{'description':{'type':'string'}}}}});r.raise_for_status();tool=r.json()
   ids=[]
   for name in ('Trace acceptance A','Trace acceptance B'):
    r=c.post('/servers',headers=auth,json={'server':{'name':name,'associated_tools':[tool['id']]},'visibility':'private'})

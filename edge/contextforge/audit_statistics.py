@@ -46,7 +46,7 @@ def record_execution(server_id, name, actor, success, cancelled, duration_ms):
             context={'duration_ms':duration,'outcome':'cancelled' if cancelled else ('success' if success else 'failed')}
             if group:context['conversation_id']=group
             db.add(AuditTrail(correlation_id=trace_id, action=ACTION, resource_type='server', resource_id=server_id,
-                resource_name=str(name)[:500], user_id=None if group else user_id,
+                resource_name=str(name)[:500], user_id='conversation:'+group if group else user_id,
                 user_email=None, team_id=server.team_id if server else None,
                 success=bool(success and not cancelled), data_classification='internal',
                 context=context))

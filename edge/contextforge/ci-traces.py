@@ -113,7 +113,7 @@ try:
    assert len(rows)==1 and rows[0]['user_id']==expected_user
    from mcpgateway.db import AuditTrail
    audits=db.execute(select(AuditTrail).where(AuditTrail.correlation_id.in_([first_grouped['trace_id'],second_grouped['trace_id']]))).scalars().all()
-   assert len(audits)==2 and all(a.user_id is None and a.user_email is None and a.context['conversation_id']==group['id'] for a in audits)
+   assert len(audits)==2 and all(a.user_id=='conversation:'+group['id'] and a.user_email is None and a.context['conversation_id']==group['id'] for a in audits)
    # Equal client IDs cannot merge different authenticated principals or servers.
    token=client_metadata.set({'session':'identity-isolation','subject':'subject-ci-a'})
    try:

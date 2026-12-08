@@ -39,9 +39,9 @@ def record_execution(server_id, name, actor, success, cancelled, duration_ms):
             trace=db.get(ObservabilityTrace,trace_id) if trace_id else None
             if trace and not (trace.attributes or {}).get('edgez.server_id'):
                 trace.attributes={**(trace.attributes or {}),'edgez.server_id':server_id}
-            account=db.execute(select(EmailUser).where(or_(EmailUser.id==actor,EmailUser.email==actor))).scalars().first() if actor else None
+            account_id=db.execute(select(EmailUser.id).where(or_(EmailUser.id==actor,EmailUser.email==actor))).scalar_one_or_none() if actor else None
             from mcpgateway.edgez_conversations import attach
-            user_id=account.id if account else str(actor or 'unknown')[:255]
+            user_id=account_id or str(actor or 'unknown')[:255]
             group=attach(db,trace,server_id,user_id)
             context={'duration_ms':duration,'outcome':'cancelled' if cancelled else ('success' if success else 'failed')}
             if group:context['conversation_id']=group
@@ -237,8 +237,8 @@ def trace_dto(db,row):
     from mcpgateway.edgez_conversations import find,dto
     group=find(db,(row.attributes or {}).get('edgez.conversation_id'),(row.attributes or {}).get('edgez.server_id'))
     identity=group['user_id'] if group else (actor or row.user_email)
-    account=db.execute(select(EmailUser).where(or_(EmailUser.id==identity,EmailUser.email==identity))).scalars().first() if identity else None
-    user_id=account.id if account else identity
+    account_id=db.execute(select(EmailUser.id).where(or_(EmailUser.id==identity,EmailUser.email==identity))).scalar_one_or_none() if identity and not group else None
+    user_id=group['user_id'] if group else (account_id or identity)
     return {'trace_id':row.trace_id,'name':row.name,'start_time':utc(row.start_time),
         'end_time':chain_end,'duration_ms':duration,'http_duration_ms':row.duration_ms,
         'state':'cancelled' if cancelled else ('error' if error else ('running' if running else 'ok')),

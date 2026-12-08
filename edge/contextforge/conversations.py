@@ -72,7 +72,7 @@ def attach(db, trace, server_id, user_id):
 
 
 def find(db, key, server_id=None):
-    filters=[conversations.c.id==key]
+    filters=[conversations.c.id==key,conversations.c.last_seen>=datetime.now(timezone.utc)-timedelta(days=30)]
     if server_id:filters.append(conversations.c.server_id==server_id)
     return db.execute(select(conversations).where(*filters)).mappings().first() if key else None
 

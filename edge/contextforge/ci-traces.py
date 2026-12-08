@@ -76,6 +76,8 @@ try:
    r.raise_for_status();key=r.json();limited={'Authorization':'Bearer '+key['access_token']}
    try:
     assert c.get(url,headers=limited).status_code==expected
+    assert c.get('/servers/'+sid+'/conversations',headers=limited).status_code==expected
+    assert c.get('/servers/'+other+'/conversations',headers=limited).status_code in (403,404)
     assert c.get('/servers/'+other+'/transactions',headers=limited).status_code in (403,404)
    finally:c.delete('/tokens/'+key['token']['id'],headers=auth).raise_for_status()
   # Real client metadata crosses the MCP SDK boundary, not a tracing header.

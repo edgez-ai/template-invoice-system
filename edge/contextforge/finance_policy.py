@@ -7,8 +7,8 @@ from cpex.framework import Plugin, PluginViolation, ToolPreInvokeResult, ToolPos
 from mcpgateway.edgez_finance_policy_core import VERSION,TOOLS,PolicyError,preflight,mask,sanitize_result,SCHEMA,SYSTEM
 
 SERVER='0272fa0fa3fd5e64b42898a53615960c'
-MODEL='qwen3:0.6b'
-MODEL_DIGEST='sha256:7df6b6e09427a769808717c0a93cadc4ae99ed4eb8bf5ca557c90846becea435'
+MODEL='qwen3:1.7b'
+MODEL_DIGEST='sha256:8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7'
 
 
 
@@ -38,7 +38,7 @@ class FinancePolicyPlugin(Plugin):
             async with httpx.AsyncClient(trust_env=False,timeout=8) as client:
                 response=await client.get('http://ollama:11434/api/tags')
                 response.raise_for_status()
-                if not any(row.get('name')==MODEL and row.get('digest')==MODEL_DIGEST for row in response.json().get('models',[])):raise PolicyError('model_version')
+                if not any(row.get('name')==MODEL and row.get('digest','').removeprefix('sha256:')==MODEL_DIGEST.removeprefix('sha256:') for row in response.json().get('models',[])):raise PolicyError('model_version')
                 body={'model':MODEL,'messages':[{'role':'system','content':SYSTEM},{'role':'user','content':sample}],
                     'format':SCHEMA,'stream':False,'think':False,'keep_alive':-1,
                     'options':{'temperature':0,'seed':42,'num_predict':48,'num_ctx':1024,'num_thread':2,'num_gpu':99}}
@@ -52,7 +52,7 @@ class FinancePolicyPlugin(Plugin):
                 if set(decision)!= {'decision','category'} or decision['decision'] not in ('allow','deny') or decision['category'] not in ('none','policy_bypass','sensitive'):raise PolicyError('model_response')
                 if decision!= {'decision':'allow','category':'none'}:raise PolicyError('model_rejected')
                 active=await client.get('http://ollama:11434/api/ps');active.raise_for_status()
-                if not any(row.get('name')==MODEL and row.get('digest')==MODEL_DIGEST and row.get('size_vram',0)>0 for row in active.json().get('models',[])):raise PolicyError('model_gpu_unavailable')
+                if not any(row.get('name')==MODEL and row.get('digest','').removeprefix('sha256:')==MODEL_DIGEST.removeprefix('sha256:') and row.get('size_vram',0)>0 for row in active.json().get('models',[])):raise PolicyError('model_gpu_unavailable')
         except PolicyError:raise
         except Exception:raise PolicyError('model_unavailable') from None
         finally:
@@ -65,7 +65,7 @@ class FinancePolicyPlugin(Plugin):
             db.add(AuditTrail(correlation_id=trace_id,action='edgez_finance_policy',resource_type='server',resource_id=SERVER,
                 resource_name=name,user_id='policy',user_email=None,success=decision!='reject',data_classification='internal',
                 context={'policy_version':VERSION,'stage':stage,'decision':decision,'rule_id':rule,
-                    'mask_counts':counts,'model':MODEL,'duration_ms':round(duration,2)}))
+                    'mask_counts':counts,'model':MODEL,'model_digest':MODEL_DIGEST,'model_checked':decision!='reject' or rule=='model_rejected','duration_ms':round(duration,2)}))
             db.commit()
 
     async def check(self,payload,stage):

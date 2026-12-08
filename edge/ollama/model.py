@@ -10,8 +10,8 @@ import sys
 import time
 import urllib.request
 
-MODEL='qwen3:0.6b'
-DIGEST='sha256:7df6b6e09427a769808717c0a93cadc4ae99ed4eb8bf5ca557c90846becea435'
+MODEL='qwen3:1.7b'
+DIGEST='sha256:8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7'
 BASE='http://127.0.0.1:11434'
 
 def request(path,body=None,timeout=30):
@@ -20,14 +20,27 @@ def request(path,body=None,timeout=30):
     with opener.open(urllib.request.Request(BASE+path,data=raw,headers={'Content-Type':'application/json'}),timeout=timeout) as response:
         return json.load(response)
 
-def verify():
-    manifest=Path(os.environ['OLLAMA_MODELS'])/'manifests/registry.ollama.ai/library/qwen3/0.6b'
-    assert 'sha256:'+hashlib.sha256(manifest.read_bytes()).hexdigest()==DIGEST,'Packaged model manifest mismatch'
+def verify(blobs=False):
+    lock=json.loads(Path('/opt/edgez/model-lock.json').read_text())
+    folder=Path(os.environ['OLLAMA_MODELS'])
+    manifest=folder/'manifests/registry.ollama.ai/library/qwen3/1.7b'
+    actual=json.loads(manifest.read_text());expected=lock['manifest']
+    # Ollama 0.40.17 appends a provenance layer referencing the registry manifest.
+    provenance={'mediaType':expected['mediaType'],'digest':lock['registryDigest'],'size':lock['registrySize']}
+    extended={**expected,'layers':[*expected['layers'],provenance]}
+    assert actual in (expected,extended),'Packaged model manifest mismatch'
+    if blobs:
+        for descriptor in [actual['config'],*actual['layers']]:
+            path=folder/'blobs'/descriptor['digest'].replace(':','-')
+            digest=hashlib.sha256()
+            with path.open('rb') as stream:
+                for chunk in iter(lambda:stream.read(1024*1024),b''):digest.update(chunk)
+            assert path.stat().st_size==descriptor['size'] and 'sha256:'+digest.hexdigest()==descriptor['digest'],'Packaged model blob mismatch'
 
 def ready(gpu=True):
     verify()
     models=request('/api/ps')['models']
-    assert any(row.get('name')==MODEL and row.get('digest')==DIGEST and (not gpu or row.get('size_vram',0)>0) for row in models),'Required GPU model is not resident'
+    assert any(row.get('name')==MODEL and row.get('digest','').removeprefix('sha256:')==DIGEST.removeprefix('sha256:') and (not gpu or row.get('size_vram',0)>0) for row in models),'Required GPU model is not resident'
 
 def main():
     command=sys.argv[1]
@@ -43,7 +56,7 @@ def main():
         else:raise RuntimeError('Ollama initialization timed out')
         if command=='package':
             request('/api/pull',{'model':MODEL,'stream':False},timeout=1200)
-            verify()
+            verify(blobs=True)
         elif command=='serve':
             verify()
             request('/api/generate',{'model':MODEL,'prompt':'Return only OK.','stream':False,'think':False,'keep_alive':-1,

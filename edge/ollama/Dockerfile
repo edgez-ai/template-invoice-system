@@ -17,6 +17,7 @@ ENV OLLAMA_MODELS=/opt/edgez-models OLLAMA_HOST=0.0.0.0:11434 \
     LD_LIBRARY_PATH=/usr/local/nvidia/lib:/usr/local/nvidia/lib64:/usr/lib/ollama \
     HOME=/home/ollama
 COPY model.py /opt/edgez/model.py
+COPY model-lock.json /opt/edgez/model-lock.json
 RUN python3 /opt/edgez/model.py package && \
     mkdir -p /home/ollama && chown 10001:10001 /home/ollama && chmod 700 /home/ollama && \
     chmod -R a-w /opt/edgez-models
@@ -24,7 +25,7 @@ ARG VCS_REF
 LABEL org.opencontainers.image.source="https://github.com/edgez-ai/template-invoice-system" \
       org.opencontainers.image.revision="${VCS_REF}" \
       ai.edgez.ollama.version="0.40.17" \
-      ai.edgez.qwen.manifest="sha256:7df6b6e09427a769808717c0a93cadc4ae99ed4eb8bf5ca557c90846becea435"
+      ai.edgez.qwen.manifest="sha256:8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
 USER 10001:10001
 ENTRYPOINT ["python3","/opt/edgez/model.py"]
 CMD ["serve"]

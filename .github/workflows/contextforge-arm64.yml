@@ -50,6 +50,8 @@ jobs:
           docker exec gateway python3 /tmp/ci-audit.py
           docker cp edge/contextforge/ci-traces.py gateway:/tmp/ci-traces.py
           docker exec gateway python3 /tmp/ci-traces.py
+          docker cp edge/contextforge/ci-policy.py gateway:/tmp/ci-policy.py
+          docker exec gateway python3 /tmp/ci-policy.py
       - name: Failure diagnostics
         if: failure()
         run: docker logs --tail 70 gateway

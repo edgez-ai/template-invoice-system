@@ -256,4 +256,4 @@ def span_dto(row):
 
 def policy_events(db,trace_id):
     rows=db.execute(select(AuditTrail).where(AuditTrail.correlation_id==trace_id,AuditTrail.action=='edgez_finance_policy').order_by(AuditTrail.timestamp).limit(20)).scalars().all()
-    return [{'time':utc(row.timestamp),**{key:value for key,value in (row.context or {}).items() if key in {'policy_version','stage','decision','rule_id','mask_counts','model','duration_ms'}}} for row in rows]
+    return [{'time':utc(row.timestamp),**{key:value for key,value in (row.context or {}).items() if key in {'policy_version','stage','decision','rule_id','mask_counts','model','model_digest','model_checked','duration_ms'}}} for row in rows]

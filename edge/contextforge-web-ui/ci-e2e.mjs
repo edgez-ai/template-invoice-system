@@ -59,8 +59,11 @@ try {
  await page.getByRole('button',{name:'Audit',exact:true}).click();
  await page.waitForURL(origin+prefix+'/app/audit');
  await page.getByRole('combobox',{name:'Audit virtual server'}).selectOption({label:'Trace acceptance A'});
- await page.getByRole('textbox',{name:'Trace ID or tool'}).fill('trace_read_ci');
+ await page.getByRole('textbox',{name:'Trace ID or tool'}).fill('trace');
+ const searched=page.waitForResponse(r=>r.url().includes('/transactions?')&&new URL(r.url()).searchParams.get('q')==='trace');
  await page.getByRole('region',{name:'MCP transaction list'}).getByRole('button',{name:'Search',exact:true}).click();
+ const searchResponse=await searched;assert.equal(searchResponse.status(),200);
+ assert.ok((await searchResponse.json()).transactions.length>0,'Synthetic trace tool must match the metadata search');
  const openTrace=page.getByRole('button',{name:/^Open trace /}).first();
  await openTrace.waitFor();await openTrace.click();
  await page.getByRole('heading',{name:'Request chain',exact:true}).waitFor();

@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-08",
+  "feature": "Versioned finance policy configuration and safe model rejection diagnostics",
+  "images": {
+    "gateway": "ghcr.io/edgez-ai/invoice-contextforge:sha-fceee24e4f47ba96bcafacfc37bf536da414a759@sha256:e30be2df40d5fe9a573cab05f78a40e4960944f1e670b6365e2134c9e32d92dd",
+    "ui": "ghcr.io/edgez-ai/invoice-contextforge:web-ui-sha-ebf01a0df169d9275f74b12016ff8c9b58681ceb@sha256:22a12d48da89ea57602949ee711baefc0bfed86a584bc691581edec1f98e45de",
+    "ollama": "ghcr.io/edgez-ai/invoice-contextforge:ollama-sha-77e91e4c02bbd99d05abb9ca402c227ca4cdf639@sha256:bbf0901122a7cb28c21e03daba0650e610dec158124474f0420de2e42c2b32f5"
+  },
+  "runs": {
+    "gateway": "https://github.com/edgez-ai/template-invoice-system/actions/runs/48070914209",
+    "ui": "https://github.com/edgez-ai/template-invoice-system/actions/runs/48072063023",
+    "ollama": "https://github.com/edgez-ai/template-invoice-system/actions/runs/48070398401"
+  },
+  "verified": [
+    "15 Python unit tests, native enforced/observe mode boundaries and immutable masking",
+    "Native settings API administrator and foreign-scoped authorization, strict validation, optimistic conflict, version history, in-flight pre/post revision consistency and metadata-only config audit",
+    "Configuration revision persisted across native gateway restart",
+    "63 UI tests and full production build; real Chromium/BFF save, reload persistence, restore defaults and existing authentication/CSRF/prefix regressions",
+    "Strict five-case model classification on Jetson GPU with 2048 token context; includes five already-redacted bank rows",
+    "Actual native policy plugin on GPU with five synthetic bank rows, supplementary instructions, additional field masks, preserved financial values and revision/category diagnostics"
+  ],
+  "pending": [
+    "Jetson deployment and live configuration/audit verification"
+  ],
+  "defaults": {
+    "model_mode": "enforce",
+    "mandatory_masking": true,
+    "gpu_required": true
+  },
+  "legacy": "finance-1 did not store model category; bank mask counts are not rejection reasons, and the precise historical model assessment cannot be reconstructed",
+  "configuration": "Admin-only; supplementary prompt <=512 UTF-8 bytes, tighter read limits, existing-tool subset, additional blocked substrings and mask fields; 30 saved revisions; no prompt or original financial values in trace audit",
+  "observe": "A valid model denial is recorded but rule-masked data is returned; rule failures, invalid model output and unavailable model/GPU still reject"
+}

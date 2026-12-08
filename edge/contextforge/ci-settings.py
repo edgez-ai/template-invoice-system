@@ -30,12 +30,19 @@ with httpx.Client(base_url='http://127.0.0.1:4444',trust_env=False,timeout=30) a
     assert plugin.settings('ci-version-snapshot','list-invoices','post')=={'revision':1,'settings':custom},'In-flight post hook must use its pre-hook revision'
     r=c.get(endpoint,headers=auth);r.raise_for_status();data=r.json();assert [row['revision']for row in data['history']]==[2,1]
     for permissions in [['servers.read'],['servers.read','plugins.read']]:
-        r=c.post('/tokens',headers=auth,json={'name':'Policy limited CI','expires_in_days':1,'scope':{'server_id':SERVER,'permissions':permissions}});r.raise_for_status();key=r.json()
+        r=c.post('/tokens',headers=auth,json={'name':'Policy limited CI '+str(len(permissions)),'expires_in_days':1,'scope':{'server_id':SERVER,'permissions':permissions}});r.raise_for_status();key=r.json()
         try:
             limited={'Authorization':'Bearer '+key['access_token']}
             assert c.get(endpoint,headers=limited).status_code==403
             assert c.put(endpoint,headers=limited,json={'expected_revision':2,'settings':custom}).status_code==403
         finally:c.delete('/tokens/'+key['token']['id'],headers=auth).raise_for_status()
+    r=c.post('/servers',headers=auth,json={'server':{'name':'Foreign policy binding CI'},'visibility':'private'});r.raise_for_status();other=r.json()['id']
+    r=c.post('/tokens',headers=auth,json={'name':'Policy foreign binding CI','expires_in_days':1,'scope':{'server_id':other,'permissions':['servers.read','admin.system_config']}});r.raise_for_status();key=r.json()
+    try:
+        foreign={'Authorization':'Bearer '+key['access_token']}
+        assert c.get(endpoint,headers=foreign).status_code in (403,404)
+        assert c.put(endpoint,headers=foreign,json={'expected_revision':2,'settings':custom}).status_code in (403,404)
+    finally:c.delete('/tokens/'+key['token']['id'],headers=auth).raise_for_status()
     assert c.get('/servers/foreign/finance-policy',headers=auth).status_code==404
     with SessionLocal() as db:
         rows=db.execute(select(AuditTrail).where(AuditTrail.action=='edgez_finance_policy_config')).scalars().all()

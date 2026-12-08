@@ -13,11 +13,17 @@
     "Real MCP -> tool -> outbound REST parent/child spans, measured timings and scoped trace search/detail",
     "Native ARM64 persistence privacy: no arguments/results/query strings/errors/headers or duplicated identity email in new records",
     "54 UI regression tests and real Chromium first-level Audit menu, filtered trace list, waterfall, unique user ID and deep refresh",
-    "Earlier Jetson audit release: 13 retained executions and live metadata-only audit row visually verified"
+    "Earlier Jetson audit release: 13 retained executions and live metadata-only audit row visually verified",
+    "Infrastructure syntax check and 9 regression tests; actual platform stack pins match accepted image digests",
+    "Jetson: create-site backup/migration exited 0; gateway/UI healthy; platform reports Running",
+    "Live connected Finance MCP read produced http.request -> tool.invoke -> upstream.request with measured parent/child links",
+    "Live trace API and stored rows: unique ContextForge user ID, no duplicated email or payloads; gateway secret preserved",
+    "Live browser: first-level Audit list, 14 retained executions, 3 new protocol traces, three-span tool waterfall, span selection and deep-link refresh",
+    "Native Home Traffic now displays traced requests and latency percentiles",
+    "LAN and public HTTPS: authenticated login, Secure/HttpOnly session, QUERY, encoded CRM route, CSRF rejection and WebSocket",
+    "Business record counts and banking configuration unchanged; device policy revision 61 restored to inspect-only; rollback timer disabled"
   ],
-  "pending": [
-    "Jetson request-chain release and live MCP/browser trace verification"
-  ],
+  "pending": [],
   "auditScope": "Gateway virtual-server tool completions; shared gateway identity, not ERP OAuth user attribution",
   "auditExcluded": [
     "tool arguments",
@@ -29,5 +35,7 @@
   "auditRetention": "30-day query window; up to 100 expired execution audit rows cleaned per new call",
   "statisticsScope": "Retained raw and hourly history; metrics buffer flush delay applies",
   "traceRetention": "7-day query/retention window, 10000 traces; native local DB only, no external OTEL exporter",
-  "identity": "Unique authenticated ContextForge user ID captured at execution; connections sharing a gateway account share its ID; not individual ERP OAuth grant attribution"
+  "identity": "Unique authenticated ContextForge user ID captured at execution; connections sharing a gateway account share its ID; not individual ERP OAuth grant attribution",
+  "deploymentSource": "28703f485afa6ace64cfb680245906f2989398a5",
+  "protocolBadges": "Home MCP/A2A badges count configured upstream service types; REST/gRPC badges in pinned upstream UI are static. They are separate from trace traffic and virtual-server health."
 }

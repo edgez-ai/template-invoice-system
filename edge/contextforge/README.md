@@ -158,3 +158,29 @@ until subsequent calls, but the UI never queries beyond 30 days. Storage failure
 emit a fixed warning and do not break tool reads. This is an operational audit,
 not an immutable/compliance ledger. No external tracing service is configured,
 and native global payload-rich audit/observability switches remain unchanged.
+
+## MCP request-chain tracing
+
+The dedicated Audit page lists captured MCP HTTP requests for a selected virtual
+server and opens actual parent/child spans for request handling, tool invocation
+and the outbound REST call. Trace IDs are generated inside this gateway; caller
+traceparent/tracestate/baggage headers are discarded to prevent callers merging
+unrelated server requests into a shared trace. The MCP SDK task boundary restores
+only the trace context from the trusted ASGI request state. REST timings surround
+the actual outgoing call and are not reconstructed from execution summaries.
+
+This capture uses the native local observability tables with a metadata-only ORM
+persistence boundary on inserts and updates. Query strings, headers, payloads,
+results, raw errors, user-agent and IP address are discarded. Native span/event
+attributes are reduced to a fixed metadata/numeric allowlist. OpenTelemetry
+export remains disabled; no Jaeger/Zipkin collector or external telemetry service
+is deployed. The waterfall is a local request-chain viewer, not a claim that the
+cloud, Agent or ERP server internals are instrumented. Streaming HTTP header spans
+can finish before tool spans; chain duration includes the latest captured child.
+
+Detailed traces are queried for up to 7 days and native retention is configured
+for 7 days / 10,000 traces. Audit events retain their separate 30-day policy.
+Transaction search/detail additionally require the native `admin.system_config`
+permission, then enforce the same server visibility and token binding as the
+statistics endpoint. Historical executions without a captured trace remain in
+the execution audit and retained statistics; no historical span chain is invented.

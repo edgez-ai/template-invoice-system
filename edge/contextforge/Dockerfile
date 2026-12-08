@@ -10,6 +10,7 @@ RUN python3 /tmp/edgez-ui-assets.py && rm /tmp/edgez-ui-assets.py
 COPY plugin-config.py /tmp/edgez-plugin-config.py
 RUN python3 /tmp/edgez-plugin-config.py && rm /tmp/edgez-plugin-config.py
 COPY audit_statistics.py /app/mcpgateway/edgez_audit.py
+COPY metadata_tracing.py /app/mcpgateway/edgez_metadata_tracing.py
 COPY audit-patch.py /tmp/edgez-audit-patch.py
 RUN python3 /tmp/edgez-audit-patch.py && rm /tmp/edgez-audit-patch.py
 COPY check-plugins.py /app/edgez-check-plugins.py

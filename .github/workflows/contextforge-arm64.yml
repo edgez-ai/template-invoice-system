@@ -31,6 +31,10 @@ jobs:
             -e APP_ROOT_PATH=/contextforge -e MCPGATEWAY_UI_ENABLED=true -e MCPGATEWAY_ADMIN_API_ENABLED=true \
             -e PLUGINS_ENABLED=true -e PLUGINS_CONFIG_FILE=/app/edgez-plugins.yaml \
             -e PLATFORM_ADMIN_EMAIL=admin@example.com -e AUTH_REQUIRED=true -e EDGEZ_EXECUTION_AUDIT_ENABLED=true \
+            -e OBSERVABILITY_ENABLED=true -e OBSERVABILITY_MAX_TRACES=10000 \
+            -e OBSERVABILITY_INCLUDE_PATHS='["^/(?:contextforge/)?servers/[^/]+/mcp/?$"]' \
+            -e OTEL_ENABLE_OBSERVABILITY=false -e OTEL_TRACES_EXPORTER=none \
+            -e SSRF_ALLOW_LOCALHOST=true -e SSRF_ALLOW_PRIVATE_NETWORKS=true \
             -e MCP_CLIENT_AUTH_ENABLED=true -e MCP_REQUIRE_AUTH=true "$IMAGE"
           curl --retry 60 --retry-all-errors --retry-delay 3 -fsS http://127.0.0.1:4444/health > /dev/null
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4444/tools)" = 401
@@ -44,6 +48,8 @@ jobs:
           docker exec gateway python3 /app/edgez-check-plugins.py
           docker cp edge/contextforge/ci-audit.py gateway:/tmp/ci-audit.py
           docker exec gateway python3 /tmp/ci-audit.py
+          docker cp edge/contextforge/ci-traces.py gateway:/tmp/ci-traces.py
+          docker exec gateway python3 /tmp/ci-traces.py
       - name: Failure diagnostics
         if: failure()
         run: docker logs --tail 70 gateway

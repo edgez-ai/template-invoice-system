@@ -14,6 +14,12 @@ s=s.replace(anchor,'''                if tool_id and server_id:
 p.write_text(s)
 
 p=root/'services/tool_service.py';s=p.read_text()
+anchor='from mcpgateway.services.observability_service import current_trace_id, ObservabilityService'
+assert s.count(anchor)==1
+s=s.replace(anchor,'from mcpgateway.services.observability_service import current_trace_id, current_span_id, ObservabilityService')
+anchor='                    name="tool.invoke",\n                    kind="client",'
+assert s.count(anchor)==1
+s=s.replace(anchor, '                    name="tool.invoke",\n                    parent_span_id=current_span_id.get(),\n                    kind="client",')
 anchor='                            try:\n                                if rest_sigv4_auth is not None:'
 assert s.count(anchor)==1
 s=s.replace(anchor,'''                            from mcpgateway.edgez_metadata_tracing import start_upstream, end_upstream

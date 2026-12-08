@@ -191,7 +191,7 @@ def trace_dto(db,row):
     cancelled=db.execute(select(AuditTrail.id).where(AuditTrail.correlation_id==row.trace_id,AuditTrail.action==ACTION,AuditTrail.context['outcome'].as_string()=='cancelled').limit(1)).first() is not None
     actor=db.execute(select(AuditTrail.user_id).where(AuditTrail.correlation_id==row.trace_id,AuditTrail.action==ACTION).order_by(AuditTrail.timestamp.desc()).limit(1)).scalar_one_or_none()
     identity=actor or row.user_email
-    account=db.get(EmailUser,identity) if identity else None
+    account=db.execute(select(EmailUser).where(or_(EmailUser.id==identity,EmailUser.email==identity))).scalars().first() if identity else None
     user={'id':identity,'name':account.full_name if account else None,
         'email':account.email if account else None,'source':'gateway_authenticated_identity',
         'erp_user':None}

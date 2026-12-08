@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-08",
+  "feature": "Native ERPNext navigation in private viewer and clickable bank-list IDs for older sessions",
+  "source": "https://github.com/edgez-ai/erpnext/commit/d624cbe71c8a2c611931add3e45ce51880067210",
+  "run": "https://github.com/edgez-ai/erpnext/actions/runs/48121804302",
+  "privacy": {
+    "private_detail_inference": false,
+    "erp_url_in_private_metadata_only": true,
+    "erp_link_contains_credentials": false,
+    "list_links_use_already_masked_result_ids": true,
+    "bank_list_original_content_unchanged": true,
+    "existing_oauth_grant_and_erp_permissions": true
+  },
+  "verified": [
+    "20 finance unit tests passed, including authenticated private metadata, company/status rejection, safe list-link decoration and previous resource URI compatibility",
+    "6 widget tests passed, including token-free ERP URL validation and host external-link bridge",
+    "Local Chromium passed actual SDK handshake, private detail rendering and ERP host-link opening using synthetic records",
+    "Browser acceptance now waits for the asynchronous host open-link event; rerun passed locally after CI exposed a synchronization race",
+    "ARM64 build, real MariaDB/Frappe/OAuth compatibility and Chromium link-opening tests all passed; image published",
+    "Pinned-source template build reproduced the widget bundle byte-for-byte; infrastructure syntax checks and 11 regression tests passed"
+  ],
+  "pending": [
+    "Jetson deployment and permission restoration",
+    "Private plugin 0.4.1 release, tool refresh and intended-host verification"
+  ],
+  "image": "ghcr.io/edgez-ai/erpnext:sha-d624cbe71c8a2c611931add3e45ce51880067210@sha256:032be30a6e0a4ff1eefefb9b00813c394ecea584987b685895076fb2e9f0cf92"
+}

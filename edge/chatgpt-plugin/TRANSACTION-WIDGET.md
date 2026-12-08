@@ -5,6 +5,18 @@ ContextForge and Qwen. `show-bank-transactions` accepts up to 20 IDs already
 returned by that tool and renders a clickable MCP App. It returns IDs and app
 links only; it does not fetch private transaction fields.
 
+The existing bank-list result also carries a `transaction_links` map generated
+from already-masked result IDs by the OAuth facade. Markdown IDs can therefore
+be clickable even in a session that has not discovered the additional viewer
+tool. No private ERP fields are added to the model-visible response.
+
+After loading a transaction, the widget provides "Open in ERPNext" using the
+native Frappe document-link helper. It opens through the host's external-link
+bridge when available, with a normal browser link as the fallback. The URL
+contains only the document path and ID, never a token, and ERPNext requires its
+normal browser login. The versioned v2 resource avoids stale widget caching;
+the previous v1 resource URI remains accepted for existing clients.
+
 On a click, the component calls `widget-bank-transaction` through the host's
 authenticated MCP bridge. This tool is app-only (`ui.visibility: ["app"]`, with
 the ChatGPT compatibility private visibility flag). The ERP OAuth facade checks

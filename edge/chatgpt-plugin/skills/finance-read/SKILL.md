@@ -32,11 +32,17 @@ available balance. Pending bank records are excluded. Do not claim that a bank
 import proves an invoice is paid or that accounting reconciliation is complete.
 Distinguish invoice status, imported bank activity and a user's proposed action.
 
-When showing bank transactions, offer the private detail viewer by calling
-`show-bank-transactions` with up to 20 transaction IDs already returned by the
-bank read tool. Its widget lets the user click an ID to see ERP details. For
-Markdown tables, use the tool's returned `transaction_links` as ID links when
-the host supports app deep links; keep the inline viewer available as well.
+When showing bank transactions in a table or list, make each transaction ID a
+Markdown link using the existing bank read tool's returned `transaction_links`
+map. These verified links open the private viewer; no additional viewer tool
+is needed to make IDs clickable, including sessions with an older tool list.
+Do not say that clickable IDs require the viewer tool when this map is present.
+If an older result has no link map, refresh the bank read once before explaining
+that the connection needs updating. Never bypass a missing OAuth grant to do so.
+If `show-bank-transactions` is available, also offer its inline widget with up
+to 20 transaction IDs already returned by the bank read tool. The widget lets
+the user click an ID to see private details and use "Open in ERPNext" to reach
+the native ERP transaction. The native link uses normal ERP browser login.
 Never invent transaction IDs or links. Do not fetch extra details into the chat
 just to populate this viewer: it loads them on the user's click.
 

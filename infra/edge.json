@@ -8,8 +8,8 @@
       "Jetson One",
       "jetson1"
     ],
-    "image": "ghcr.io/edgez-ai/erpnext:sha-1e7698a925019fa9b2c084325b83ed5e27070172@sha256:63242b599a809c17c13215deb21bfdbaa69c7c208ec63b858e615ca30765924f",
-    "sourceRevision": "1e7698a925019fa9b2c084325b83ed5e27070172",
+    "image": "ghcr.io/edgez-ai/erpnext:sha-d624cbe71c8a2c611931add3e45ce51880067210@sha256:032be30a6e0a4ff1eefefb9b00813c394ecea584987b685895076fb2e9f0cf92",
+    "sourceRevision": "d624cbe71c8a2c611931add3e45ce51880067210",
     "sourcePath": "edge/erpnext"
   },
   "domain": {

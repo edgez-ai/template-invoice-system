@@ -1,16 +1,16 @@
 {
-  "image": "ghcr.io/edgez-ai/erpnext:sha-1e7698a925019fa9b2c084325b83ed5e27070172@sha256:63242b599a809c17c13215deb21bfdbaa69c7c208ec63b858e615ca30765924f",
+  "image": "ghcr.io/edgez-ai/erpnext:sha-d624cbe71c8a2c611931add3e45ce51880067210@sha256:032be30a6e0a4ff1eefefb9b00813c394ecea584987b685895076fb2e9f0cf92",
   "platform": "linux/arm64",
   "source": "https://github.com/edgez-ai/erpnext",
-  "revision": "1e7698a925019fa9b2c084325b83ed5e27070172",
-  "run": "https://github.com/edgez-ai/erpnext/actions/runs/48114531632",
+  "revision": "d624cbe71c8a2c611931add3e45ce51880067210",
+  "run": "https://github.com/edgez-ai/erpnext/actions/runs/48121804302",
   "tests": {
     "sweden": 24,
     "bootstrap": "MariaDB/Redis/site bootstrap; 24 Sweden tests and real GL-to-SIE export; retained company/accounts, HRMS/CRM migration and SPA assets; upgrade from legacy nested Page to independent ContextForge module, retained encrypted managed credential, two distinct System Manager desktop/app entries; real React/BFF session, prefixed assets/tools, opaque Secure HttpOnly cookies, CSRF/origin denial and ERP-session gate; BAS 193 Bank group on fresh chart and idempotent legacy repair without new accounts",
     "banking": "122 provider-mocked tests; real Frappe app install disabled by default, encrypted RSA storage/Guest denial, no provider network during suite; System Manager app/desktop entry, served SVG and Guest denial",
-    "finance": "18 unit tests; real Frappe read permissions/company ownership; widget-only transaction fields in component metadata; no gateway credential or inference for detail reads",
+    "finance": "20 unit tests; same OAuth grant and company/read checks; component-only ERP detail and native token-free document URL; existing bank-list result gets verified viewer links after masking without requiring new tools",
     "oauth": "Real HTTP ERP login/CSRF consent; OAuthlib S256 code, bound client/redirect/resource/scope; code replay denial, refresh rotation/replay-family revocation, digest-only SQL storage, no native ERP bearer tokens; MCP read tools and generic ERP/HR/admin denial; explicit missing/expired/revoked challenge versus role/company 403; every parallel read checked; Chromium consent callback allow and old/self-only/unapproved-origin denial; same client-bound grant for model and widget reads, authenticated static MCP resources, app-only detail visibility and revocation challenge",
-    "widget": "5 unit tests; actual bundled SDK/Chromium handshake, click, deep links, revocation, stale response, no model-context forwarding or payload logs; zero dependency audit findings"
+    "widget": "6 unit tests; real SDK and Chromium click, deep links, revocation, private result and ERP external-link bridge; query/token/unsafe URL denial; previous resource URI compatibility"
   },
   "apps": {
     "hrms": "16.60.2",
@@ -19,5 +19,5 @@
     "edgez_contextforge": "0.1.0",
     "enable_banking": "16.0.0"
   },
-  "recipe": "edgez/control.Dockerfile (accepted ARM64 runtime; control-only Python update)"
+  "recipe": "edgez/control.Dockerfile (accepted ARM64 runtime; bundled private widget and control update)"
 }

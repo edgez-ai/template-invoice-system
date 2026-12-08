@@ -81,7 +81,7 @@ captures are labelled rather than fabricated. This is a local metadata viewer
 in the style of trace explorers; no external Jaeger/Zipkin collector is required.
 The original per-server **Audit and statistics** tab remains available.
 
-User information distinguishes the authenticated gateway account from the
-individual ERP grant owner: the latter is not propagated by the current finance
-OAuth proxy and is explicitly shown as not recorded. Directory names are current
-account metadata. Tokens, arguments, financial results and raw errors are absent.
+The request list and trace detail show only the unique ContextForge user ID.
+Connections using the same gateway account share its ID; this is not attribution
+to the individual ERP OAuth grant owner. Tokens, arguments, financial results and
+raw errors are absent from this trace view.

@@ -9,7 +9,7 @@ const get = vi.mocked(api.get);
 const start = "2026-12-08T10:00:00Z";
 const transaction = { trace_id: "trace-one", name: "POST virtual-server request", start_time: start,
   end_time: start, duration_ms: 12, http_duration_ms: 1, state: "ok", http_method: "POST", http_status: 200,
-  actor: "gateway-service", user: { id: "gateway-service", name: "Finance service", email: "finance@example.invalid", source: "gateway_authenticated_identity", erp_user: null }, tools: ["list-invoices"] };
+  user_id: "gateway-user-123", tools: ["list-invoices"] };
 const page = { transactions: [transaction], next_cursor: null, total_matching: 1, retention_days: 7,
   statistics: { total_executions: 4, successful_executions: 3, failed_executions: 1, avg_response_time: 0.012 } };
 describe("Audit", () => {
@@ -19,8 +19,7 @@ describe("Audit", () => {
     catalogue(); get.mockResolvedValue(page); render(<Audit />);
     expect(await screen.findByText("75.0%")).toBeInTheDocument();
     expect(screen.getByText("list-invoices")).toBeInTheDocument();
-    expect(screen.getByText("Finance service")).toBeInTheDocument();
-    expect(screen.getByText("finance@example.invalid")).toBeInTheDocument();
+    expect(screen.getByText("gateway-user-123")).toBeInTheDocument();
     fireEvent.change(screen.getByRole("textbox", { name: "Trace ID or tool" }), { target: { value: "list-invoices" } });
     fireEvent.click(screen.getByRole("button", { name: "Search" }));
     await waitFor(() => expect(get.mock.calls[get.mock.calls.length - 1]?.[0]).toContain("q=list-invoices"));
@@ -36,7 +35,7 @@ describe("Audit", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Inspect span upstream.request" }));
     expect(screen.getByRole("complementary", { name: "Span details" })).toHaveTextContent("Parent span IDroot");
     expect(get.mock.calls[get.mock.calls.length - 1]?.[0]).toBe("/servers/a/transactions/trace-one");
-    expect(screen.getByRole("complementary", { name: "Request user information" })).toHaveTextContent("Not recorded by this gateway");
+    expect(screen.getByText(/User ID: gateway-user-123/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Back to transactions" }));
     expect(router.navigate).toHaveBeenCalledWith("/app/audit?server=a");
   });

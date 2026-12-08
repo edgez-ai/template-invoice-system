@@ -60,14 +60,14 @@ try {
  await page.waitForURL(origin+prefix+'/app/audit');
  await page.getByRole('combobox',{name:'Audit virtual server'}).selectOption({label:'Trace acceptance A'});
  await page.getByRole('textbox',{name:'Trace ID or tool'}).fill('trace_read_ci');
- await page.getByRole('button',{name:'Search',exact:true}).click();
+ await page.getByRole('region',{name:'MCP transaction list'}).getByRole('button',{name:'Search',exact:true}).click();
  const openTrace=page.getByRole('button',{name:/^Open trace /}).first();
  await openTrace.waitFor();await openTrace.click();
  await page.getByRole('heading',{name:'Request chain',exact:true}).waitFor();
  await page.getByRole('button',{name:'Inspect span http.request',exact:true}).waitFor();
  await page.getByRole('button',{name:'Inspect span upstream.request',exact:true}).click();
  await page.getByRole('complementary',{name:'Span details'}).getByText('ERP / REST upstream',{exact:true}).waitFor();
- await page.getByRole('complementary',{name:'Request user information'}).getByText('admin@example.com',{exact:true}).waitFor();
+ await page.getByText(/User ID: [a-f0-9-]+/).waitFor();
  assert.ok(new URL(page.url()).searchParams.get('trace'));
  await page.reload();
  await page.getByRole('button',{name:'Inspect span upstream.request',exact:true}).waitFor();

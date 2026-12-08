@@ -8,7 +8,7 @@ import { TraceWaterfall, type TraceSpan } from "@/components/audit/TraceWaterfal
 type Server = { id: string; name: string };
 type Transaction = { trace_id: string; name: string; start_time: string; end_time: string | null;
   duration_ms: number | null; http_duration_ms: number | null; state: string; http_method: string | null;
-  http_status: number | null; actor: string | null; user?: { id: string | null; name: string | null; email: string | null; source: string; erp_user: string | null }; tools: string[] };
+  http_status: number | null; user_id: string | null; tools: string[] };
 type Cursor = { before: string; before_id: string };
 type Statistics = { total_executions: number; successful_executions: number; failed_executions: number; avg_response_time: number | null };
 type Page = { transactions: Transaction[]; next_cursor: Cursor | null; total_matching: number; retention_days: number; statistics: Statistics };
@@ -101,10 +101,10 @@ function TransactionList({ server, select }: { server: string; select: (id: stri
     {page && <>
       <p className="text-xs text-muted-foreground">Showing {page.transactions.length} of {page.total_matching} matching requests. Filters apply to traces; statistic cards cover retained execution history and update after the metrics buffer flushes.</p>
       {page.transactions.length === 0 ? <p>No traced MCP requests in this period. New request chains appear after tracing is enabled; earlier execution totals remain above.</p> :
-      <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr>{["Started", "Operation", "Outcome", "Chain latency", "Gateway identity", "Trace"].map(label => <th className="border-b p-2" key={label}>{label}</th>)}</tr></thead>
+      <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr>{["Started", "Operation", "Outcome", "Chain latency", "User ID", "Trace"].map(label => <th className="border-b p-2" key={label}>{label}</th>)}</tr></thead>
         <tbody>{page.transactions.map(row => <tr key={row.trace_id}><td className="border-b p-2 whitespace-nowrap">{time(row.start_time)}</td>
           <td className="border-b p-2 break-all">{row.tools.join(", ") || "MCP protocol request"}</td><td className="border-b p-2">{row.state}</td><td className="border-b p-2 whitespace-nowrap">{ms(row.duration_ms)}</td>
-          <td className="border-b p-2 break-all">{row.user?.name && <span className="block font-medium">{row.user.name}</span>}{row.user?.email || row.actor || "Not recorded"}</td><td className="border-b p-2"><Button variant="link" onClick={() => select(row.trace_id)} aria-label={`Open trace ${row.trace_id}`}><code className="max-w-40 truncate">{row.trace_id}</code></Button></td></tr>)}</tbody>
+          <td className="border-b p-2 break-all">{row.user_id || "Not recorded"}</td><td className="border-b p-2"><Button variant="link" onClick={() => select(row.trace_id)} aria-label={`Open trace ${row.trace_id}`}><code className="max-w-40 truncate">{row.trace_id}</code></Button></td></tr>)}</tbody>
       </table></div>}
       {page.next_cursor && <Button variant="outline" disabled={loading} onClick={older}>Load older transactions</Button>}
       <p className="text-xs text-muted-foreground">Trace retention: {page.retention_days} days. Only captured gateway request, tool and upstream client spans are shown. Individual ERP users and cloud/Agent/ERP internals are not attributed by this gateway capture.</p>
@@ -128,18 +128,9 @@ function TraceDetail({ server, trace, back }: { server: string; trace: string; b
     {error && <p role="alert" className="text-destructive">{error}</p>}
     {!data && !error && <p role="status">Loading request chain…</p>}
     {data && <>
-      <p>{data.transaction.state} · {ms(data.transaction.duration_ms)} captured chain · HTTP {data.transaction.http_status ?? "—"} · {data.transaction.actor || "Gateway identity not recorded"}</p>
+      <p>{data.transaction.state} · {ms(data.transaction.duration_ms)} captured chain · HTTP {data.transaction.http_status ?? "—"} · User ID: {data.transaction.user_id || "Not recorded"}</p>
       <p className="text-xs text-muted-foreground">Streaming HTTP spans can finish before tool spans; chain latency includes captured children. The trace contains metadata only. Select a span to inspect its identifiers and timing.</p>
-      <aside className="rounded border p-4 text-sm" aria-label="Request user information">
-        <h3 className="mb-2 font-semibold">User information</h3>
-        <dl className="grid gap-2 sm:grid-cols-2">
-          <div><dt className="text-muted-foreground">Gateway account</dt><dd>{data.transaction.user?.name || "Name not recorded"}</dd></div>
-          <div><dt className="text-muted-foreground">Gateway user ID / email</dt><dd className="break-all">{data.transaction.user?.email || data.transaction.actor || "Not recorded"}</dd></div>
-          <div><dt className="text-muted-foreground">Identity source</dt><dd>Authenticated ContextForge account</dd></div>
-          <div><dt className="text-muted-foreground">ERP authorizing user</dt><dd>{data.transaction.user?.erp_user || "Not recorded by this gateway"}</dd></div>
-        </dl>
-        <p className="mt-2 text-xs text-muted-foreground">The finance OAuth proxy uses a shared gateway service credential. Its account is not the individual ERP user who granted access. Directory names describe the current gateway account.</p>
-      </aside>
+      <p className="text-xs text-muted-foreground">User ID identifies the authenticated ContextForge account. Connections sharing one gateway credential have the same ID; it does not identify the individual ERP grant owner.</p>
       {data.truncated && <p role="status">Partial trace: showing the first 500 spans.</p>}
       <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(250px,1fr)]">
         <TraceWaterfall spans={data.spans} start={data.transaction.start_time} duration={data.transaction.duration_ms} onSelect={setSelected} />

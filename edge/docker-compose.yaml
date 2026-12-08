@@ -184,10 +184,26 @@ services:
       backend: {condition: service_started}
       websocket: {condition: service_started}
 
+  # JetPack 5 NVIDIA runtime; weights are already in the immutable image.
+  # No host port, cloud inference, host GPU paths or runtime model downloads.
+  ollama:
+    image: ${OLLAMA_POLICY_IMAGE:?Set the reviewed GPU policy image}
+    platform: linux/arm64
+    runtime: nvidia
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, python3, /opt/edgez/model.py, health]
+      start_period: 180s
+      interval: 15s
+      timeout: 8s
+      retries: 12
+
   contextforge:
     image: ${CONTEXTFORGE_IMAGE:?Set the reviewed native ARM64 ContextForge image}
     platform: linux/arm64
     restart: unless-stopped
+    depends_on:
+      ollama: {condition: service_healthy}
     environment:
       HOST: 0.0.0.0
       PORT: '4444'

@@ -1,0 +1,12 @@
+{
+  "image": "ghcr.io/edgez-ai/invoice-contextforge:ollama-sha-082756f95a25c992c1656f121150817fcfd84a4f@sha256:be03e678b3207b68a5726cf6b5f5ee258b36f546cef95c4117adcc642270b4e4",
+  "revision": "082756f95a25c992c1656f121150817fcfd84a4f",
+  "platform": "linux/arm64",
+  "ollama": "0.40.17",
+  "model": "qwen3:1.7b",
+  "modelDigest": "sha256:8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+  "jetpack": 5,
+  "gpuRequired": true,
+  "run": "https://github.com/edgez-ai/template-invoice-system/actions/runs/48059504122",
+  "validation": "Hosted ARM64 offline packaging/JSON schema and CPU readiness rejection passed; same GPU runtime configuration verified on Jetson; final image GPU readiness must pass before live activation."
+}

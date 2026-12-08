@@ -17,7 +17,7 @@ test("declarative stack and frontend route use the same domain and project", asy
   const calls = [];
   const fetcher = async (url, options) => {
     calls.push({url, ...options, body: options.body && JSON.parse(options.body)});
-    if (url.endsWith("/edge-servers")) return Response.json({servers:[{id:"4",name:"jetson1"}],domainSuffix:"edge.example.invalid",capabilities:{isolatedStackV1:true,managedDomainsV1:true}});
+    if (url.endsWith("/edge-servers")) return Response.json({servers:[{id:"4",name:"jetson1"}],domainSuffix:"edge.example.invalid",capabilities:{isolatedStackV1:true,isolatedStackNvidiaV1:true,managedDomainsV1:true}});
     if (url.endsWith("/workloads")) return Response.json({id:"11"});
     if (url.endsWith("/proxy/rules/edge")) return Response.json({$id:"rule",status:"verified",edgeConfig:JSON.stringify({definitionName:"erpnext",service:"frontend",ratePerMinute:1200,methods:JSON.parse(options.body).methods})});
     return Response.json({status:"pending"});
@@ -46,7 +46,7 @@ test("old platform capabilities fail before any mutation", async()=>{
 });
 test("ambiguous or foreign server never receives ERPNext",async()=>{
  let mutations=0;
- await assert.rejects(installEdge({endpoint:"https://api.example.invalid/v1",projectId:"project",apiKey:"key",root:root(),image,fetcher:async(url,options)=>{if(options.method!=="GET")mutations++;return Response.json({servers:[{id:"5",name:"other"}],capabilities:{isolatedStackV1:true,managedDomainsV1:true}});},output:()=>{}}),/unique assigned/);
+ await assert.rejects(installEdge({endpoint:"https://api.example.invalid/v1",projectId:"project",apiKey:"key",root:root(),image,fetcher:async(url,options)=>{if(options.method!=="GET")mutations++;return Response.json({servers:[{id:"5",name:"other"}],capabilities:{isolatedStackV1:true,isolatedStackNvidiaV1:true,managedDomainsV1:true}});},output:()=>{}}),/unique assigned/);
  assert.equal(mutations,0);
 });
 test("default edge domain is stable and distinct after slug normalization",()=>{
@@ -57,7 +57,7 @@ test("default edge domain is stable and distinct after slug normalization",()=>{
 test("silently dropped application limits never proceed to local approval",async()=>{
  let approvalRead=false;
  await assert.rejects(installEdge({endpoint:"https://api.example.invalid/v1",projectId:"project",apiKey:"key",root:root(),image,fetcher:async(url)=>{
-  if(url.endsWith("/edge-servers"))return Response.json({servers:[{id:"4",name:"jetson1"}],domainSuffix:"edge.example.invalid",capabilities:{isolatedStackV1:true,managedDomainsV1:true}});
+  if(url.endsWith("/edge-servers"))return Response.json({servers:[{id:"4",name:"jetson1"}],domainSuffix:"edge.example.invalid",capabilities:{isolatedStackV1:true,isolatedStackNvidiaV1:true,managedDomainsV1:true}});
   if(url.endsWith("/workloads"))return Response.json({id:"12"});
   if(url.endsWith("/proxy/rules/edge"))return Response.json({$id:"rule",edgeConfig:JSON.stringify({definitionName:"erpnext",service:"frontend"})});
   approvalRead=true;return Response.json({status:"pending"});
@@ -113,4 +113,26 @@ test('successor UI uses a private BFF and isolated persisted session Redis',asyn
  assert.equal(stack.services.contextforge.environment.MCPGATEWAY_UI_ENABLED,'false');
  assert.ok(!stack.services.backend.depends_on['contextforge-ui']);
  assert.ok(!stack.services.frontend.depends_on['contextforge-ui']);
+});
+
+
+test('GPU contract must be advertised before any workload mutation',async()=>{
+ let mutations=0;
+ await assert.rejects(installEdge({endpoint:"https://api.example.invalid/v1",projectId:"project",apiKey:"key",root:root(),image,fetcher:async(url,options)=>{
+  if(options.method!=="GET")mutations++;
+  return Response.json({servers:[{id:"4",name:"jetson1"}],domainSuffix:"edge.example.invalid",capabilities:{isolatedStackV1:true,managedDomainsV1:true}});
+ },output:()=>{}}),/NVIDIA stack/);
+ assert.equal(mutations,0);
+});
+test('Ollama is GPU required, digest pinned, private and separate from ERP startup',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const stack=JSON.parse(readFileSync(path.join(source,'edge/stack.json'),'utf8'));
+ const runtime=stack.services.ollama;
+ assert.equal(runtime.image,JSON.parse(readFileSync(path.join(source,'edge/ollama/image.json'),'utf8')).image);
+ assert.match(runtime.image,/@sha256:[a-f0-9]{64}$/);
+ assert.equal(runtime.runtime,'nvidia');assert.equal(runtime.platform,'linux/arm64');
+ assert.ok(!runtime.ports&&!runtime.volumes&&!runtime.privileged&&!runtime.devices);
+ assert.deepEqual(runtime.healthcheck.test,['CMD','python3','/opt/edgez/model.py','health']);
+ assert.deepEqual(stack.services.contextforge.depends_on.ollama,{condition:'service_healthy'});
+ assert.ok(!stack.services.backend.depends_on.ollama&&!stack.services.frontend.depends_on.ollama);
 });

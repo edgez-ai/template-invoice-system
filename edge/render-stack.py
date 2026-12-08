@@ -8,7 +8,7 @@ import sys
 
 raw = json.load(sys.stdin)
 allowed = {"image", "platform", "command", "entrypoint", "environment", "volumes", "depends_on",
-           "restart", "healthcheck", "stop_signal", "stop_grace_period"}
+           "restart", "healthcheck", "stop_signal", "stop_grace_period", "runtime"}
 result = {"services": {}, "volumes": {name: {} for name in raw["volumes"]}}
 for name, original in raw["services"].items():
     unknown = set(original) - allowed - {"networks", "ports"}
@@ -19,6 +19,10 @@ for name, original in raw["services"].items():
     if original.get("ports") and name != "frontend":
         raise ValueError("Only the standalone frontend may publish a port")
     service = {key: value for key, value in original.items() if key in allowed}
+    if "runtime" in service and service["runtime"] != "nvidia":
+        raise ValueError("Only the explicit NVIDIA runtime is supported")
+    if "OLLAMA_POLICY_IMAGE" in service["image"]:
+        service["image"] = json.loads(Path("edge/ollama/image.json").read_text())["image"]
     if "CONTEXTFORGE_WEB_UI_IMAGE" in service["image"]:
         service["image"] = json.loads(Path("edge/contextforge-web-ui/image.json").read_text())["image"]
     if "CONTEXTFORGE_IMAGE" in service["image"]:

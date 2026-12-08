@@ -225,3 +225,40 @@ The metadata fields are documented at
 https://developers.openai.com/plugins/reference#_meta-fields-the-client-provides.
 Availability depends on the client; a working MCP connection does not guarantee
 that these optional IDs are sent. Historical traces are not backfilled.
+
+## Finance policy
+
+`EdgeZFinancePolicy` is an enforced native pre/post-invoke plugin for the existing
+Finance virtual server. It permits only `list-invoices`, `get-invoice` and
+`list-bank-transactions`. It rejects extra arguments, invalid dates, explicit
+bypass patterns, limits above 100, offsets above 10,000 and explicit date windows
+over 366 days. It does not grant tool or data permissions; existing OAuth scopes,
+ERP permissions and server bindings still apply. Other virtual servers retain
+their existing behavior.
+
+Before returning a result, it recursively masks bank/account identifiers,
+personal IDs, emails and phone numbers in both structured content and JSON text.
+It also removes upstream metadata and suppresses raw error diagnostics. Amounts,
+currencies and dates are preserved; names and addresses are outside this first
+policy's requested masking scope. Unsupported opaque result formats fail closed.
+Free-text recognition uses defined patterns, not a claim that arbitrary PII in
+all languages can be recognized.
+
+A private, GPU-required Ollama/Qwen check then screens already-masked data. It
+cannot rewrite results or override hard rules. Its sample is bounded; mandatory
+masking traverses the full supported result. No cloud model is used. Model
+failure, malformed decisions, a changed model digest or CPU-only execution reject
+the request. ERP startup and ordinary ERP access do not depend on Ollama.
+
+The Audit trace detail shows pre/post decisions, fixed rule identifiers, masking
+occurrence counts, model identity and policy latency. These records link to the
+existing MCP trace and conversation; they contain no original values, prompts or
+model prose. Existing seven-day trace and thirty-day bounded audit retention
+continue to apply.
+
+The [GPU runtime guide](../ollama/README.md) records the JetPack version pin and
+separates hosted CPU packaging checks from real Jetson GPU acceptance. Deploy the
+NVIDIA-capable controller/API contract before this stack: infra checks
+`isolatedStackNvidiaV1` before creating resources. GPU access still requires the
+existing device deployment/admin approval. No host paths, privileged containers
+or public Ollama port are introduced.

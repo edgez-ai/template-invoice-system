@@ -35,6 +35,7 @@ export async function installEdge({ endpoint, projectId, apiKey, root, image, do
   if (publicUrl.hostname !== hostname || publicUrl.pathname !== "/" || publicUrl.port || publicUrl.username) throw new Error("ERPNEXT_DOMAIN must be a hostname without a port/path.");
   const stack = JSON.parse(readFileSync(path.join(root, definition.workload.stack), "utf8")
     .replaceAll("{{ERPNEXT_IMAGE}}", image).replaceAll("{{ERPNEXT_PUBLIC_URL}}", publicUrl.origin));
+  if (Object.values(stack.services).some(service => service.runtime === "nvidia") && !inventory.capabilities?.isolatedStackNvidiaV1) throw new Error("Deploy the EdgeZ NVIDIA stack controller/API updates first; no resources were changed.");
   output(`Applying ERPNext to ${targets[0].name} (server ${serverId})`);
   const workload = await request("POST", "/edge-servers/workloads", { name: definition.workload.name, serverIds: [serverId], stack });
   const workloadId = Number(workload.id);

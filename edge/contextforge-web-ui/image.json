@@ -1,9 +1,10 @@
 {
-  "image": "ghcr.io/edgez-ai/invoice-contextforge:web-ui-sha-12d04ea846b8b3825eac0aa2e70b06cb30f6d5f7@sha256:a957ba68620c3daa11fdd63430bf9e6d0839b403690d50fd124ac73e67df2fd9",
+  "image": "ghcr.io/edgez-ai/invoice-contextforge:web-ui-sha-4b5a36dbe0df742b98c13e45e5f52a99b2ab462a@sha256:dac4f29ca92c54ad04a30b950e898956713c7591b9cee586ccebbf66f060dd5c",
   "platform": "linux/arm64",
   "upstream": "0.3.2",
   "upstreamRevision": "48fa90958f18655ec4a18ecfa3398308f7f69a2d",
-  "revision": "12d04ea846b8b3825eac0aa2e70b06cb30f6d5f7",
-  "run": "https://github.com/edgez-ai/template-invoice-system/actions/runs/48045482577",
-  "tests": "58 UI behavior/regression tests, production typecheck/build; real Chromium Requests/Conversations navigation, session/subject grouping, two separate traces, selected-group identity once, filtered drill-down, waterfall refresh and back navigation; native permission isolation, metadata privacy, prefixed routing, opaque sessions, CSRF and Secure/HttpOnly cookies"
+  "revision": "4b5a36dbe0df742b98c13e45e5f52a99b2ab462a",
+  "run": "https://github.com/edgez-ai/template-invoice-system/actions/runs/48056037980",
+  "tests": "58 UI behavior/regression tests, production typecheck/build; real Chromium Requests/Conversations navigation, session/subject grouping, two separate traces, selected-group identity once, filtered drill-down, waterfall refresh and back navigation; native permission isolation, metadata privacy, prefixed routing, opaque sessions, CSRF and Secure/HttpOnly cookies",
+  "policyTests": "58 targeted tests, full production build, authenticated prefixed browser flows; Audit trace detail renders policy stage/outcome/rule/masking counts/model/latency without financial contents"
 }

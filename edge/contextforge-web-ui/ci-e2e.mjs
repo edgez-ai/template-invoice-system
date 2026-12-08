@@ -41,7 +41,8 @@ try {
  // Real protected audit API and real seeded rollups, never a mocked response.
  await page.getByRole('button',{name:'Virtual Servers',exact:true}).click();
  await page.waitForURL(origin+prefix+'/app/gateways');
- await page.getByTestId('virtual-server-card').filter({hasText:'Audit acceptance A'}).click();
+ await page.getByRole('button',{name:'Actions for Audit acceptance A',exact:true}).click();
+ await page.getByRole('menuitem',{name:'View details',exact:true}).click();
  await page.getByRole('tab',{name:'Audit and statistics',exact:true}).click();
  await page.getByRole('heading',{name:'Audit and statistics',exact:true}).waitFor();
  await page.getByText('76.9%',{exact:true}).waitFor();

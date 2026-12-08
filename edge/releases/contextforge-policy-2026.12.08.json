@@ -1,8 +1,8 @@
 {
   "date": "2026-12-08",
   "feature": "GPU-only Ollama/Qwen finance guardrails",
-  "gateway": "ghcr.io/edgez-ai/invoice-contextforge:sha-07bff1230ef0398cac96518d246d5b5fbb7fee49@sha256:992fe185120824a5fff5ffcee04f2bf6fe1c194a50fe7b3d4d8b9d3fad721857",
-  "gatewayRun": "https://github.com/edgez-ai/template-invoice-system/actions/runs/48060848447",
+  "gateway": "ghcr.io/edgez-ai/invoice-contextforge:sha-a8594c798feeceb28f7031977a022ed8cd079af7@sha256:f3a30d64eace01f57cc3537797de71045ea2b95afc7a8a2c35c2680228a9404f",
+  "gatewayRun": "https://github.com/edgez-ai/template-invoice-system/actions/runs/48062231467",
   "ui": "ghcr.io/edgez-ai/invoice-contextforge:web-ui-sha-4b5a36dbe0df742b98c13e45e5f52a99b2ab462a@sha256:dac4f29ca92c54ad04a30b950e898956713c7591b9cee586ccebbf66f060dd5c",
   "uiRun": "https://github.com/edgez-ai/template-invoice-system/actions/runs/48056037980",
   "ollama": "ghcr.io/edgez-ai/invoice-contextforge:ollama-sha-082756f95a25c992c1656f121150817fcfd84a4f@sha256:be03e678b3207b68a5726cf6b5f5ee258b36f546cef95c4117adcc642270b4e4",
@@ -30,7 +30,7 @@
     "namesAndAddressesMasked": false
   },
   "verified": [
-    "11 native entrypoint/deterministic masking tests",
+    "12 native entrypoint/deterministic masking tests",
     "Native CPEX policy validation, both result representations, foreign server isolation, safe failures and CPU/wrong-digest/model-error rejection",
     "58 targeted UI tests and full production typecheck/build; prefixed browser flows in ARM64 CI",
     "11 infrastructure tests and syntax checks; actual manifest accepted by platform parser with bounded NVIDIA runtime",

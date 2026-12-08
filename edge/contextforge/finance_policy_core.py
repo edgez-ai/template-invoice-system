@@ -94,10 +94,12 @@ def mask(value):
 def sanitize_result(result):
     if not isinstance(result,dict) or not isinstance(result.get('content'),list): raise PolicyError('unsupported_result')
     if result.get('isError') or result.get('is_error'):
-        return {'content':[{'type':'text','text':'Finance request failed; no diagnostic content was released.'}],'isError':True},{}
+        return {'content':[{'type':'text','text':'Finance request failed; no diagnostic content was released.'}],'isError':True,'_meta':{}},{}
     if any(not isinstance(block,dict) or block.get('type')!='text' for block in result['content']): raise PolicyError('unsupported_content')
     # Tool metadata/headers and opaque extra envelopes cannot bypass masking.
     safe={key:value for key,value in result.items() if key in {'content','structuredContent','structured_content','isError','is_error'}}
+    # Native ToolService preserves the original metadata unless explicitly replaced.
+    safe['_meta']={}
     return mask(safe)
 
 

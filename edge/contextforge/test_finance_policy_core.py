@@ -10,7 +10,7 @@ class FinancePolicyTests(unittest.TestCase):
         for field in ('iban','personal_id','email','phone'):self.assertNotIn(record[field],text)
         self.assertEqual(json.loads(result['content'][0]['text']),result['structuredContent'])
         for field in ('amount','currency','date','invoice'):self.assertEqual(result['structuredContent'][field],record[field])
-        self.assertNotIn('_meta',result);self.assertEqual(sum(counts.values()),8)
+        self.assertEqual(result['_meta'],{});self.assertEqual(sum(counts.values()),8)
     def test_nested_and_free_text(self):
         result,counts=mask({'rows':[{'text':'Contact jane@example.invalid, +46 70 123 45 67; IBAN SE45 5000 0000 0583 9825 7466; person 19900101-1234; konto: 1234-567890'}],'account_number':1234567890})
         text=json.dumps(result)

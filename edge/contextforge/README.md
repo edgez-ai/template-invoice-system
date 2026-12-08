@@ -130,3 +130,31 @@ its existing administrator or paired project credential. Its source check uses
 the actual TCP peer and ignores forwarded IP headers. Do not put an Internet
 proxy/NAT that masks remote clients as private peers in front of this listener.
 The signed cloud management tunnel retains its independent local policy checks.
+
+## Virtual-server audit and statistics
+
+The server details UI adds a protected **Audit and statistics** tab. Its read API
+requires `servers.read`, `admin.metrics` and `audit:read`, then applies the native
+server visibility and token server-binding checks before querying that server.
+Statistics use ContextForge's combined raw/hourly-rollup query, preserving older
+counts without counting overlapping raw records twice. Totals cover retained
+history; the audit period selector filters only the paginated event list.
+
+`EDGEZ_EXECUTION_AUDIT_ENABLED=true` records new virtual-server tool completions
+in the existing native audit table. Only tool name, resolved gateway actor,
+status (including cancellation), time and duration are supplied. Arguments,
+results, raw error messages, credentials, forwarded IPs and ERP session data are
+excluded. Old calls retain their aggregate metrics and are not backfilled with
+invented actor identities. The finance bridge uses a shared native identity;
+these records do not identify an ERP OAuth end user. Calls rejected before tool
+dispatch, such as ERP OAuth denial, are outside this gateway execution audit.
+
+The API projects a fixed safe schema, including any existing server-scoped
+native audit entries; it never exposes native context, change values or errors.
+Non-admin audit rows also retain native team/actor and restricted-classification
+filtering. Execution audit cleanup removes up to 100 records older than 30 days
+on each new audited call. With little traffic, expired rows may remain on disk
+until subsequent calls, but the UI never queries beyond 30 days. Storage failures
+emit a fixed warning and do not break tool reads. This is an operational audit,
+not an immutable/compliance ledger. No external tracing service is configured,
+and native global payload-rich audit/observability switches remain unchanged.

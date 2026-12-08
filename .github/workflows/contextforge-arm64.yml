@@ -30,7 +30,7 @@ jobs:
             -e DATABASE_URL=sqlite:////data/contextforge.db -e GUNICORN_WORKERS=1 \
             -e APP_ROOT_PATH=/contextforge -e MCPGATEWAY_UI_ENABLED=true -e MCPGATEWAY_ADMIN_API_ENABLED=true \
             -e PLUGINS_ENABLED=true -e PLUGINS_CONFIG_FILE=/app/edgez-plugins.yaml \
-            -e PLATFORM_ADMIN_EMAIL=admin@example.com -e AUTH_REQUIRED=true \
+            -e PLATFORM_ADMIN_EMAIL=admin@example.com -e AUTH_REQUIRED=true -e EDGEZ_EXECUTION_AUDIT_ENABLED=true \
             -e MCP_CLIENT_AUTH_ENABLED=true -e MCP_REQUIRE_AUTH=true "$IMAGE"
           curl --retry 60 --retry-all-errors --retry-delay 3 -fsS http://127.0.0.1:4444/health > /dev/null
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4444/tools)" = 401
@@ -42,6 +42,8 @@ jobs:
           docker exec gateway python3 -c 'from pathlib import Path; import hashlib; assert Path("/data/probe.sha").read_text()==hashlib.sha256(Path("/data/secrets.json").read_bytes()).hexdigest()'
           test "$(docker image inspect "$IMAGE" --format '{{.Architecture}}')" = arm64
           docker exec gateway python3 /app/edgez-check-plugins.py
+          docker cp edge/contextforge/ci-audit.py gateway:/tmp/ci-audit.py
+          docker exec gateway python3 /tmp/ci-audit.py
       - name: Failure diagnostics
         if: failure()
         run: docker logs --tail 70 gateway

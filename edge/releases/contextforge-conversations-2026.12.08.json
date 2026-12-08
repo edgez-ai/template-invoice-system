@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-08",
+  "feature": "MCP conversation grouping with OpenAI session and subject",
+  "gateway": "ghcr.io/edgez-ai/invoice-contextforge:sha-62558c5ed08fc4709772ca15750878baf0ebd21c@sha256:3a27c928c1362dc1b080092aaccae515d4aa98f6475f79347c65e5041083838e",
+  "gatewayRun": "https://github.com/edgez-ai/template-invoice-system/actions/runs/48045147864",
+  "ui": "ghcr.io/edgez-ai/invoice-contextforge:web-ui-sha-12d04ea846b8b3825eac0aa2e70b06cb30f6d5f7@sha256:a957ba68620c3daa11fdd63430bf9e6d0839b403690d50fd124ac73e67df2fd9",
+  "uiRun": "https://github.com/edgez-ai/template-invoice-system/actions/runs/48045482577",
+  "verified": [
+    "Native ARM64 real MCP repeated-session grouping with separate request traces",
+    "Different gateway users, servers, sessions and subjects never merge",
+    "Missing, malformed or oversized session IDs remain ungrouped; context resets between requests",
+    "Conversation API permission/binding isolation, filtered trace retrieval and cursor pagination",
+    "Metadata-only DB storage, identity stored once on conversation, no payloads or duplicated email",
+    "58 UI tests, production typecheck/build, real Chromium conversation drill-down/refresh/back and session protections"
+  ],
+  "pending": [
+    "Jetson upgrade and live client metadata verification"
+  ],
+  "scope": "Client-supplied correlation metadata only; independent request authentication and trace IDs; no conversation text or financial payloads",
+  "retention": "Trace queries 7 days; conversation identity queries 30 days with bounded expiry cleanup"
+}

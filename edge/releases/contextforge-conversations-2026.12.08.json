@@ -11,11 +11,22 @@
     "Missing, malformed or oversized session IDs remain ungrouped; context resets between requests",
     "Conversation API permission/binding isolation, filtered trace retrieval and cursor pagination",
     "Metadata-only DB storage, identity stored once on conversation, no payloads or duplicated email",
-    "58 UI tests, production typecheck/build, real Chromium conversation drill-down/refresh/back and session protections"
+    "58 UI tests, production typecheck/build, real Chromium conversation drill-down/refresh/back and session protections",
+    "Infrastructure syntax check and 9 regression tests; actual stack images match accepted immutable image pins",
+    "Jetson upgrade: create-site exited 0, gateway and UI healthy, platform reports Running",
+    "Two live connected Finance MCP reads supplied OpenAI session and subject and grouped into one conversation with two distinct three-span request traces",
+    "Live API and DB: conversation identity row stored once, grouped audits reference it; previous audit/trace/span IDs and gateway secret preserved",
+    "Live browser: Conversations table, one group with two requests, session/subject/user ID shown once above grouped requests, waterfall deep refresh and Back preserve the group",
+    "Public and LAN login, Secure/HttpOnly session, QUERY, encoded CRM route, CSRF rejection and WebSocket passed",
+    "Business counts and banking configuration unchanged; policy revision 63 restored inspect-only and rollback timer disabled"
   ],
-  "pending": [
-    "Jetson upgrade and live client metadata verification"
-  ],
+  "pending": [],
   "scope": "Client-supplied correlation metadata only; independent request authentication and trace IDs; no conversation text or financial payloads",
-  "retention": "Trace queries 7 days; conversation identity queries 30 days with bounded expiry cleanup"
+  "retention": "Trace queries 7 days; conversation identity queries 30 days with bounded expiry cleanup",
+  "deploymentSource": "f66d81161a26bacd1fbbbfa182bea529ec75cfd2",
+  "liveClientMetadata": {
+    "sessionPresent": true,
+    "subjectPresent": true,
+    "twoRequestsSameConversation": true
+  }
 }

@@ -17,11 +17,25 @@
     "Local Chromium passed actual SDK handshake, private detail rendering and ERP host-link opening using synthetic records",
     "Browser acceptance now waits for the asynchronous host open-link event; rerun passed locally after CI exposed a synchronization race",
     "ARM64 build, real MariaDB/Frappe/OAuth compatibility and Chromium link-opening tests all passed; image published",
-    "Pinned-source template build reproduced the widget bundle byte-for-byte; infrastructure syntax checks and 11 regression tests passed"
+    "Pinned-source template build reproduced the widget bundle byte-for-byte; infrastructure syntax checks and 11 regression tests passed",
+    "Jetson backup/migration initializer exited 0; exact accepted image running; platform reports Running",
+    "Business record counts, encrypted bank configuration, control credentials and active Finance OAuth grants preserved",
+    "Device restored to inspect-only revision 71; automatic permission rollback timer disabled after successful restoration",
+    "LAN and public HTTPS login, secure HttpOnly session, QUERY, encoded CRM route, CSRF rejection and realtime WebSocket checks passed",
+    "Original connected bank-list tool returned verified viewer links for all three supplied transaction IDs; no additional viewer tool was required and no bank values were printed during verification",
+    "Private plugin 0.4.1 published with unchanged App binding/presentation/audience and updated clickable-ID guidance; owned App tools refreshed to the versioned widget resource",
+    "Intended ChatGPT host displayed Open in ERPNext in the private widget; its token-free native document URL was verified and opened through the host external-link confirmation; no private record text was captured"
   ],
-  "pending": [
-    "Jetson deployment and permission restoration",
-    "Private plugin 0.4.1 release, tool refresh and intended-host verification"
-  ],
-  "image": "ghcr.io/edgez-ai/erpnext:sha-d624cbe71c8a2c611931add3e45ce51880067210@sha256:032be30a6e0a4ff1eefefb9b00813c394ecea584987b685895076fb2e9f0cf92"
+  "pending": [],
+  "image": "ghcr.io/edgez-ai/erpnext:sha-d624cbe71c8a2c611931add3e45ce51880067210@sha256:032be30a6e0a4ff1eefefb9b00813c394ecea584987b685895076fb2e9f0cf92",
+  "deploymentSource": "9d10a361a112ea7f246fd61530f1976eabe834da",
+  "plugin": {
+    "id": "plugins_6b172470135c8191b6b83d123c11aeac",
+    "version": "0.4.1",
+    "release": "pluginrel_6b18458288a8819192d3fd56009720c2",
+    "scope": "USER",
+    "discoverability": "PRIVATE",
+    "app": "asdk_app_6b172ff75de081919b1d77360d8bc08c"
+  },
+  "behavior": "New bank-list responses include verified viewer links. The widget includes native ERP navigation using normal ERP browser authentication; prior plain-text chat responses cannot be retroactively edited."
 }

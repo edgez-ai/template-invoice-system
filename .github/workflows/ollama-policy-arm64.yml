@@ -40,7 +40,13 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Publish under the existing public ContextForge package
-        run: docker push "$IMAGE"
+        run: |
+          # Retry transient registry blob failures without changing the image.
+          for attempt in 1 2 3; do
+            if docker push "$IMAGE"; then exit 0; fi
+            sleep 5
+          done
+          exit 1
       - name: Clean disposable test container
         if: always()
         run: docker rm -f ollama-ci || true

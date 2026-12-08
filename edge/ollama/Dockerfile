@@ -26,6 +26,8 @@ LABEL org.opencontainers.image.source="https://github.com/edgez-ai/template-invo
       org.opencontainers.image.revision="${VCS_REF}" \
       ai.edgez.ollama.version="0.40.17" \
       ai.edgez.qwen.manifest="sha256:8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
-USER 10001:10001
+# Jetson R35 GPU character devices are root:video (GID 44), mode 0660.
+# Keep a non-root UID and grant only that device group.
+USER 10001:44
 ENTRYPOINT ["python3","/opt/edgez/model.py"]
 CMD ["serve"]

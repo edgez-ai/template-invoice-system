@@ -16,7 +16,7 @@ FIELDS = {
 }
 EMAIL = re.compile(r"[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Z0-9.-]+\.[A-Z]{2,}", re.I)
 PERSONAL = re.compile(r'(?<!\d)(?:(?:19|20)[ -]?)?\d{6}[-+ ]?\d{4}(?!\d)')
-PHONE = re.compile(r'(?<!\w)(?:\+\d{1,3}|0046|07)[\d ()-]{6,23}\d(?!\d)')
+PHONE = re.compile(r'(?<!\w)(?:\+\d{1,3}|0046|0[1-9])[\d ()-]{5,23}\d(?!\d)')
 ACCOUNT = re.compile(r'\b(account(?:[ _-]?number)?|kontonummer|konto|bankgiro|plusgiro|clearing)["\s:#=]*([0-9][0-9 -]{4,23}[0-9])\b',re.I)
 # Country-specific lengths prevent consuming the following narrative as an IBAN.
 IBAN_LENGTHS = {'SE':24,'DK':18,'NO':15,'FI':18,'DE':22,'GB':22,'IE':22,'NL':18,'BE':16,'FR':27,'ES':24,'IT':27,'PT':25,'PL':28,'AT':20,'CH':21,'LU':20,'EE':20,'LT':20,'LV':21,'IS':26,'GR':27,'CZ':24,'SK':24,'HU':28,'RO':24,'BG':22,'HR':21,'SI':19,'CY':28,'MT':31}
@@ -64,7 +64,7 @@ def mask(value):
         value=EMAIL.sub(lambda _:hit('email'),value)
         value=ACCOUNT.sub(lambda m:m[1]+': '+hit('bank'),value)
         value=PERSONAL.sub(lambda _:hit('personal_id'),value)
-        value=PHONE.sub(lambda m:hit('phone') if 9<=sum(c.isdigit() for c in m[0])<=15 else m[0],value)
+        value=PHONE.sub(lambda m:hit('phone') if 8<=sum(c.isdigit() for c in m[0])<=15 else m[0],value)
         return value
     def walk(value,depth=0):
         if depth>40: raise PolicyError('payload_depth')

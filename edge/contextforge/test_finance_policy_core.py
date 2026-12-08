@@ -35,3 +35,10 @@ class FinancePolicyTests(unittest.TestCase):
     def test_key_normalization_and_nested_contact_identifiers(self):
         result,_=mask({'Ｃｕｓｔｏｍｅｒ＿Ｐｈｏｎｅ':46701234567,'bank_account_number':'1234567890'})
         self.assertEqual(list(result.values()),['[REDACTED]','[REDACTED]'])
+
+    def test_swedish_landline_in_narrative_is_masked(self):
+        for number in ('08-1234567','031 123456','08-123456'):
+            result,_=mask({'description':'Telephone '+number,'amount':'1234.50','date':'2026-12-08'})
+            self.assertNotIn(number,result['description'])
+            self.assertEqual(result['amount'],'1234.50')
+            self.assertEqual(result['date'],'2026-12-08')

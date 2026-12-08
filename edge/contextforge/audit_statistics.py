@@ -40,11 +40,16 @@ def record_execution(server_id, name, actor, success, cancelled, duration_ms):
             if trace and not (trace.attributes or {}).get('edgez.server_id'):
                 trace.attributes={**(trace.attributes or {}),'edgez.server_id':server_id}
             account=db.execute(select(EmailUser).where(or_(EmailUser.id==actor,EmailUser.email==actor))).scalars().first() if actor else None
+            from mcpgateway.edgez_conversations import attach
+            user_id=account.id if account else str(actor or 'unknown')[:255]
+            group=attach(db,trace,server_id,user_id)
+            context={'duration_ms':duration,'outcome':'cancelled' if cancelled else ('success' if success else 'failed')}
+            if group:context['conversation_id']=group
             db.add(AuditTrail(correlation_id=trace_id, action=ACTION, resource_type='server', resource_id=server_id,
-                resource_name=str(name)[:500], user_id=account.id if account else str(actor or 'unknown')[:255],
+                resource_name=str(name)[:500], user_id=None if group else user_id,
                 user_email=None, team_id=server.team_id if server else None,
                 success=bool(success and not cancelled), data_classification='internal',
-                context={'duration_ms':duration, 'outcome':'cancelled' if cancelled else ('success' if success else 'failed')}))
+                context=context))
             db.commit()
     except Exception:
         # Do not log exceptions that could include SQL bindings or credentials.
@@ -55,7 +60,7 @@ def utc(value):
     return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
 
 
-def audit_row(row):
+def audit_row(row, db=None):
     """Explicit projection prevents native changes/context from leaking secrets."""
     context = row.context if row.action == ACTION and isinstance(row.context, dict) else {}
     duration = context.get('duration_ms')
@@ -64,9 +69,11 @@ def audit_row(row):
     outcome = context.get('outcome')
     if outcome not in ('success', 'failed', 'cancelled'):
         outcome = 'success' if row.success else 'failed'
+    from mcpgateway.edgez_conversations import find
+    conversation=find(db,context.get('conversation_id'),row.resource_id) if db is not None else None
     return {'id':row.id, 'timestamp':utc(row.timestamp), 'action':row.action,
         'tool':row.resource_name if row.action == ACTION else None,
-        'actor':row.user_email or row.user_id, 'outcome':outcome, 'duration_ms':duration}
+        'actor':conversation['user_id'] if conversation else (row.user_email or row.user_id), 'outcome':outcome, 'duration_ms':duration}
 
 
 def install(app):
@@ -99,7 +106,10 @@ def install(app):
         if teams is not None:
             filters.append(or_(AuditTrail.data_classification.is_(None), AuditTrail.data_classification != 'restricted'))
             account_id=db.execute(select(EmailUser.id).where(EmailUser.email==email)).scalar_one_or_none()
-            own = and_(AuditTrail.team_id.is_(None), or_(AuditTrail.user_email==email, AuditTrail.user_id.in_([value for value in (email,account_id) if value])))
+            from mcpgateway.edgez_conversations import conversations
+            identities=[value for value in (email,account_id) if value]
+            own_groups=select(conversations.c.id).where(conversations.c.user_id.in_(identities),conversations.c.server_id==server_id)
+            own = and_(AuditTrail.team_id.is_(None), or_(AuditTrail.user_email==email, AuditTrail.user_id.in_(identities),AuditTrail.context['conversation_id'].as_string().in_(own_groups)))
             filters.append(or_(own, AuditTrail.team_id.in_(teams)) if teams else own)
         if before:
             filters.append(or_(AuditTrail.timestamp < before,
@@ -111,7 +121,7 @@ def install(app):
         metrics = aggregate_metrics_combined(db, 'server', entity_id=server_id).to_dict()
         if metrics['last_execution_time']:
             metrics['last_execution_time'] = utc(metrics['last_execution_time'])
-        return {'statistics':metrics, 'events':[audit_row(row) for row in items], 'next_cursor':cursor,
+        return {'statistics':metrics, 'events':[audit_row(row,db) for row in items], 'next_cursor':cursor,
             'audit_days':days, 'audit_retention_days':RETENTION_DAYS,
             'audit_enabled':os.getenv('EDGEZ_EXECUTION_AUDIT_ENABLED','').lower()=='true',
             'identity_scope':'gateway', 'statistics_scope':'retained_raw_and_hourly_rollups'}
@@ -123,6 +133,7 @@ def install(app):
     @require_permission('admin.system_config')
     async def transactions(server_id: str, request: Request, response: Response,
         days: int = Query(1,ge=1,le=7), limit: int = Query(50,ge=1,le=100),
+        conversation: str | None = Query(None,pattern='^[a-f0-9]{64}$'),
         q: str = Query('',max_length=100), state: str | None = Query(None,pattern='^(ok|error|running|cancelled)$'),
         before: datetime | None = None, before_id: str | None = Query(None,max_length=64),
         db: Session = Depends(get_db), user=Depends(get_current_user_with_permissions)):
@@ -131,6 +142,10 @@ def install(app):
         if bool(before)!=bool(before_id):raise HTTPException(422,'Both cursor fields are required')
         filters=[ObservabilityTrace.attributes['edgez.server_id'].as_string()==server_id,
             ObservabilityTrace.start_time >= datetime.now(timezone.utc)-timedelta(days=days)]
+        from mcpgateway.edgez_conversations import find,dto
+        group=find(db,conversation,server_id)
+        if conversation and not group:raise HTTPException(404,'Conversation not found')
+        if conversation:filters.append(ObservabilityTrace.attributes['edgez.conversation_id'].as_string()==conversation)
         failed=select(ObservabilitySpan.span_id).where(ObservabilitySpan.trace_id==ObservabilityTrace.trace_id,ObservabilitySpan.status=='error').exists()
         error=or_(ObservabilityTrace.status=='error',failed)
         active=select(ObservabilitySpan.span_id).where(ObservabilitySpan.trace_id==ObservabilityTrace.trace_id,ObservabilitySpan.end_time.is_(None)).exists()
@@ -151,8 +166,35 @@ def install(app):
         page=rows[:limit]
         items=[trace_dto(db,row) for row in page]
         cursor={'before':utc(page[-1].start_time),'before_id':page[-1].trace_id} if len(rows)>limit else None
-        return {'transactions':items,'next_cursor':cursor,'total_matching':total,'retention_days':7,'capture':'gateway_metadata_only',
+        return {'transactions':items,'next_cursor':cursor,'total_matching':total,'retention_days':7,'capture':'gateway_metadata_only','conversation':dto(group) if group else None,
             'statistics':aggregate_metrics_combined(db,'server',entity_id=server_id).to_dict()}
+
+    @app.get('/servers/{server_id}/conversations')
+    @require_permission('servers.read')
+    @require_permission('admin.metrics')
+    @require_permission('audit:read')
+    @require_permission('admin.system_config')
+    async def conversation_list(server_id: str, request: Request, response: Response,
+        days: int = Query(1,ge=1,le=7), limit: int = Query(50,ge=1,le=100),
+        before: datetime | None = None, before_id: str | None = Query(None,pattern='^[a-f0-9]{64}$'),
+        db: Session = Depends(get_db),user=Depends(get_current_user_with_permissions)):
+        response.headers['Cache-Control']='no-store'
+        await authorize_server(server_id,request,db,user)
+        if bool(before)!=bool(before_id):raise HTTPException(422,'Both cursor fields are required')
+        from mcpgateway.edgez_conversations import conversations,dto
+        grouped=select(ObservabilityTrace.attributes['edgez.conversation_id'].as_string().label('id'),
+            func.count().label('requests'),func.max(ObservabilityTrace.start_time).label('last_request')).where(
+            ObservabilityTrace.attributes['edgez.server_id'].as_string()==server_id,
+            ObservabilityTrace.start_time>=datetime.now(timezone.utc)-timedelta(days=days)).group_by(
+            ObservabilityTrace.attributes['edgez.conversation_id'].as_string()).subquery()
+        statement=select(conversations,grouped.c.requests,grouped.c.last_request).join(grouped,grouped.c.id==conversations.c.id).where(conversations.c.server_id==server_id)
+        if before:
+            statement=statement.where(or_(grouped.c.last_request<utc(before),and_(grouped.c.last_request==utc(before),conversations.c.id<before_id)))
+        rows=db.execute(statement.order_by(grouped.c.last_request.desc(),conversations.c.id.desc()).limit(limit+1)).mappings().all()
+        page=rows[:limit]
+        cursor={'before':utc(page[-1]['last_request']),'before_id':page[-1]['id']} if len(rows)>limit else None
+        return {'conversations':[{**dto(row),'requests':row['requests'],'last_request':utc(row['last_request'])} for row in page],
+            'next_cursor':cursor,'retention_days':7}
 
     @app.get('/servers/{server_id}/transactions/{trace_id}')
     @require_permission('servers.read')
@@ -192,13 +234,15 @@ def trace_dto(db,row):
     error=row.status=='error' or db.execute(select(ObservabilitySpan.span_id).where(ObservabilitySpan.trace_id==row.trace_id,ObservabilitySpan.status=='error').limit(1)).first() is not None
     cancelled=db.execute(select(AuditTrail.id).where(AuditTrail.correlation_id==row.trace_id,AuditTrail.action==ACTION,AuditTrail.context['outcome'].as_string()=='cancelled').limit(1)).first() is not None
     actor=db.execute(select(AuditTrail.user_id).where(AuditTrail.correlation_id==row.trace_id,AuditTrail.action==ACTION).order_by(AuditTrail.timestamp.desc()).limit(1)).scalar_one_or_none()
-    identity=actor or row.user_email
+    from mcpgateway.edgez_conversations import find,dto
+    group=find(db,(row.attributes or {}).get('edgez.conversation_id'),(row.attributes or {}).get('edgez.server_id'))
+    identity=group['user_id'] if group else (actor or row.user_email)
     account=db.execute(select(EmailUser).where(or_(EmailUser.id==identity,EmailUser.email==identity))).scalars().first() if identity else None
     user_id=account.id if account else identity
     return {'trace_id':row.trace_id,'name':row.name,'start_time':utc(row.start_time),
         'end_time':chain_end,'duration_ms':duration,'http_duration_ms':row.duration_ms,
         'state':'cancelled' if cancelled else ('error' if error else ('running' if running else 'ok')),
-        'http_method':row.http_method,'http_status':row.http_status_code,'user_id':user_id,
+        'http_method':row.http_method,'http_status':row.http_status_code,'user_id':user_id,'conversation':dto(group) if group else None,
         'tools':sorted({span.resource_name for span in spans if span.resource_type=='tool' and span.resource_name})}
 
 

@@ -22,6 +22,8 @@ def scrub(_mapper, _connection, row):
         sid=match.group(1) if match else attrs.get('edgez.server_id')
         sid=sid if isinstance(sid,str) and SAFE_ID.fullmatch(sid) else None
         row.attributes={'edgez.server_id':sid} if sid else {}
+        group=attrs.get('edgez.conversation_id')
+        if isinstance(group,str) and re.fullmatch(r'[a-f0-9]{64}',group):row.attributes['edgez.conversation_id']=group
         row.resource_attributes={'service.name':'contextforge'}
         row.http_url='/servers/'+sid+'/mcp' if sid else None
         row.http_method=row.http_method if row.http_method in ('GET','POST','DELETE','HEAD','OPTIONS') else None
@@ -49,6 +51,8 @@ class IsolatedTraceContext:
 
 
 def install(app):
+    from mcpgateway.edgez_conversations import install as install_conversations
+    install_conversations()
     for model in (ObservabilityTrace,ObservabilitySpan,ObservabilityEvent,ObservabilityMetric):
         for action in ('before_insert','before_update'):
             if not event.contains(model,action,scrub):event.listen(model,action,scrub)

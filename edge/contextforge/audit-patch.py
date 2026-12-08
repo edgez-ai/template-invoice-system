@@ -38,3 +38,8 @@ anchor='async def call_tool(\n'
 assert s.count(anchor)==1
 s=s.replace(anchor,'from mcpgateway.edgez_metadata_tracing import mcp_trace_context\n\n@mcp_trace_context\n'+anchor)
 p.write_text(s)
+
+anchor='async def _adapt_call_tool(ctx: Any, params: Any) -> "types.CallToolResult":'
+assert s.count(anchor)==1
+s=s.replace(anchor,'from mcpgateway.edgez_conversations import capture_client_metadata\n\n@capture_client_metadata\n'+anchor)
+p.write_text(s)

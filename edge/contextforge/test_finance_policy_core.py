@@ -28,3 +28,10 @@ class FinancePolicyTests(unittest.TestCase):
     def test_no_model_rewrite_of_financial_numbers(self):
         result,_=mask({'amount':-123.50,'balance':1000000000,'date':'2026-12-08','currency':'SEK'})
         self.assertEqual(result,{'amount':-123.50,'balance':1000000000,'date':'2026-12-08','currency':'SEK'})
+
+    def test_numeric_amounts_and_normal_bracket_notes_are_preserved(self):
+        original={'amount':'+1234567890','description':'[Office] monthly rent','currency':'SEK','customer_name':'Jane Example','address':'Main Street 1'}
+        self.assertEqual(mask(original)[0],original)
+    def test_key_normalization_and_nested_contact_identifiers(self):
+        result,_=mask({'Ｃｕｓｔｏｍｅｒ＿Ｐｈｏｎｅ':46701234567,'bank_account_number':'1234567890'})
+        self.assertEqual(list(result.values()),['[REDACTED]','[REDACTED]'])

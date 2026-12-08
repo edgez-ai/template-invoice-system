@@ -7,7 +7,7 @@ vi.mock("@/router", () => ({ useRouter: () => router }));
 vi.mock("@/api/client", async original => ({ ...await original<typeof import("@/api/client")>(), api: { get: vi.fn() } }));
 const get = vi.mocked(api.get);
 const start = "2026-12-08T10:00:00Z";
-const transaction = { trace_id: "trace-one", name: "POST virtual-server request", start_time: start,
+const transaction = { policy_events: [{ time: "2026-12-08T10:00:00Z", stage: "post", decision: "mask", rule_id: "required_fields", policy_version: "finance-1", mask_counts: { bank: 2, email: 1 }, model: "qwen3:1.7b", duration_ms: 12 }], trace_id: "trace-one", name: "POST virtual-server request", start_time: start,
   end_time: start, duration_ms: 12, http_duration_ms: 1, state: "ok", http_method: "POST", http_status: 200,
   user_id: "gateway-user-123", tools: ["list-invoices"] };
 const page = { transactions: [transaction], next_cursor: null, total_matching: 1, retention_days: 7,
@@ -36,6 +36,7 @@ describe("Audit", () => {
     expect(screen.getByRole("complementary", { name: "Span details" })).toHaveTextContent("Parent span IDroot");
     expect(get.mock.calls[get.mock.calls.length - 1]?.[0]).toBe("/servers/a/transactions/trace-one");
     expect(screen.getByText(/User ID: gateway-user-123/)).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Finance policy decisions" })).toHaveTextContent("bank: 2, email: 1");
     fireEvent.click(screen.getByRole("button", { name: "Back to transactions" }));
     expect(router.navigate).toHaveBeenCalledWith("/app/audit?server=a");
   });

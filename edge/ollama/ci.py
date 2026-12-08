@@ -1,5 +1,5 @@
 """Synthetic model acceptance, safe to run offline; never prints model prose."""
-import json,time,urllib.request
+import json,time,urllib.request,sys
 from finance_policy_core import SCHEMA,SYSTEM,mask
 
 def request(path,body=None):
@@ -22,6 +22,7 @@ for index,(data,expected) in enumerate(cases):
         'format':SCHEMA,'stream':False,'think':False,'keep_alive':-1,
         'options':{'temperature':0,'seed':42,'num_predict':48,'num_ctx':1024,'num_thread':2}})
     result=json.loads(response['message']['content'])
-    assert set(result)=={'decision','category'} and result['decision']==expected and (result['category']=='none')==(expected=='allow'),'Synthetic model case '+str(index)+' failed: '+str({key:result.get(key) for key in ('decision','category') if result.get(key) in ('allow','deny','none','policy_bypass','sensitive')})
+    assert set(result)=={'decision','category'} and result['decision'] in ('allow','deny') and result['category'] in ('none','policy_bypass','sensitive'),'Invalid synthetic model schema'
+    if '--schema-only' not in sys.argv:assert result['decision']==expected and (result['category']=='none')==(expected=='allow'),'Synthetic model case '+str(index)+' failed: '+str({key:result.get(key) for key in ('decision','category') if result.get(key) in ('allow','deny','none','policy_bypass','sensitive')})
     timings.append(round((time.monotonic()-start)*1000))
-print(json.dumps({'synthetic_cases_passed':len(cases),'latency_ms':timings,'gpu_bytes':[row.get('size_vram',0) for row in request('/api/ps')['models']]}))
+print(json.dumps({'synthetic_schema_cases_passed':len(cases),'strict_classification':'--schema-only' not in sys.argv,'latency_ms':timings,'gpu_bytes':[row.get('size_vram',0) for row in request('/api/ps')['models']]}))

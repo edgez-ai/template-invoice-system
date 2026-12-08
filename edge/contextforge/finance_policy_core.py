@@ -2,6 +2,7 @@
 from datetime import date
 import json
 import re
+import unicodedata
 
 VERSION = 'finance-1'
 TOOLS = {'list-invoices', 'get-invoice', 'list-bank-transactions'}
@@ -55,7 +56,7 @@ def mask(value):
     counts={}
     def hit(kind): counts[kind]=counts.get(kind,0)+1; return MASK
     def text(value,depth):
-        if value.lstrip().startswith(('{','[')):
+        if re.match(r'^\s*(?:\{\s*"|\[\s*[{"0-9-])',value):
             try: parsed=json.loads(value)
             except (ValueError,RecursionError): raise PolicyError('invalid_embedded_json') from None
             return json.dumps(walk(parsed,depth+1),ensure_ascii=False,separators=(',',':'))
@@ -71,10 +72,11 @@ def mask(value):
             result={}
             for key,child in value.items():
                 if not isinstance(key,str): raise PolicyError('unsupported_payload')
-                normalized=re.sub(r'[^a-z0-9]','',key.lower())
-                kind=next((kind for kind,keys in FIELDS.items() if normalized in keys),None)
+                normalized=re.sub(r'[^a-z0-9]','',unicodedata.normalize('NFKC',key).casefold())
+                kind=next((kind for kind,keys in FIELDS.items() if normalized in keys or any(normalized.endswith(suffix) for suffix in keys if len(suffix)>=5)),None)
                 # Mask values even when numbers or nested objects, not just strings.
-                result[key]=hit(kind) if kind and child not in (None,'') else walk(child,depth+1)
+                if normalized in {'amount','withdrawal','deposit','balance','grandtotal','nettotal','taxamount','total','quantity','rate','unitprice'} and isinstance(child,str) and re.fullmatch(r'[+-]?[0-9]+(?:[.,][0-9]+)?',child):result[key]=child
+                else:result[key]=hit(kind) if kind and child not in (None,'') else walk(child,depth+1)
             return result
         if isinstance(value,list): return [walk(child,depth+1) for child in value]
         if isinstance(value,str): return text(value,depth)

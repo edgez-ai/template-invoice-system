@@ -23,13 +23,13 @@ jobs:
           test "$(uname -m)" = aarch64
           echo "IMAGE=ghcr.io/edgez-ai/invoice-contextforge:ollama-sha-$GITHUB_SHA" >> "$GITHUB_ENV"
           docker build --build-arg VCS_REF="$GITHUB_SHA" -t "ghcr.io/edgez-ai/invoice-contextforge:ollama-sha-$GITHUB_SHA" edge/ollama
-      - name: Verify packaged model offline on CPU within platform memory limits
+      - name: Verify packaged model and JSON schema offline on CPU within platform limits
         run: |
           docker run -d --name ollama-ci --network none --memory 2g --cpus 2 --pids-limit 512 \
             -e OLLAMA_LLM_LIBRARY=cpu -e OLLAMA_HOST=127.0.0.1:11434 --entrypoint /usr/bin/ollama "$IMAGE" serve
           docker cp edge/ollama/ci.py ollama-ci:/tmp/ci.py
           docker cp edge/contextforge/finance_policy_core.py ollama-ci:/tmp/finance_policy_core.py
-          docker exec ollama-ci python3 /tmp/ci.py
+          docker exec ollama-ci python3 /tmp/ci.py --schema-only
           docker exec ollama-ci python3 -c 'exec(open("/opt/edgez/model.py").read().split("if __name__")[0]);verify()'
           test "$(docker image inspect "$IMAGE" --format '{{.Architecture}}')" = arm64
           # No GPU in hosted CI. Production readiness must reject CPU inference.

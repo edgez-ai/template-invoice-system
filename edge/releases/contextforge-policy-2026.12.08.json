@@ -39,7 +39,7 @@
     "Baked non-root UID 10001/GID44 image GPU readiness, 100% GPU model offload and no published host ports",
     "Final licensed image strict four-case GPU classification passed; approximately 1.5\u20131.7 seconds per decision",
     "Final native privacy-key guard passed 12 tests; identifiers in dynamic keys fail before model/client and ordinary financial keys stay intact",
-    "Exact accepted gateway and licensed Ollama images passed synthetic native GPU hooks before rollout; three reads masked and two hard denials never reached upstream",
+    "Pre-release gateway and final licensed Ollama passed synthetic native GPU hooks before rollout; three reads masked and two hard denials never reached upstream",
     "Live Jetson deployment reports Running; create-site exited 0; gateway, UI and Ollama healthy; all image pins and source labels match the deployed manifest",
     "Live Ollama uses NVIDIA runtime and UID10001/GID44, publishes no host port, model reports 100% GPU offload and 1351320861 GPU bytes",
     "Live connected Finance MCP invoice read and imported bank read succeeded; four real GPU-checked pre/post policy events captured; bank result had a bank-identifier mask; both traces retain the same conversation",

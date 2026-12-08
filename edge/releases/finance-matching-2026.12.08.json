@@ -13,8 +13,32 @@
     "fixed_source_widget_sha256": "ded01646c2d43a81b76ecbc20e5c47a5b7654bdfde07d5abfed121d8c689cd5d"
   },
   "pending": [
-    "Jetson backup/migration and live verification",
-    "Private plugin 0.5.0 update and App tool refresh",
-    "User matching consent and first real match (no production financial test writes)"
-  ]
+    "User approval of the prepared matching consent and first real match. No production financial writes were used for acceptance."
+  ],
+  "deployment": {
+    "template_revision": "cec98c5b830d3ceda1793c9fbd03069a4d09b783",
+    "server": "Jetson One (jetson1, id 4)",
+    "backup": "20261208_204559-frontend, database and public/private files",
+    "migration_exit": 0,
+    "business_counts_preserved": true,
+    "bank_configuration_preserved": true,
+    "control_secrets_preserved": true,
+    "existing_oauth_grants_preserved": true,
+    "native_oauth_tokens": 0,
+    "lan_and_public": "HTTPS login, Secure/HttpOnly session, QUERY, encoded CRM route, CSRF denial and realtime WebSocket passed",
+    "live_mcp": "Original bank read succeeded through gateway with delegated user capability; verified known transaction link only, no bank values printed",
+    "widget": "Known transaction loaded with private matching button; old read grant triggered host Connect; ERP consent requests finance.read finance.reconcile and remains unapproved",
+    "device_policy_revision": 73,
+    "background_permissions": [
+      "inspect"
+    ],
+    "rollback_timer": "disabled after successful migration"
+  },
+  "plugin": {
+    "id": "plugins_6b172470135c8191b6b83d123c11aeac",
+    "version": "0.5.0",
+    "release": "pluginrel_6b185e6e46248191acf5fb96cd151d06",
+    "audience": "unchanged private USER",
+    "app_tools_refreshed": true
+  }
 }

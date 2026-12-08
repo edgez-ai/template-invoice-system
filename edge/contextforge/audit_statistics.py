@@ -8,7 +8,7 @@ from fastapi import Depends, HTTPException, Query, Request, Response
 from sqlalchemy import and_, or_, select, delete, func
 from sqlalchemy.orm import Session
 
-from mcpgateway.db import AuditTrail, SessionLocal, Server, get_db, ObservabilityTrace, ObservabilitySpan
+from mcpgateway.db import AuditTrail, SessionLocal, Server, EmailUser, get_db, ObservabilityTrace, ObservabilitySpan
 from mcpgateway.middleware.rbac import get_current_user_with_permissions, require_permission
 from mcpgateway.services.metrics_query_service import aggregate_metrics_combined
 
@@ -190,10 +190,15 @@ def trace_dto(db,row):
     error=row.status=='error' or db.execute(select(ObservabilitySpan.span_id).where(ObservabilitySpan.trace_id==row.trace_id,ObservabilitySpan.status=='error').limit(1)).first() is not None
     cancelled=db.execute(select(AuditTrail.id).where(AuditTrail.correlation_id==row.trace_id,AuditTrail.action==ACTION,AuditTrail.context['outcome'].as_string()=='cancelled').limit(1)).first() is not None
     actor=db.execute(select(AuditTrail.user_id).where(AuditTrail.correlation_id==row.trace_id,AuditTrail.action==ACTION).order_by(AuditTrail.timestamp.desc()).limit(1)).scalar_one_or_none()
+    identity=actor or row.user_email
+    account=db.get(EmailUser,identity) if identity else None
+    user={'id':identity,'name':account.full_name if account else None,
+        'email':account.email if account else None,'source':'gateway_authenticated_identity',
+        'erp_user':None}
     return {'trace_id':row.trace_id,'name':row.name,'start_time':utc(row.start_time),
         'end_time':chain_end,'duration_ms':duration,'http_duration_ms':row.duration_ms,
         'state':'cancelled' if cancelled else ('error' if error else ('running' if running else 'ok')),
-        'http_method':row.http_method,'http_status':row.http_status_code,'actor':actor or row.user_email,
+        'http_method':row.http_method,'http_status':row.http_status_code,'actor':identity,'user':user,
         'tools':sorted({span.resource_name for span in spans if span.resource_type=='tool' and span.resource_name})}
 
 

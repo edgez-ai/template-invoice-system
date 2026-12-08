@@ -43,6 +43,8 @@ try:
   assert data['total_matching']>=2 and len(data['transactions'])>=2,data.keys()
   transaction=next(row for row in data['transactions'] if tool['name'] in row['tools'])
   tid=transaction['trace_id'];assert tid!='a'*32
+  assert transaction['user']['id']=='admin@example.com'
+  assert transaction['user']['email']=='admin@example.com' and transaction['user']['erp_user'] is None
   r=c.get(url+'/'+tid,headers=auth);r.raise_for_status();detail=r.json();spans=detail['spans']
   root=next(span for span in spans if span['name']=='http.request')
   invoke=next(span for span in spans if span['name']=='tool.invoke')

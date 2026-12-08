@@ -184,3 +184,11 @@ Transaction search/detail additionally require the native `admin.system_config`
 permission, then enforce the same server visibility and token binding as the
 statistics endpoint. Historical executions without a captured trace remain in
 the execution audit and retained statistics; no historical span chain is invented.
+
+The transaction list and detail include the authenticated gateway account ID,
+current directory display name and email when resolvable. They never project
+password hashes, login details, tokens or native SSO metadata. The finance OAuth
+proxy currently exchanges all authorized ERP grants for one gateway service
+credential. Its account is therefore shown separately from the ERP authorizing
+user, which is explicitly `Not recorded by this gateway`; the grant owner is not
+inferred from the service account. This is not individual ERP-user attribution.

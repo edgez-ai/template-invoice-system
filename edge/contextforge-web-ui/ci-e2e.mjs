@@ -55,6 +55,25 @@ try {
  await page.getByText('76.9%',{exact:true}).waitFor();
  assert.deepEqual(escaped,[],'Audit UI API and navigation stay inside the ERP prefix');
  assert.deepEqual(errors,[],'Audit panel must not introduce browser runtime errors');
+ // Dedicated first-level Audit page: real captured MCP chain and stable deep link.
+ await page.getByRole('button',{name:'Audit',exact:true}).click();
+ await page.waitForURL(origin+prefix+'/app/audit');
+ await page.getByRole('combobox',{name:'Audit virtual server'}).selectOption({label:'Trace acceptance A'});
+ await page.getByRole('textbox',{name:'Trace ID or tool'}).fill('trace_read_ci');
+ await page.getByRole('button',{name:'Search',exact:true}).click();
+ const openTrace=page.getByRole('button',{name:/^Open trace /}).first();
+ await openTrace.waitFor();await openTrace.click();
+ await page.getByRole('heading',{name:'Request chain',exact:true}).waitFor();
+ await page.getByRole('button',{name:'Inspect span http.request',exact:true}).waitFor();
+ await page.getByRole('button',{name:'Inspect span upstream.request',exact:true}).click();
+ await page.getByRole('complementary',{name:'Span details'}).getByText('ERP / REST upstream',{exact:true}).waitFor();
+ await page.getByRole('complementary',{name:'Request user information'}).getByText('admin@example.com',{exact:true}).waitFor();
+ assert.ok(new URL(page.url()).searchParams.get('trace'));
+ await page.reload();
+ await page.getByRole('button',{name:'Inspect span upstream.request',exact:true}).waitFor();
+ assert.ok(!(await page.locator('body').textContent()).includes('SENSITIVE-MARKER'));
+ assert.deepEqual(escaped,[],'Audit chain deep links and resources stay inside prefix');
+ assert.deepEqual(errors,[],'Trace viewer has no browser runtime errors');
  // Session and CSRF stay the upstream implementation; the API JWT stays server-side.
  const session=await context.request.get(origin+prefix+'/auth/session');
  assert.equal(session.status(),200);

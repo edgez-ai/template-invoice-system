@@ -70,3 +70,18 @@ calls have totals but no invented audit identity. New calls show the resolved
 gateway service identity, which can be shared by multiple ERP OAuth users.
 See the [gateway audit guide](../contextforge/README.md#virtual-server-audit-and-statistics)
 for recording scope, retention and storage-failure behavior.
+
+### Dedicated MCP Audit navigation
+
+The first-level **Audit** sidebar entry lists MCP request transactions for a
+selected accessible virtual server. Search by trace ID/tool, filter outcome and
+period, and open a stable deep link to the request-chain waterfall. Select a span
+for service, parent/span IDs and measured timing. Missing parents and partial
+captures are labelled rather than fabricated. This is a local metadata viewer
+in the style of trace explorers; no external Jaeger/Zipkin collector is required.
+The original per-server **Audit and statistics** tab remains available.
+
+User information distinguishes the authenticated gateway account from the
+individual ERP grant owner: the latter is not propagated by the current finance
+OAuth proxy and is explicitly shown as not recorded. Directory names are current
+account metadata. Tokens, arguments, financial results and raw errors are absent.

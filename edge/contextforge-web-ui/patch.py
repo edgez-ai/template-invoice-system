@@ -73,3 +73,14 @@ change(p,'                <TabsContent value="test"', '''                <TabsCo
                   <ServerAuditStatistics key={server.id} serverId={server.id} />
                 </TabsContent>
                 <TabsContent value="test"''')
+
+# First-level operational audit navigation, retaining the existing server tab.
+change('src/components/layout/Sidebar.tsx','  Blocks,','  Activity,\n  Blocks,')
+change('src/components/layout/Sidebar.tsx','  { labelKey: "navigation.dashboard", path: "/app/", icon: House },','  { labelKey: "navigation.dashboard", path: "/app/", icon: House },\n  { labelKey: "navigation.audit", path: "/app/audit", icon: Activity },')
+change('src/App.tsx','const Gateways = lazyNamed', 'const Audit = lazyNamed(() => import("./pages/Audit"), "Audit");\nconst Gateways = lazyNamed')
+change('src/App.tsx','  { path: "/app/metrics", component: Metrics },', '  { path: "/app/audit", component: Audit },\n  { path: "/app/metrics", component: Metrics },')
+import json
+for locale,label in [('en-US','Audit'),('es-ES','Auditoría'),('pt-BR','Auditoria')]:
+ p=root/'src/i18n/locales'/locale/'navigation.json'
+ messages=json.loads(p.read_text());messages['navigation.audit']=label
+ p.write_text(json.dumps(messages,ensure_ascii=False,indent=2)+'\n')

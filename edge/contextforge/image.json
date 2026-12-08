@@ -1,8 +1,8 @@
 {
-  "image": "ghcr.io/edgez-ai/invoice-contextforge:sha-7096439f77ec25f45f5180d6ad0435292bf5e66d@sha256:1a62abe01a0c289e6450837da1a64c6265dd6d8846c22f02acbeff407b717af3",
+  "image": "ghcr.io/edgez-ai/invoice-contextforge:sha-3d12f6d6aecda10d9ae15c2c7c1e3a875839f7dc@sha256:6399312cf661c5827bdb372c4f455b05db5ec011981d205a4d4ac8b641012eca",
   "platform": "linux/arm64",
   "upstream": "1.1.2",
-  "revision": "7096439f77ec25f45f5180d6ad0435292bf5e66d",
-  "run": "https://github.com/edgez-ai/template-invoice-system/actions/runs/48025331883",
-  "tests": "ARM64 health/restart/secret persistence; enabled plugin subsystem and catalog; sample policies inactive; anonymous plugins API denied; server-scoped metadata-only audit, permission/binding isolation, retention, pagination, safe projection, raw/hourly totals without double counts"
+  "revision": "3d12f6d6aecda10d9ae15c2c7c1e3a875839f7dc",
+  "run": "https://github.com/edgez-ai/template-invoice-system/actions/runs/48038835163",
+  "tests": "ARM64 health/restart/secret persistence; enabled plugin subsystem and catalog; sample policies inactive; anonymous plugins API denied; server-scoped metadata-only audit, permission/binding isolation, retention, pagination, safe projection, raw/hourly totals without double counts; real MCP request/tool/REST parent-child spans and timings; metadata-only native DB inserts/updates; scoped transaction search/detail and stable pagination; authenticated gateway user projection"
 }

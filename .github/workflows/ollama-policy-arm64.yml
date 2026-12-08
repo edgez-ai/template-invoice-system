@@ -2,7 +2,7 @@ name: Ollama Qwen policy Jetson ARM64
 on:
   push:
     branches: [codex/jetson-erpnext]
-    paths: [edge/ollama/**, .github/workflows/ollama-policy-arm64.yml]
+    paths: [edge/ollama/**, edge/contextforge/finance_policy_core.py, .github/workflows/ollama-policy-arm64.yml]
   workflow_dispatch:
 permissions:
   contents: read

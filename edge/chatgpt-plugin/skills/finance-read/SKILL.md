@@ -31,3 +31,17 @@ Bank records are imported ERP transactions, not a live bank statement or a live
 available balance. Pending bank records are excluded. Do not claim that a bank
 import proves an invoice is paid or that accounting reconciliation is complete.
 Distinguish invoice status, imported bank activity and a user's proposed action.
+
+When showing bank transactions, offer the private detail viewer by calling
+`show-bank-transactions` with up to 20 transaction IDs already returned by the
+bank read tool. Its widget lets the user click an ID to see ERP details. For
+Markdown tables, use the tool's returned `transaction_links` as ID links when
+the host supports app deep links; keep the inline viewer available as well.
+Never invent transaction IDs or links. Do not fetch extra details into the chat
+just to populate this viewer: it loads them on the user's click.
+
+`widget-bank-transaction` is an app-only operation, not a model tool. Its private
+fields must stay in the widget. Never ask the widget to send them back through
+messages, model context updates, screenshots or another tool. Viewing details
+does not authorize disclosing them to the model. The same OAuth finance grant,
+company and ERP read permissions apply, and revoked access requires reconnect.

@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-08",
+  "feature": "Clickable transaction viewer with OAuth-only, component-private ERP details",
+  "source": "https://github.com/edgez-ai/erpnext/commit/1e7698a925019fa9b2c084325b83ed5e27070172",
+  "run": "https://github.com/edgez-ai/erpnext/actions/runs/48114531632",
+  "privacy": {
+    "shared_finance_oauth_grant": true,
+    "detail_tool_visibility": [
+      "app"
+    ],
+    "detail_result_channel": "_meta.edgez/transaction",
+    "detail_inference": false,
+    "detail_contextforge_proxy": false,
+    "generic_erp_api_access": false,
+    "detail_payload_logging": false,
+    "browser_console_removed_from_bundle": true,
+    "model_context_updates": false,
+    "contextforge_policy_settings_changed": false
+  },
+  "verified": [
+    "18 synthetic finance boundary and private detail unit tests passed",
+    "5 widget tests passed: click/private metadata, revocation clearing, deep links, stale response and no model-context/storage/network forwarding",
+    "Actual bundled MCP SDK passed local Chromium handshake, clickable detail, deep-link and revocation tests with no model-context messages or payload console logs",
+    "Locked widget dependencies audited with zero reported vulnerabilities",
+    "Infrastructure syntax checks and 11 edge/LAN-TLS regression tests passed",
+    "ARM64 build, disposable MariaDB/Frappe app migration, real HTTP OAuth/widget-private detail and Chromium tests all passed; image published",
+    "Template prepare-build archived the fixed gitlink and reproduced the widget bundle byte-for-byte; updated digest pins passed infrastructure regression"
+  ],
+  "pending": [
+    "Jetson upgrade and permission restoration",
+    "Private plugin release and intended-host check"
+  ],
+  "image": "ghcr.io/edgez-ai/erpnext:sha-1e7698a925019fa9b2c084325b83ed5e27070172@sha256:63242b599a809c17c13215deb21bfdbaa69c7c208ec63b858e615ca30765924f"
+}

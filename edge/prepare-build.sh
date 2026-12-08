@@ -23,4 +23,11 @@ if (image.revision !== revision || workload.sourceRevision !== revision ||
 JS
 context=$(mktemp -d "${TMPDIR:-/tmp}/invoice-erpnext-build.XXXXXX")
 git -C edge/erpnext archive "$actual" | tar -xf - -C "$context"
+# Generated browser assets are built from the same fixed fork commit; never
+# silently use a developer's ignored local bundle or a floating web UI source.
+(
+  cd "$context/edgez/finance-widget"
+  npm ci --ignore-scripts >&2
+  npm run build >&2
+)
 printf '%s\n' "$context"

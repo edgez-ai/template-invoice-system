@@ -89,6 +89,10 @@ try:
    traces=db.execute(select(ObservabilityTrace)).scalars().all();allspans=db.execute(select(ObservabilitySpan)).scalars().all();events=db.execute(select(ObservabilityEvent)).scalars().all()
    payload=[{column.name:getattr(row,column.name) for column in row.__table__.columns} for row in [*traces,*allspans,*events]]
    assert 'SENSITIVE-MARKER' not in json.dumps(payload,default=str)
+   assert all(row.user_email is None for row in traces)
+   from mcpgateway.db import AuditTrail
+   captured=db.execute(select(AuditTrail).where(AuditTrail.correlation_id==tid)).scalars().all()
+   assert captured and all(row.user_id==expected_user and row.user_email is None for row in captured)
   c.post('/auth/logout',headers=auth).raise_for_status()
  print('Metadata traces passed: real MCP request -> tool -> REST chain, timings, isolated trace IDs, safe DB inserts/updates, scoped search/detail, pagination and permission denial')
 finally:mock.shutdown();mock.server_close()

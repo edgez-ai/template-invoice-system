@@ -42,7 +42,7 @@ def record_execution(server_id, name, actor, success, cancelled, duration_ms):
             account=db.execute(select(EmailUser).where(or_(EmailUser.id==actor,EmailUser.email==actor))).scalars().first() if actor else None
             db.add(AuditTrail(correlation_id=trace_id, action=ACTION, resource_type='server', resource_id=server_id,
                 resource_name=str(name)[:500], user_id=account.id if account else str(actor or 'unknown')[:255],
-                user_email=str(actor)[:255] if actor else None, team_id=server.team_id if server else None,
+                user_email=None, team_id=server.team_id if server else None,
                 success=bool(success and not cancelled), data_classification='internal',
                 context={'duration_ms':duration, 'outcome':'cancelled' if cancelled else ('success' if success else 'failed')}))
             db.commit()
@@ -98,7 +98,8 @@ def install(app):
             AuditTrail.timestamp >= cutoff]
         if teams is not None:
             filters.append(or_(AuditTrail.data_classification.is_(None), AuditTrail.data_classification != 'restricted'))
-            own = and_(AuditTrail.team_id.is_(None), AuditTrail.user_email == email)
+            account_id=db.execute(select(EmailUser.id).where(EmailUser.email==email)).scalar_one_or_none()
+            own = and_(AuditTrail.team_id.is_(None), or_(AuditTrail.user_email==email, AuditTrail.user_id.in_([value for value in (email,account_id) if value])))
             filters.append(or_(own, AuditTrail.team_id.in_(teams)) if teams else own)
         if before:
             filters.append(or_(AuditTrail.timestamp < before,

@@ -26,7 +26,7 @@ def scrub(_mapper, _connection, row):
         row.http_url='/servers/'+sid+'/mcp' if sid else None
         row.http_method=row.http_method if row.http_method in ('GET','POST','DELETE','HEAD','OPTIONS') else None
         row.name=(row.http_method or 'MCP')+' virtual-server request'
-        row.status_message=None;row.user_agent=None;row.ip_address=None
+        row.status_message=None;row.user_agent=None;row.ip_address=None;row.user_email=None
     elif isinstance(row,ObservabilitySpan):
         row.attributes={k:v for k,v in attrs.items() if k in NUMERIC and isinstance(v,(int,float)) and not isinstance(v,bool)}
         row.name=row.name if row.name in ('http.request','tool.invoke','upstream.request') else 'internal.operation'

@@ -95,6 +95,22 @@ try {
  await page.getByRole('button',{name:/^Open trace /}).first().waitFor();
  assert.deepEqual(escaped,[],'Conversation links and API stay inside prefix');
  assert.deepEqual(errors,[],'Conversation view has no script errors');
+ // Reviewed plugin configuration uses the real protected API and BFF CSRF flow.
+ await page.getByRole('button',{name:'Plugins',exact:true}).click();
+ await page.getByRole('button',{name:'View EdgeZFinancePolicy',exact:true}).click();
+ const config=page.getByRole('region',{name:'Finance policy configuration',exact:true});
+ await config.getByText('Active revision: 2',{exact:true}).waitFor();
+ await config.getByLabel('Additional model instructions',{exact:false}).fill('Allow ordinary redacted finance analysis.');
+ await config.getByRole('button',{name:'Save policy',exact:true}).click();
+ await config.getByText(/Saved revision 3/).waitFor();
+ await page.reload();
+ await page.getByRole('button',{name:'View EdgeZFinancePolicy',exact:true}).click();
+ await config.getByText('Active revision: 3',{exact:true}).waitFor();
+ assert.equal(await config.getByLabel('Additional model instructions',{exact:false}).inputValue(),'Allow ordinary redacted finance analysis.');
+ await config.getByRole('button',{name:'Use defaults',exact:true}).click();
+ await config.getByRole('button',{name:'Save policy',exact:true}).click();
+ await config.getByText(/Saved revision 4/).waitFor();
+ assert.deepEqual(errors,[],'Policy configuration must not introduce browser script errors');
  // Session and CSRF stay the upstream implementation; the API JWT stays server-side.
  const session=await context.request.get(origin+prefix+'/auth/session');
  assert.equal(session.status(),200);

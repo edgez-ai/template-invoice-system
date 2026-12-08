@@ -84,3 +84,8 @@ for locale,label in [('en-US','Audit'),('es-ES','Auditoría'),('pt-BR','Auditori
  p=root/'src/i18n/locales'/locale/'navigation.json'
  messages=json.loads(p.read_text());messages['navigation.audit']=label
  p.write_text(json.dumps(messages,ensure_ascii=False,indent=2)+'\n')
+
+# Finance settings are available only in the reviewed plugin's detail dialog.
+change('src/components/plugins/PluginResults.tsx','import { useId, useMemo, memo }', 'import { FinancePolicySettings } from "./FinancePolicySettings";\nimport { useId, useMemo, memo }')
+change('src/components/plugins/PluginResults.tsx','        <DialogContent>', '        <DialogContent className={plugin.name === "EdgeZFinancePolicy" ? "max-h-[85vh] overflow-y-auto sm:max-w-4xl" : undefined}>')
+change('src/components/plugins/PluginResults.tsx','          {configEntries.length > 0 && (','          {plugin.name === "EdgeZFinancePolicy" && <FinancePolicySettings />}\n\n          {configEntries.length > 0 && (')

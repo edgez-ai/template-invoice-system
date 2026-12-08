@@ -10,7 +10,7 @@ import { ConversationList, ConversationInfo, type Conversation } from "@/compone
 type Server = { id: string; name: string };
 type Transaction = { trace_id: string; name: string; start_time: string; end_time: string | null;
   duration_ms: number | null; http_duration_ms: number | null; state: string; http_method: string | null;
-  http_status: number | null; user_id: string | null; policy_events?: { time: string; stage: string; decision: string; rule_id: string; policy_version: string; mask_counts: Record<string, number>; model: string; model_checked?: boolean; model_digest?: string; duration_ms: number }[]; conversation?: Conversation | null; tools: string[] };
+  http_status: number | null; user_id: string | null; policy_events?: { time: string; stage: string; decision: string; rule_id: string; policy_version: string; mask_counts: Record<string, number>; model: string; model_checked?: boolean; model_digest?: string; config_revision?: number; model_mode?: string; model_category?: string; sample_truncated?: boolean; would_reject?: boolean; duration_ms: number }[]; conversation?: Conversation | null; tools: string[] };
 type Cursor = { before: string; before_id: string };
 type Statistics = { total_executions: number; successful_executions: number; failed_executions: number; avg_response_time: number | null };
 type Page = { transactions: Transaction[]; next_cursor: Cursor | null; total_matching: number; retention_days: number; conversation?: Conversation | null; statistics: Statistics };
@@ -126,6 +126,7 @@ function TransactionList({ server, conversation, select, openConversation }: { s
   </section>;
 }
 function TraceDetail({ server, trace, back }: { server: string; trace: string; back: () => void }) {
+  const { navigate } = useRouter();
   const [data, setData] = useState<Detail | null>(null); const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<TraceSpan | null>(null);
   useEffect(() => {
@@ -148,11 +149,14 @@ function TraceDetail({ server, trace, back }: { server: string; trace: string; b
       <p className="text-xs text-muted-foreground">User ID identifies the authenticated ContextForge account. Connections sharing one gateway credential have the same ID; it does not identify the individual ERP grant owner.</p>
       {data.transaction.policy_events && data.transaction.policy_events.length > 0 && <section aria-label="Finance policy decisions" className="space-y-3 rounded border p-4">
         <h3 className="font-semibold">Finance policy decisions</h3>
+        <button className="underline" onClick={() => navigate("/app/plugins?search=EdgeZFinancePolicy")}>Configure finance policy</button>
         <p className="text-xs text-muted-foreground">Rules, outcomes and masking occurrence counts only. No sensitive values, model prompts or model prose are stored.</p>
-        <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr>{["Stage", "Decision", "Rule / version", "Masked values", "Model", "Policy time"].map(label => <th className="border-b p-2" key={label}>{label}</th>)}</tr></thead>
+        <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr>{["Stage", "Decision", "Rule / version", "Masked values", "Model assessment", "Configuration", "Model", "Policy time"].map(label => <th className="border-b p-2" key={label}>{label}</th>)}</tr></thead>
           <tbody>{data.transaction.policy_events.map((event, index) => <tr key={index}>
             <td className="border-b p-2">{event.stage}</td><td className="border-b p-2">{event.decision}</td>
             <td className="border-b p-2">{event.rule_id} · {event.policy_version}</td><td className="border-b p-2">{Object.entries(event.mask_counts).map(([kind, count]) => `${kind}: ${count}`).join(", ") || "None"}</td>
+            <td className="border-b p-2">{event.model_category === "sensitive" ? "Possible unmasked sensitive data (model assessment)" : event.model_category === "policy_bypass" ? "Possible policy bypass (model assessment)" : event.model_category === "none" ? "No model concern" : event.rule_id === "model_rejected" ? "Legacy event: model category was not recorded" : "No model assessment recorded"}{event.would_reject && <span> · Observed rejection; masked response allowed</span>}{event.sample_truncated && <span> · Partial sample</span>}</td>
+            <td className="border-b p-2">{event.config_revision === undefined ? "Legacy" : `Revision ${event.config_revision}`} · {event.model_mode || "Not recorded"}</td>
             <td className="border-b p-2">{event.model_checked === false ? "No model decision" : event.model}</td><td className="border-b p-2">{ms(event.duration_ms)}</td>
           </tr>)}</tbody></table></div>
       </section>}

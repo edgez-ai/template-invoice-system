@@ -1,12 +1,12 @@
 {
-  "image": "ghcr.io/edgez-ai/invoice-contextforge:ollama-sha-082756f95a25c992c1656f121150817fcfd84a4f@sha256:be03e678b3207b68a5726cf6b5f5ee258b36f546cef95c4117adcc642270b4e4",
-  "revision": "082756f95a25c992c1656f121150817fcfd84a4f",
+  "image": "ghcr.io/edgez-ai/invoice-contextforge:ollama-sha-77e91e4c02bbd99d05abb9ca402c227ca4cdf639@sha256:bbf0901122a7cb28c21e03daba0650e610dec158124474f0420de2e42c2b32f5",
+  "revision": "77e91e4c02bbd99d05abb9ca402c227ca4cdf639",
   "platform": "linux/arm64",
   "ollama": "0.40.17",
   "model": "qwen3:1.7b",
   "modelDigest": "sha256:8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
   "jetpack": 5,
   "gpuRequired": true,
-  "run": "https://github.com/edgez-ai/template-invoice-system/actions/runs/48059504122",
+  "run": "https://github.com/edgez-ai/template-invoice-system/actions/runs/48070398401",
   "validation": "Hosted ARM64 offline packaging/JSON schema and CPU readiness rejection passed; final licensed image ran as UID10001/GID44 on Jetson with no published ports, 100% GPU offload and strict four-case classification acceptance."
 }

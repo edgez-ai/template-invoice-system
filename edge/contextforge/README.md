@@ -262,3 +262,39 @@ NVIDIA-capable controller/API contract before this stack: infra checks
 `isolatedStackNvidiaV1` before creating resources. GPU access still requires the
 existing device deployment/admin approval. No host paths, privileged containers
 or public Ollama port are introduced.
+
+### Administrator policy configuration (finance-2)
+
+Open **Plugins → EdgeZFinancePolicy → View**. The protected editor allows a subset
+of the three existing read tools, tighter result/offset/date limits, additional
+blocked terms, additional whole-value mask fields and up to 512 UTF-8 bytes of
+supplementary model instructions. The fixed prompt is visible read-only. Mandatory
+identifier/contact/secret masking, permissions and GPU availability checks cannot
+be disabled there. Common financial amount/date/currency field names cannot be added to the
+custom mask list.
+
+Enforce is the default. Observe records a valid model rejection but returns the
+already rule-masked result; rule violations, invalid model output and unavailable
+model/GPU still block. Choosing Observe changes the semantic screening policy and
+must be an intentional administrator decision.
+
+Changes use `admin.system_config` plus server-read and scoped-binding checks,
+normal BFF CSRF protection and optimistic revision numbers. They persist in the
+native gateway database and take effect on new requests without restart. A post
+hook reuses the pre hook's immutable configuration revision. The editor keeps up
+to 30 saved revisions and can load a previous revision or defaults into a draft;
+Save creates a new revision. Prompts are configuration data, not trace data: only
+revision/mode and administrator identity metadata enter the configuration audit.
+Do not put credentials, bank records or personal data into policy instructions.
+
+Audit trace details show the revision, model mode, finite model category and
+whether the bounded sample was partial. Categories are model assessments, not
+proof of exposure. Historical finance-1 `model_rejected` events did not preserve
+the category, so their precise reason cannot be reconstructed. Mask counts report
+successful masking occurrences and are not rejection reasons.
+
+Model screening now receives complete bounded JSON rather than a cut serialized
+string. The GPU context is 2048 tokens to accommodate fixed instructions, bounded
+administrator instructions and a bounded masked sample. Long values or excess
+records are omitted from this secondary sample; mandatory masking still processes
+the complete supported result.

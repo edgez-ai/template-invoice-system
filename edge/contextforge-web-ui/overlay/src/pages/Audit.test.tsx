@@ -37,6 +37,8 @@ describe("Audit", () => {
     expect(get.mock.calls[get.mock.calls.length - 1]?.[0]).toBe("/servers/a/transactions/trace-one");
     expect(screen.getByText(/User ID: gateway-user-123/)).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Finance policy decisions" })).toHaveTextContent("bank: 2, email: 1");
+    fireEvent.click(screen.getByRole("button", { name: "Configure finance policy" }));
+    expect(router.navigate).toHaveBeenCalledWith("/app/plugins?search=EdgeZFinancePolicy");
     fireEvent.click(screen.getByRole("button", { name: "Back to transactions" }));
     expect(router.navigate).toHaveBeenCalledWith("/app/audit?server=a");
   });
@@ -64,4 +66,12 @@ describe("Audit", () => {
     expect(router.navigate).toHaveBeenCalledWith("/app/audit?server=a&view=conversations");
   });
 
+});
+
+
+it("explains a legacy model rejection without inventing a reason", async () => {
+ router.path="/app/audit?server=a&trace=trace-one";get.mockReset();
+ get.mockResolvedValueOnce({servers:[{id:"a",name:"Finance"}]}).mockResolvedValue({transaction:{...transaction,policy_events:[{...transaction.policy_events[0],decision:"reject",rule_id:"model_rejected"}]},truncated:false,spans:[]});
+ render(<Audit/>);
+ expect(await screen.findByText("Legacy event: model category was not recorded")).toBeInTheDocument();
 });

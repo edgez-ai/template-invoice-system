@@ -37,7 +37,7 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Test virtual-server audit and statistics
         working-directory: upstream-ui
-        run: npx vitest run src/components/gateways/ServerAuditStatistics.test.tsx src/components/gateways/VirtualServerDetailsPanel.test.tsx src/pages/Audit.test.tsx src/components/audit/TraceWaterfall.test.tsx src/components/audit/ConversationList.test.tsx src/components/layout/Sidebar.test.tsx
+        run: npx vitest run src/components/plugins/FinancePolicySettings.test.tsx src/components/gateways/ServerAuditStatistics.test.tsx src/components/gateways/VirtualServerDetailsPanel.test.tsx src/pages/Audit.test.tsx src/components/audit/TraceWaterfall.test.tsx src/components/audit/ConversationList.test.tsx src/components/layout/Sidebar.test.tsx
       - name: Build native ARM64 UI and BFF from fixed upstream
         run: |
           test "$(uname -m)" = aarch64
@@ -51,6 +51,7 @@ jobs:
           docker run -d --name ui-gateway --network ui-test \
             -e DATABASE_URL=sqlite:////data/contextforge.db -e GUNICORN_WORKERS=1 \
             -e PLATFORM_ADMIN_EMAIL=admin@example.com -e MCPGATEWAY_UI_ENABLED=false \
+            -e PLUGINS_ENABLED=true -e PLUGINS_CONFIG_FILE=/app/edgez-plugins.yaml \
             -e MCPGATEWAY_ADMIN_API_ENABLED=true -e AUTH_REQUIRED=true \
             -e MCP_CLIENT_AUTH_ENABLED=true -e MCP_REQUIRE_AUTH=true -e EDGEZ_EXECUTION_AUDIT_ENABLED=true \
             -e OBSERVABILITY_ENABLED=true -e OBSERVABILITY_MAX_TRACES=10000 \
@@ -63,6 +64,8 @@ jobs:
           docker exec ui-gateway python3 /tmp/ci-audit.py
           docker cp edge/contextforge/ci-traces.py ui-gateway:/tmp/ci-traces.py
           docker exec ui-gateway python3 /tmp/ci-traces.py
+          docker cp edge/contextforge/ci-settings.py ui-gateway:/tmp/ci-settings.py
+          docker exec ui-gateway python3 /tmp/ci-settings.py
           docker run -d --name ui-app --network ui-test -p 127.0.0.1:3000:3000 \
             -e CONTEXTFORGE_URL=http://ui-gateway:4444 -e REDIS_URL=redis://ui-redis:6379/0 \
             -e COOKIE_SECURE=false -e NODE_ENV=test -e PUBLIC_ORIGIN=http://127.0.0.1:8089 "$IMAGE"

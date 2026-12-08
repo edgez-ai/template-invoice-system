@@ -1,16 +1,17 @@
 {
-  "image": "ghcr.io/edgez-ai/erpnext:sha-d624cbe71c8a2c611931add3e45ce51880067210@sha256:032be30a6e0a4ff1eefefb9b00813c394ecea584987b685895076fb2e9f0cf92",
+  "image": "ghcr.io/edgez-ai/erpnext:sha-873ba1e6a7b9ebd9ce4f39431e367458b74d3e55@sha256:a8050a1c0170e8a6b92adcffb251372c7b72cd0b6748ebfdcd3be95279c9a0c7",
   "platform": "linux/arm64",
   "source": "https://github.com/edgez-ai/erpnext",
-  "revision": "d624cbe71c8a2c611931add3e45ce51880067210",
-  "run": "https://github.com/edgez-ai/erpnext/actions/runs/48121804302",
+  "revision": "873ba1e6a7b9ebd9ce4f39431e367458b74d3e55",
+  "run": "https://github.com/edgez-ai/erpnext/actions/runs/48143224655",
   "tests": {
     "sweden": 24,
     "bootstrap": "MariaDB/Redis/site bootstrap; 24 Sweden tests and real GL-to-SIE export; retained company/accounts, HRMS/CRM migration and SPA assets; upgrade from legacy nested Page to independent ContextForge module, retained encrypted managed credential, two distinct System Manager desktop/app entries; real React/BFF session, prefixed assets/tools, opaque Secure HttpOnly cookies, CSRF/origin denial and ERP-session gate; BAS 193 Bank group on fresh chart and idempotent legacy repair without new accounts",
     "banking": "122 provider-mocked tests; real Frappe app install disabled by default, encrypted RSA storage/Guest denial, no provider network during suite; System Manager app/desktop entry, served SVG and Guest denial",
-    "finance": "20 unit tests; same OAuth grant and company/read checks; component-only ERP detail and native token-free document URL; existing bank-list result gets verified viewer links after masking without requiring new tools",
-    "oauth": "Real HTTP ERP login/CSRF consent; OAuthlib S256 code, bound client/redirect/resource/scope; code replay denial, refresh rotation/replay-family revocation, digest-only SQL storage, no native ERP bearer tokens; MCP read tools and generic ERP/HR/admin denial; explicit missing/expired/revoked challenge versus role/company 403; every parallel read checked; Chromium consent callback allow and old/self-only/unapproved-origin denial; same client-bound grant for model and widget reads, authenticated static MCP resources, app-only detail visibility and revocation challenge",
-    "widget": "6 unit tests; real SDK and Chromium click, deep links, revocation, private result and ERP external-link bridge; query/token/unsafe URL denial; previous resource URI compatibility"
+    "finance": "34 unit tests; actual OAuth-user delegation through a one-use exact-query capability; replay/role/company denial; masked model reads and private matching metadata",
+    "oauth": "Real HTTP ERP login/CSRF consent; OAuthlib S256 code, bound client/redirect/resource/scope; code replay denial, refresh rotation/replay-family revocation, digest-only SQL storage, no native ERP bearer tokens; MCP read tools and generic ERP/HR/admin denial; explicit missing/expired/revoked challenge versus role/company 403; every parallel read checked; Chromium consent callback allow and old/self-only/unapproved-origin denial; same client-bound grant for model and widget reads, authenticated static MCP resources, app-only detail visibility and revocation challenge; separate matching consent, no refresh scope escalation or misleading downscope; original read grants unchanged",
+    "widget": "6 unit tests; real SDK and Chromium click, deep links, revocation, private result and ERP external-link bridge; query/token/unsafe URL denial; previous resource URI compatibility; private matching search, review checkbox, draft receipt and no model-context messages",
+    "matching": "Disposable MariaDB acceptance: submitted sales/purchase fixtures, normal-permission payment drafts without GL posting, exact imported bank-account binding, duplicate/retry guards, native posted-voucher reconciliation, audit metadata and read-only non-admin write denial; all synthetic financial writes rolled back"
   },
   "apps": {
     "hrms": "16.60.2",

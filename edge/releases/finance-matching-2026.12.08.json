@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-08",
+  "feature": "Private invoice/bank matching with normal ERP permissions",
+  "erp_revision": "873ba1e6a7b9ebd9ce4f39431e367458b74d3e55",
+  "image": "ghcr.io/edgez-ai/erpnext:sha-873ba1e6a7b9ebd9ce4f39431e367458b74d3e55@sha256:a8050a1c0170e8a6b92adcffb251372c7b72cd0b6748ebfdcd3be95279c9a0c7",
+  "ci": "https://github.com/edgez-ai/erpnext/actions/runs/48143224655",
+  "validation": {
+    "control_unit_tests": 34,
+    "widget_unit_tests": 6,
+    "infra_tests": 12,
+    "native_arm64_acceptance": "passed; synthetic invoices/payment drafts/native reconciliation/non-admin permission denial; writes rolled back",
+    "widget_browser": "passed; private results, confirmation, receipt, no model messages",
+    "fixed_source_widget_sha256": "ded01646c2d43a81b76ecbc20e5c47a5b7654bdfde07d5abfed121d8c689cd5d"
+  },
+  "pending": [
+    "Jetson backup/migration and live verification",
+    "Private plugin 0.5.0 update and App tool refresh",
+    "User matching consent and first real match (no production financial test writes)"
+  ]
+}

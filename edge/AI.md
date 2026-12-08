@@ -1,4 +1,4 @@
-# Read-only finance MCP through ContextForge
+# Finance MCP and private invoice matching
 
 The ERP image adds an authenticated MCP endpoint at `https://<ERP hostname>/mcp/erp`.
 It uses the existing managed domain, public reverse proxy and Agent-owned LAN
@@ -6,13 +6,19 @@ HTTPS listener. There is no new host port. ContextForge's management UI remains
 behind the ERP System Manager session check. Merely deploying the image grants
 no ChatGPT access: a device owner must explicitly provision the reader and private gateway key.
 
+The private transaction widget additionally supports invoice matching with
+separate consent, normal ERP permissions and explicit confirmation. See
+[the matching guide](../docs/finance-matching.md) for payment drafts, posted
+voucher reconciliation, privacy and limitations. The three ContextForge tools
+below remain read-only; the widget actions execute inside ERP.
+
 ## Scope and authentication
 
 The virtual server exposes exactly `list-invoices`, `get-invoice` and
 `list-bank-transactions`. All are read-only and bound to one configured company.
 Bank tools read imported ERP transactions; they do not call the bank or initiate
-payments. There are no HR, generic document, arbitrary method, posting or write
-tools. Invoice queries support at most 366 days and pages of at most 100 records.
+payments. There are no HR, generic document, arbitrary method or payment-initiation
+tools. Model-facing tools do not write accounting records. Invoice queries support at most 366 days and pages of at most 100 records.
 
 ChatGPT signs in through OAuth authorization code + mandatory S256 PKCE. The
 pre-registered public client `edgez-finance-chatgpt` uses no client secret and
@@ -21,8 +27,10 @@ server publishes RFC 9728 resource metadata, RFC 8414 issuer metadata and RFC
 9207 `iss` in authorization responses. The canonical resource is the exact
 site URL plus `/mcp/erp`; authorization and token requests must include it.
 
-Only ERP System Managers with access to the configured company may consent.
-The consent grants `finance.read` for up to 30 days. Access tokens last one hour;
+Enabled ERP users with read access to the configured company may consent;
+each operation still requires its normal document permissions. The default
+consent grants `finance.read` for up to 30 days. Matching separately requires
+`finance.read finance.reconcile`; old grants are never silently upgraded. Access tokens last one hour;
 refresh tokens rotate, and replay revokes the whole consent grant. Revocation,
 user disablement, role removal, company changes and expiry block access. Codes
 are single-use, five-minute and bound to the exact client, redirect and S256
@@ -40,9 +48,11 @@ its validation response header is hidden globally by the frontend.
 
 ContextForge's three REST tools use a separate `X-Auth-Token` credential.
 It is encrypted in Frappe Password storage and ContextForge's tool authentication
-storage. The corresponding internal ERP reader has only read permissions on
-Sales Invoice and Bank Transaction, plus company User Permissions. Its credential
-works only on the three fixed GET methods and expires after 90 days. It does not
+storage. Its credential works only on the three fixed GET methods and expires
+after 90 days. It additionally requires a one-use, exact-query capability issued
+by the OAuth facade. Reads execute as the actual OAuth user, not as the internal
+service account. ContextForge forwards only the opaque `X-ContextForge-Key`
+capability; ERP resolves it inside its own Redis and rechecks the grant/user. It does not
 grant access to ERP's generic API or admin UI. The upstream URL is the site's
 configured public HTTPS origin, so production SSRF restrictions remain enabled;
 no private-network or loopback exception is added.

@@ -4,7 +4,7 @@ x-edgez:
   mode: stack
   definition: edge/stack.json
   infrastructure: infra/edge.json
-  image: ghcr.io/edgez-ai/erpnext:sha-d624cbe71c8a2c611931add3e45ce51880067210@sha256:032be30a6e0a4ff1eefefb9b00813c394ecea584987b685895076fb2e9f0cf92
+  image: ghcr.io/edgez-ai/erpnext:sha-873ba1e6a7b9ebd9ce4f39431e367458b74d3e55@sha256:a8050a1c0170e8a6b92adcffb251372c7b72cd0b6748ebfdcd3be95279c9a0c7
 
 x-erpnext: &erpnext
   image: ${ERPNEXT_IMAGE:?Set the reviewed fork ARM64 image tag or digest}
@@ -205,6 +205,9 @@ services:
     depends_on:
       ollama: {condition: service_healthy}
     environment:
+      ENABLE_HEADER_PASSTHROUGH: 'true'
+      DEFAULT_PASSTHROUGH_HEADERS: '["X-ContextForge-Key"]'
+      PASSTHROUGH_HEADERS_SOURCE: env
       HOST: 0.0.0.0
       PORT: '4444'
       DATABASE_URL: sqlite:////data/contextforge.db

@@ -136,3 +136,12 @@ test('Ollama is GPU required, digest pinned, private and separate from ERP start
  assert.deepEqual(stack.services.contextforge.depends_on.ollama,{condition:'service_healthy'});
  assert.ok(!stack.services.backend.depends_on.ollama&&!stack.services.frontend.depends_on.ollama);
 });
+
+test('finance delegation passes only an opaque one-use context header from environment',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const stack=JSON.parse(readFileSync(path.join(source,'edge/stack.json'),'utf8'));
+ const environment=stack.services.contextforge.environment;
+ assert.equal(environment.ENABLE_HEADER_PASSTHROUGH,'true');
+ assert.equal(environment.PASSTHROUGH_HEADERS_SOURCE,'env');
+ assert.deepEqual(JSON.parse(environment.DEFAULT_PASSTHROUGH_HEADERS),['X-ContextForge-Key']);
+});

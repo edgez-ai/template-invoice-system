@@ -88,7 +88,18 @@
         "SSRF_ALLOW_LOCALHOST": "false",
         "SSRF_ALLOW_PRIVATE_NETWORKS": "false",
         "SSRF_PROTECTION_ENABLED": "true",
-        "X_FRAME_OPTIONS": "SAMEORIGIN"
+        "X_FRAME_OPTIONS": "SAMEORIGIN",
+        "OBSERVABILITY_ENABLED": "true",
+        "OBSERVABILITY_TRACE_RETENTION_DAYS": "7",
+        "OBSERVABILITY_MAX_TRACES": "10000",
+        "OBSERVABILITY_EVENTS_ENABLED": "false",
+        "OBSERVABILITY_INCLUDE_PATHS": "[\"^/(?:contextforge/)?servers/[^/]+/mcp/?$\"]",
+        "OTEL_ENABLE_OBSERVABILITY": "false",
+        "OTEL_TRACES_EXPORTER": "none",
+        "OTEL_CAPTURE_INPUT_SPANS": "",
+        "OTEL_CAPTURE_OUTPUT_SPANS": "",
+        "PLUGIN_METRICS_DB_SPANS_ENABLED": "false",
+        "PLUGIN_METRICS_DB_NUMERIC_ROWS_ENABLED": "false"
       },
       "healthcheck": {
         "interval": "15s",
@@ -102,7 +113,7 @@
         ],
         "timeout": "8s"
       },
-      "image": "ghcr.io/edgez-ai/invoice-contextforge:sha-7096439f77ec25f45f5180d6ad0435292bf5e66d@sha256:1a62abe01a0c289e6450837da1a64c6265dd6d8846c22f02acbeff407b717af3",
+      "image": "ghcr.io/edgez-ai/invoice-contextforge:sha-12c6d8e59ade0b2c948eceb6f02e6fd393c3b426@sha256:88edfb158b0811edae95cf7fbf731c62be2bce345c5ea5bf238f22102fb62bf8",
       "platform": "linux/arm64",
       "restart": "unless-stopped",
       "volumes": [
@@ -144,7 +155,7 @@
         ],
         "timeout": "5s"
       },
-      "image": "ghcr.io/edgez-ai/invoice-contextforge:web-ui-sha-ac309b7860f3c698beefd83687fa77aa2d325e31@sha256:6b33189757c9e619c09d1be55668f0391188d7960949d3e78a87d984bca34b14",
+      "image": "ghcr.io/edgez-ai/invoice-contextforge:web-ui-sha-3c474cc24143344ba89f3aa5a05145148126bb8b@sha256:aeb7b232cf17965712e9f0fed380bc53c7f5ee52795dc0ad381fa19d74b99aec",
       "platform": "linux/arm64",
       "restart": "unless-stopped"
     },

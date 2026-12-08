@@ -157,7 +157,8 @@ on each new audited call. With little traffic, expired rows may remain on disk
 until subsequent calls, but the UI never queries beyond 30 days. Storage failures
 emit a fixed warning and do not break tool reads. This is an operational audit,
 not an immutable/compliance ledger. No external tracing service is configured,
-and native global payload-rich audit/observability switches remain unchanged.
+and native global payload-rich audit remains disabled. The local metadata-only
+observability capture is described below.
 
 ## MCP request-chain tracing
 

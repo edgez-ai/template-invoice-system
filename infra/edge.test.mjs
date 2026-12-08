@@ -72,6 +72,16 @@ test('ContextForge keeps its credentials and database isolated from ERP and host
   assert.match(gateway.image, /^ghcr\.io\/edgez-ai\/invoice-contextforge:sha-[a-f0-9]{40}@sha256:[a-f0-9]{64}$/);
   assert.equal(gateway.image, JSON.parse(readFileSync(path.join(source, 'edge/contextforge/image.json'), 'utf8')).image);
   assert.equal(gateway.environment.EDGEZ_EXECUTION_AUDIT_ENABLED, 'true');
+  assert.equal(gateway.environment.OBSERVABILITY_ENABLED, 'true');
+  assert.equal(gateway.environment.OBSERVABILITY_TRACE_RETENTION_DAYS, '7');
+  assert.equal(gateway.environment.OBSERVABILITY_MAX_TRACES, '10000');
+  assert.equal(gateway.environment.OBSERVABILITY_EVENTS_ENABLED, 'false');
+  assert.equal(gateway.environment.OTEL_ENABLE_OBSERVABILITY, 'false');
+  assert.equal(gateway.environment.OTEL_TRACES_EXPORTER, 'none');
+  assert.equal(gateway.environment.OTEL_CAPTURE_INPUT_SPANS, '');
+  assert.equal(gateway.environment.OTEL_CAPTURE_OUTPUT_SPANS, '');
+  assert.equal(gateway.environment.SSRF_ALLOW_LOCALHOST, 'false');
+  assert.equal(gateway.environment.SSRF_ALLOW_PRIVATE_NETWORKS, 'false');
   assert.equal(gateway.platform, 'linux/arm64');
   assert.equal(gateway.environment.AUTH_REQUIRED, 'true');
   assert.equal(gateway.environment.MCP_CLIENT_AUTH_ENABLED, 'true');

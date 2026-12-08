@@ -216,6 +216,17 @@ services:
       SSRF_ALLOW_PRIVATE_NETWORKS: 'false'
       SSRF_ALLOW_LOCALHOST: 'false'
       EDGEZ_EXECUTION_AUDIT_ENABLED: 'true'
+      OBSERVABILITY_ENABLED: 'true'
+      OBSERVABILITY_TRACE_RETENTION_DAYS: '7'
+      OBSERVABILITY_MAX_TRACES: '10000'
+      OBSERVABILITY_EVENTS_ENABLED: 'false'
+      OBSERVABILITY_INCLUDE_PATHS: '["^/(?:contextforge/)?servers/[^/]+/mcp/?$"]'
+      OTEL_ENABLE_OBSERVABILITY: 'false'
+      OTEL_TRACES_EXPORTER: none
+      OTEL_CAPTURE_INPUT_SPANS: ''
+      OTEL_CAPTURE_OUTPUT_SPANS: ''
+      PLUGIN_METRICS_DB_SPANS_ENABLED: 'false'
+      PLUGIN_METRICS_DB_NUMERIC_ROWS_ENABLED: 'false'
       LOG_LEVEL: WARNING
     volumes:
       - contextforge-data:/data

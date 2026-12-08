@@ -1,18 +1,22 @@
 {
   "date": "2026-12-08",
-  "feature": "Virtual-server execution audit and retained statistics",
-  "gatewayRevision": "7096439f77ec25f45f5180d6ad0435292bf5e66d",
-  "gatewayRun": "https://github.com/edgez-ai/template-invoice-system/actions/runs/48025331883",
-  "uiRevision": "ac309b7860f3c698beefd83687fa77aa2d325e31",
-  "uiRun": "https://github.com/edgez-ai/template-invoice-system/actions/runs/48029998388",
+  "feature": "Virtual-server audit, statistics and metadata-only MCP request-chain explorer",
+  "gatewayRevision": "12c6d8e59ade0b2c948eceb6f02e6fd393c3b426",
+  "gatewayRun": "https://github.com/edgez-ai/template-invoice-system/actions/runs/48039675857",
+  "uiRevision": "3c474cc24143344ba89f3aa5a05145148126bb8b",
+  "uiRun": "https://github.com/edgez-ai/template-invoice-system/actions/runs/48040614947",
   "verified": [
     "Gateway ARM64: authentication, explicit read/metrics/audit permissions, server-bound token isolation",
     "Gateway ARM64: combined raw/hourly totals without overlaps, safe field projection, bounded pagination and retention cleanup",
     "Local UI: 41 behavior/regression tests, generated API type checks and production build",
-    "UI ARM64 real browser: protected statistics/audit table, period change, prefix navigation, secure session and CSRF"
+    "UI ARM64 real browser: protected statistics/audit table, period change, prefix navigation, secure session and CSRF",
+    "Real MCP -> tool -> outbound REST parent/child spans, measured timings and scoped trace search/detail",
+    "Native ARM64 persistence privacy: no arguments/results/query strings/errors/headers or duplicated identity email in new records",
+    "54 UI regression tests and real Chromium first-level Audit menu, filtered trace list, waterfall, unique user ID and deep refresh",
+    "Earlier Jetson audit release: 13 retained executions and live metadata-only audit row visually verified"
   ],
   "pending": [
-    "Jetson deployment and live audit entry verification"
+    "Jetson request-chain release and live MCP/browser trace verification"
   ],
   "auditScope": "Gateway virtual-server tool completions; shared gateway identity, not ERP OAuth user attribution",
   "auditExcluded": [
@@ -23,5 +27,7 @@
     "ERP-side OAuth denials before gateway dispatch"
   ],
   "auditRetention": "30-day query window; up to 100 expired execution audit rows cleaned per new call",
-  "statisticsScope": "Retained raw and hourly history; metrics buffer flush delay applies"
+  "statisticsScope": "Retained raw and hourly history; metrics buffer flush delay applies",
+  "traceRetention": "7-day query/retention window, 10000 traces; native local DB only, no external OTEL exporter",
+  "identity": "Unique authenticated ContextForge user ID captured at execution; connections sharing a gateway account share its ID; not individual ERP OAuth grant attribution"
 }

@@ -77,6 +77,24 @@ try {
  assert.ok(!(await page.locator('body').textContent()).includes('SENSITIVE-MARKER'));
  assert.deepEqual(escaped,[],'Audit chain deep links and resources stay inside prefix');
  assert.deepEqual(errors,[],'Trace viewer has no browser runtime errors');
+ // Conversation grouping is a view over separate request traces.
+ await page.getByRole('button',{name:'Conversations',exact:true}).click();
+ await page.getByRole('heading',{name:'Conversations',exact:true}).waitFor();
+ const groupRow=page.getByRole('row').filter({has:page.getByRole('cell',{name:'subject-ci-a',exact:true})});
+ await groupRow.getByRole('button',{name:'Open conversation conversation-ci-a',exact:true}).click();
+ await page.getByRole('complementary',{name:'Conversation metadata'}).getByText('conversation-ci-a',{exact:true}).waitFor();
+ await page.getByRole('complementary',{name:'Conversation metadata'}).getByText('subject-ci-a',{exact:true}).waitFor();
+ assert.ok(new URL(page.url()).searchParams.get('conversation'));
+ assert.equal(await page.getByRole('button',{name:/^Open trace /}).count(),2);
+ await page.getByRole('button',{name:/^Open trace /}).first().click();
+ await page.getByRole('button',{name:'Inspect span upstream.request',exact:true}).waitFor();
+ await page.reload();
+ await page.getByRole('complementary',{name:'Conversation metadata'}).getByText('conversation-ci-a',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'Back to transactions',exact:true}).click();
+ assert.ok(new URL(page.url()).searchParams.get('conversation'));
+ await page.getByRole('button',{name:/^Open trace /}).first().waitFor();
+ assert.deepEqual(escaped,[],'Conversation links and API stay inside prefix');
+ assert.deepEqual(errors,[],'Conversation view has no script errors');
  // Session and CSRF stay the upstream implementation; the API JWT stays server-side.
  const session=await context.request.get(origin+prefix+'/auth/session');
  assert.equal(session.status(),200);

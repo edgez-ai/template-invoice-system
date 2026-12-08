@@ -5,13 +5,15 @@ import { Input } from "@/components/ui/input";
 import { useRouter } from "@/router";
 import { TraceWaterfall, type TraceSpan } from "@/components/audit/TraceWaterfall";
 
+import { ConversationList, ConversationInfo, type Conversation } from "@/components/audit/ConversationList";
+
 type Server = { id: string; name: string };
 type Transaction = { trace_id: string; name: string; start_time: string; end_time: string | null;
   duration_ms: number | null; http_duration_ms: number | null; state: string; http_method: string | null;
-  http_status: number | null; user_id: string | null; tools: string[] };
+  http_status: number | null; user_id: string | null; conversation?: Conversation | null; tools: string[] };
 type Cursor = { before: string; before_id: string };
 type Statistics = { total_executions: number; successful_executions: number; failed_executions: number; avg_response_time: number | null };
-type Page = { transactions: Transaction[]; next_cursor: Cursor | null; total_matching: number; retention_days: number; statistics: Statistics };
+type Page = { transactions: Transaction[]; next_cursor: Cursor | null; total_matching: number; retention_days: number; conversation?: Conversation | null; statistics: Statistics };
 type Detail = { transaction: Transaction; spans: TraceSpan[]; truncated: boolean; scope: string };
 const time = (value: string) => new Date(value).toLocaleString();
 const ms = (value: number | null) => value === null ? "—" : `${value.toFixed(1)} ms`;
@@ -21,14 +23,17 @@ function message(error: unknown) {
   return "Could not load audit data. Try refreshing.";
 }
 const base = (server: string) => `/servers/${encodeURIComponent(server)}/transactions`;
-function auditURL(server: string, trace?: string) {
+function auditURL(server: string, trace?: string, conversation?: string, conversations?: boolean) {
   const query = new URLSearchParams({ server }); if (trace) query.set("trace", trace);
+  if (conversation) query.set("conversation", conversation);
+  if (conversations) query.set("view", "conversations");
   return `/app/audit?${query}`;
 }
 export function Audit() {
   const { path, navigate } = useRouter();
   const params = new URLSearchParams(path.split("?")[1] || "");
   const requested = params.get("server"); const trace = params.get("trace");
+  const conversation = params.get("conversation") || undefined; const conversations = params.get("view") === "conversations";
   const [servers, setServers] = useState<Server[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -51,16 +56,24 @@ export function Audit() {
       {servers.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
     </select></label>}
     {requested && servers && !server && <p role="alert">The selected server is unavailable or outside your access.</p>}
-    {server && (trace ? <TraceDetail key={`${server.id}:${trace}`} server={server.id} trace={trace} back={() => navigate(auditURL(server.id))} /> :
-      <TransactionList key={server.id} server={server.id} select={id => navigate(auditURL(server.id, id))} />)}
+    {server && <>
+      <nav aria-label="Audit views" className="flex gap-2">
+        <Button variant={!conversations && !conversation ? "default" : "outline"} onClick={() => navigate(auditURL(server.id))}>Requests</Button>
+        <Button variant={conversations || conversation ? "default" : "outline"} onClick={() => navigate(auditURL(server.id, undefined, undefined, true))}>Conversations</Button>
+      </nav>
+      {trace ? <TraceDetail key={`${server.id}:${trace}`} server={server.id} trace={trace} back={() => navigate(auditURL(server.id, undefined, conversation))} /> :
+        conversations ? <ConversationList key={server.id} server={server.id} select={id => navigate(auditURL(server.id, undefined, id))} /> :
+        <TransactionList key={`${server.id}:${conversation || "all"}`} server={server.id} conversation={conversation} select={id => navigate(auditURL(server.id, id, conversation))} openConversation={id => navigate(auditURL(server.id, undefined, id))} />}
+    </>}
   </main>;
 }
-function TransactionList({ server, select }: { server: string; select: (id: string) => void }) {
+function TransactionList({ server, conversation, select, openConversation }: { server: string; conversation?: string; select: (id: string) => void; openConversation: (id: string) => void }) {
   const [days, setDays] = useState(1); const [state, setState] = useState("");
   const [draft, setDraft] = useState(""); const [query, setQuery] = useState(""); const [version, setVersion] = useState(0);
   const [page, setPage] = useState<Page | null>(null); const [loading, setLoading] = useState(false); const [error, setError] = useState<string | null>(null);
   const url = (cursor?: Cursor) => {
     const p = new URLSearchParams({ days: String(days), limit: "50" });
+    if (conversation) p.set("conversation", conversation);
     if (query) p.set("q", query); if (state) p.set("state", state);
     if (cursor) { p.set("before", cursor.before); p.set("before_id", cursor.before_id); }
     return `${base(server)}?${p}`;
@@ -72,7 +85,7 @@ function TransactionList({ server, select }: { server: string; select: (id: stri
     } catch (error) { if (!controller.signal.aborted) setError(message(error)); }
     finally { if (!controller.signal.aborted) setLoading(false); } })();
     return () => controller.abort();
-  }, [server, days, state, query, version]);
+  }, [server, conversation, days, state, query, version]);
   async function older() {
     if (!page?.next_cursor) return; setLoading(true); setError(null);
     try { const data = await api.get<Page>(url(page.next_cursor));
@@ -86,6 +99,7 @@ function TransactionList({ server, select }: { server: string; select: (id: stri
         ["Failed executions", stats.failed_executions], ["Average latency", ms(stats.avg_response_time === null ? null : stats.avg_response_time * 1000)]].map(([label, value]) =>
         <div key={label} className="rounded border p-4"><div className="text-xs text-muted-foreground">{label}</div><div className="mt-1 text-xl font-semibold">{value}</div></div>)}
     </div>}
+    {page?.conversation && <ConversationInfo conversation={page.conversation} />}
     <h2 className="text-lg font-semibold">MCP transactions</h2>
     <form className="flex flex-wrap items-end gap-3" onSubmit={event => { event.preventDefault(); setQuery(draft.trim()); setVersion(v => v + 1); }}>
       <label className="text-sm">Period <select aria-label="Transaction period" disabled={loading} value={days} className="ml-2 rounded border bg-background p-2" onChange={event => setDays(Number(event.target.value))}>
@@ -101,10 +115,10 @@ function TransactionList({ server, select }: { server: string; select: (id: stri
     {page && <>
       <p className="text-xs text-muted-foreground">Showing {page.transactions.length} of {page.total_matching} matching requests. Filters apply to traces; statistic cards cover retained execution history and update after the metrics buffer flushes.</p>
       {page.transactions.length === 0 ? <p>No traced MCP requests in this period. New request chains appear after tracing is enabled; earlier execution totals remain above.</p> :
-      <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr>{["Started", "Operation", "Outcome", "Chain latency", "User ID", "Trace"].map(label => <th className="border-b p-2" key={label}>{label}</th>)}</tr></thead>
+      <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr>{["Started", "Operation", "Outcome", "Chain latency", ...(conversation ? [] : ["User ID", "Conversation"]), "Trace"].map(label => <th className="border-b p-2" key={label}>{label}</th>)}</tr></thead>
         <tbody>{page.transactions.map(row => <tr key={row.trace_id}><td className="border-b p-2 whitespace-nowrap">{time(row.start_time)}</td>
           <td className="border-b p-2 break-all">{row.tools.join(", ") || "MCP protocol request"}</td><td className="border-b p-2">{row.state}</td><td className="border-b p-2 whitespace-nowrap">{ms(row.duration_ms)}</td>
-          <td className="border-b p-2 break-all">{row.user_id || "Not recorded"}</td><td className="border-b p-2"><Button variant="link" onClick={() => select(row.trace_id)} aria-label={`Open trace ${row.trace_id}`}><code className="max-w-40 truncate">{row.trace_id}</code></Button></td></tr>)}</tbody>
+          {!conversation && <><td className="border-b p-2 break-all">{row.user_id || "Not recorded"}</td><td className="border-b p-2">{row.conversation ? <Button variant="link" aria-label={`Open conversation ${row.conversation.session_id}`} onClick={() => openConversation(row.conversation!.id)}><span className="max-w-36 truncate">{row.conversation.session_id}</span></Button> : "Ungrouped"}</td></>}<td className="border-b p-2"><Button variant="link" onClick={() => select(row.trace_id)} aria-label={`Open trace ${row.trace_id}`}><code className="max-w-40 truncate">{row.trace_id}</code></Button></td></tr>)}</tbody>
       </table></div>}
       {page.next_cursor && <Button variant="outline" disabled={loading} onClick={older}>Load older transactions</Button>}
       <p className="text-xs text-muted-foreground">Trace retention: {page.retention_days} days. Only captured gateway request, tool and upstream client spans are shown. Individual ERP users and cloud/Agent/ERP internals are not attributed by this gateway capture.</p>
@@ -128,7 +142,8 @@ function TraceDetail({ server, trace, back }: { server: string; trace: string; b
     {error && <p role="alert" className="text-destructive">{error}</p>}
     {!data && !error && <p role="status">Loading request chain…</p>}
     {data && <>
-      <p>{data.transaction.state} · {ms(data.transaction.duration_ms)} captured chain · HTTP {data.transaction.http_status ?? "—"} · User ID: {data.transaction.user_id || "Not recorded"}</p>
+      {data.transaction.conversation && <ConversationInfo conversation={data.transaction.conversation} />}
+      <p>{data.transaction.state} · {ms(data.transaction.duration_ms)} captured chain · HTTP {data.transaction.http_status ?? "—"}{!data.transaction.conversation && <> · User ID: {data.transaction.user_id || "Not recorded"}</>}</p>
       <p className="text-xs text-muted-foreground">Streaming HTTP spans can finish before tool spans; chain latency includes captured children. The trace contains metadata only. Select a span to inspect its identifiers and timing.</p>
       <p className="text-xs text-muted-foreground">User ID identifies the authenticated ContextForge account. Connections sharing one gateway credential have the same ID; it does not identify the individual ERP grant owner.</p>
       {data.truncated && <p role="status">Partial trace: showing the first 500 spans.</p>}

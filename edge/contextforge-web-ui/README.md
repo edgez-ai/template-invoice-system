@@ -85,3 +85,13 @@ The request list and trace detail show only the unique ContextForge user ID.
 Connections using the same gateway account share its ID; this is not attribution
 to the individual ERP OAuth grant owner. Tokens, arguments, financial results and
 raw errors are absent from this trace view.
+
+### Conversation grouping
+
+Audit now has **Requests** and **Conversations** views. Conversations list the
+OpenAI session, optional subject, one ContextForge user ID and the request count
+within the selected period. Open a conversation to see its separate traces, then
+open any waterfall. Deep links and Back to transactions retain the group filter.
+The selected group's identity metadata appears once above its request table.
+Client IDs are explicitly labelled as correlation metadata, not authentication;
+missing metadata stays visible as ungrouped requests. Earlier traces are retained.

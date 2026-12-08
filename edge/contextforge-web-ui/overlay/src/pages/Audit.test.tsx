@@ -49,4 +49,18 @@ describe("Audit", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("permission");
     expect(screen.queryByText(/No traced MCP requests/)).not.toBeInTheDocument();
   });
+  it("links the conversation view and preserves grouped drill-down URLs", async () => {
+    const group = { id: "a".repeat(64), user_id: "gateway-user-123", session_id: "session-one", subject_id: "subject-one", source: "client_supplied_openai_metadata" };
+    router.path += "&conversation=" + group.id; catalogue();
+    get.mockResolvedValue({ ...page, conversation: group, transactions: [{ ...transaction, conversation: group }] });
+    render(<Audit />);
+    expect(await screen.findByRole("complementary", { name: "Conversation metadata" })).toHaveTextContent("subject-one");
+    expect(screen.getAllByText("gateway-user-123")).toHaveLength(1);
+    expect(get.mock.calls[get.mock.calls.length - 1][0]).toContain("conversation=" + group.id);
+    fireEvent.click(screen.getByRole("button", { name: "Open trace trace-one" }));
+    expect(router.navigate).toHaveBeenCalledWith("/app/audit?server=a&trace=trace-one&conversation=" + group.id);
+    fireEvent.click(screen.getByRole("button", { name: "Conversations" }));
+    expect(router.navigate).toHaveBeenCalledWith("/app/audit?server=a&view=conversations");
+  });
+
 });

@@ -193,3 +193,35 @@ tokens and SSO metadata are not projected in the trace API. The finance OAuth
 proxy currently exchanges authorized ERP grants for one gateway service
 credential, so those connections share its user ID. Individual ERP grant owners
 are not inferred or attributed by this capture.
+
+## OpenAI conversation correlation
+
+Tool-call `params._meta["openai/session"]` groups requests; optional
+`openai/subject` identifies the client-reported anonymized user. These are opaque
+client correlation hints, never authorization or verified ERP identities. Only
+those two fields are read, as printable ASCII strings of 1–256 characters;
+invalid/missing sessions stay ungrouped. MCP transport session IDs are not used
+as conversation IDs. Other metadata, conversation text and tool contents are not
+stored. The ERP OAuth proxy already preserves the original MCP parameters.
+
+An additive `edgez_conversations` table holds the authenticated ContextForge user
+ID once per group. The group key includes virtual server, authenticated gateway
+user, client session and client subject (including absence). Equal client IDs
+cannot merge different principals or servers. Grouped native audit records hold
+a conversation reference in the required identity field and context; audit and
+trace APIs resolve that reference without duplicating user profile information.
+Each request still has its own trace ID, spans and independent authentication.
+
+`GET /servers/{id}/conversations` lists groups with captured-request counts and
+stable cursor pagination. `GET /servers/{id}/transactions?conversation=<key>`
+filters a group; detail/list responses include its session/subject/user IDs.
+Both reuse the same four audit/diagnostics permissions and server/token visibility
+checks as transaction APIs. Trace queries cover up to 7 days. Conversation
+identity records have a 30-day query window to match execution-audit references;
+up to 100 expired records are cleaned on new grouped executions. Quiet gateways
+can retain expired rows on disk until another grouped execution performs cleanup.
+
+The metadata fields are documented at
+https://developers.openai.com/plugins/reference#_meta-fields-the-client-provides.
+Availability depends on the client; a working MCP connection does not guarantee
+that these optional IDs are sent. Historical traces are not backfilled.

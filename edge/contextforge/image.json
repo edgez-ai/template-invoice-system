@@ -1,8 +1,8 @@
 {
-  "image": "ghcr.io/edgez-ai/invoice-contextforge:sha-12c6d8e59ade0b2c948eceb6f02e6fd393c3b426@sha256:88edfb158b0811edae95cf7fbf731c62be2bce345c5ea5bf238f22102fb62bf8",
+  "image": "ghcr.io/edgez-ai/invoice-contextforge:sha-62558c5ed08fc4709772ca15750878baf0ebd21c@sha256:3a27c928c1362dc1b080092aaccae515d4aa98f6475f79347c65e5041083838e",
   "platform": "linux/arm64",
   "upstream": "1.1.2",
-  "revision": "12c6d8e59ade0b2c948eceb6f02e6fd393c3b426",
-  "run": "https://github.com/edgez-ai/template-invoice-system/actions/runs/48039675857",
-  "tests": "ARM64 health/restart/secret persistence; enabled plugin subsystem and catalog; sample policies inactive; anonymous plugins API denied; server-scoped metadata-only audit, permission/binding isolation, retention, pagination, safe projection, raw/hourly totals without double counts; real MCP request/tool/REST parent-child spans and timings; metadata-only native DB inserts/updates; scoped transaction search/detail and stable pagination; authenticated gateway user projection; stable ContextForge user ID captured at execution, no duplicated email in new trace/audit identity storage"
+  "revision": "62558c5ed08fc4709772ca15750878baf0ebd21c",
+  "run": "https://github.com/edgez-ai/template-invoice-system/actions/runs/48045147864",
+  "tests": "ARM64 health/restart/secret persistence; enabled plugin subsystem and catalog; sample policies inactive; anonymous plugins API denied; server-scoped metadata-only audit, permission/binding isolation, retention, pagination, safe projection, raw/hourly totals without double counts; real MCP request/tool/REST parent-child spans and timings; metadata-only native DB inserts/updates; scoped transaction search/detail and stable pagination; authenticated gateway user projection; stable ContextForge user ID captured at execution, no duplicated email in new trace/audit identity storage; real OpenAI session/subject correlation, repeated calls retain separate traces, principal/server/subject/session isolation, invalid and missing metadata ungrouped, conversation pagination and permissions, user ID stored once on conversation"
 }

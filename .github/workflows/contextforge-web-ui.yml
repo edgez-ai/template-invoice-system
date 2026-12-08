@@ -37,7 +37,7 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Test virtual-server audit and statistics
         working-directory: upstream-ui
-        run: npx vitest run src/components/gateways/ServerAuditStatistics.test.tsx src/components/gateways/VirtualServerDetailsPanel.test.tsx src/pages/Audit.test.tsx src/components/audit/TraceWaterfall.test.tsx src/components/layout/Sidebar.test.tsx
+        run: npx vitest run src/components/gateways/ServerAuditStatistics.test.tsx src/components/gateways/VirtualServerDetailsPanel.test.tsx src/pages/Audit.test.tsx src/components/audit/TraceWaterfall.test.tsx src/components/audit/ConversationList.test.tsx src/components/layout/Sidebar.test.tsx
       - name: Build native ARM64 UI and BFF from fixed upstream
         run: |
           test "$(uname -m)" = aarch64

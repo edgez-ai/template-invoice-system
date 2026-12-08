@@ -1,0 +1,46 @@
+name: Ollama Qwen policy Jetson ARM64
+on:
+  push:
+    branches: [codex/jetson-erpnext]
+    paths: [edge/ollama/**, .github/workflows/ollama-policy-arm64.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+concurrency:
+  group: invoice-policy-ollama-arm64
+  cancel-in-progress: false
+jobs:
+  ollama:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Build native ARM64 runtime with locked model already packaged
+        run: |
+          test "$(uname -m)" = aarch64
+          echo "IMAGE=ghcr.io/edgez-ai/invoice-contextforge:ollama-sha-$GITHUB_SHA" >> "$GITHUB_ENV"
+          docker build --build-arg VCS_REF="$GITHUB_SHA" -t "ghcr.io/edgez-ai/invoice-contextforge:ollama-sha-$GITHUB_SHA" edge/ollama
+      - name: Verify packaged model offline on CPU within platform memory limits
+        run: |
+          docker run -d --name ollama-ci --network none --memory 2g --cpus 2 --pids-limit 512 \
+            -e OLLAMA_LLM_LIBRARY=cpu -e OLLAMA_HOST=127.0.0.1:11434 --entrypoint /usr/bin/ollama "$IMAGE" serve
+          docker cp edge/ollama/ci.py ollama-ci:/tmp/ci.py
+          docker cp edge/contextforge/finance_policy_core.py ollama-ci:/tmp/finance_policy_core.py
+          docker exec ollama-ci python3 /tmp/ci.py
+          docker exec ollama-ci python3 -c 'exec(open("/opt/edgez/model.py").read().split("if __name__")[0]);verify()'
+          test "$(docker image inspect "$IMAGE" --format '{{.Architecture}}')" = arm64
+          # No GPU in hosted CI. Production readiness must reject CPU inference.
+          if docker exec ollama-ci python3 /opt/edgez/model.py health >/dev/null 2>&1; then exit 1; fi
+      - uses: docker/login-action@4907a6ddec9925e35a0a9e82d7399ccc52663121
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish under the existing public ContextForge package
+        run: docker push "$IMAGE"
+      - name: Clean disposable test container
+        if: always()
+        run: docker rm -f ollama-ci || true

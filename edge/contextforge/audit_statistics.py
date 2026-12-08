@@ -31,7 +31,7 @@ def record_execution(server_id, name, actor, success, cancelled, duration_ms):
         with SessionLocal() as db:
             cutoff = datetime.now(timezone.utc) - timedelta(days=RETENTION_DAYS)
             # Bound cleanup per invocation; preserve unrelated native audit rows.
-            expired = select(AuditTrail.id).where(AuditTrail.action == ACTION, AuditTrail.timestamp < cutoff).limit(100)
+            expired = select(AuditTrail.id).where(AuditTrail.action.in_([ACTION,'edgez_finance_policy']), AuditTrail.timestamp < cutoff).limit(100)
             db.execute(delete(AuditTrail).where(AuditTrail.id.in_(expired)))
             server = db.get(Server, server_id)
             from mcpgateway.services.observability_service import current_trace_id
@@ -243,6 +243,7 @@ def trace_dto(db,row):
         'end_time':chain_end,'duration_ms':duration,'http_duration_ms':row.duration_ms,
         'state':'cancelled' if cancelled else ('error' if error else ('running' if running else 'ok')),
         'http_method':row.http_method,'http_status':row.http_status_code,'user_id':user_id,'conversation':dto(group) if group else None,
+        'policy_events':policy_events(db,row.trace_id),
         'tools':sorted({span.resource_name for span in spans if span.resource_type=='tool' and span.resource_name})}
 
 
@@ -251,3 +252,8 @@ def span_dto(row):
         'kind':row.kind,'service':'ERP / REST upstream' if row.name=='upstream.request' else 'ContextForge',
         'start_time':utc(row.start_time),'end_time':utc(row.end_time) if row.end_time else None,
         'duration_ms':row.duration_ms,'state':row.status,'tool':row.resource_name if row.resource_type=='tool' else None}
+
+
+def policy_events(db,trace_id):
+    rows=db.execute(select(AuditTrail).where(AuditTrail.correlation_id==trace_id,AuditTrail.action=='edgez_finance_policy').order_by(AuditTrail.timestamp).limit(20)).scalars().all()
+    return [{'time':utc(row.timestamp),**{key:value for key,value in (row.context or {}).items() if key in {'policy_version','stage','decision','rule_id','mask_counts','model','duration_ms'}}} for row in rows]

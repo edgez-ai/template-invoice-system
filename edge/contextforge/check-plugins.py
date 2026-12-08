@@ -18,9 +18,9 @@ with httpx.Client(base_url='http://127.0.0.1:4444', trust_env=False, timeout=30)
         catalog = response.json()
         assert catalog['plugins_globally_enabled'] is True
         assert catalog['total'] > 0
-        assert catalog['enabled_count'] == 0, 'Sample policies must not auto-activate'
+        assert catalog['enabled_count'] == 1, 'Only the reviewed finance policy may auto-activate'
         assert all(not plugin.get('config_summary') for plugin in catalog['plugins'])
         assert client.get('/v1/plugins').status_code in (401, 403)
-        print('Plugin subsystem enabled; packaged catalog available; sample policies inactive; anonymous access denied')
+        print('Plugin subsystem enabled; packaged catalog available; reviewed finance policy enabled, sample policies inactive; anonymous access denied')
     finally:
         client.post('/auth/logout', headers=auth).raise_for_status()

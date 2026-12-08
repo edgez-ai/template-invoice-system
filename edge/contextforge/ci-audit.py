@@ -59,7 +59,7 @@ with httpx.Client(base_url='http://127.0.0.1:4444',trust_env=False,timeout=30) a
     assert c.get(url,params={'before_id':'incomplete'},headers=auth).status_code==422
     # Data-plane keys cannot broaden permissions or cross a server binding.
     for permissions in (['servers.read'],['servers.read','admin.metrics','audit:read']):
-        r=c.post('/tokens',headers=auth,json={'name':'Isolated audit acceptance','expires_in_days':1,
+        r=c.post('/tokens',headers=auth,json={'name':'Isolated audit acceptance '+str(len(permissions)),'expires_in_days':1,
             'scope':{'server_id':sid,'permissions':permissions}})
         r.raise_for_status();token=r.json();limited={'Authorization':'Bearer '+token['access_token']}
         try:

@@ -17,11 +17,16 @@
     "Configuration revision persisted across native gateway restart",
     "63 UI tests and full production build; real Chromium/BFF save, reload persistence, restore defaults and existing authentication/CSRF/prefix regressions",
     "Strict five-case model classification on Jetson GPU with 2048 token context; includes five already-redacted bank rows",
-    "Actual native policy plugin on GPU with five synthetic bank rows, supplementary instructions, additional field masks, preserved financial values and revision/category diagnostics"
+    "Actual native policy plugin on GPU with five synthetic bank rows, supplementary instructions, additional field masks, preserved financial values and revision/category diagnostics",
+    "Live Jetson reports Running; gateway, UI and 2048-context Ollama healthy; all image pins and source labels match the deployed manifest",
+    "Live default enforce revision 0 read five imported bank transactions successfully; post mask bank=5, model category none, partial secondary sample recorded",
+    "Live browser editor shows active revision 0, unchanged Enforce default, additional rule/prompt fields and history controls; no production policy values were changed during verification",
+    "Live Audit trace shows finance-2, pre allow/post mask, No model concern, Revision 0 enforce and Partial sample",
+    "Public and LAN authenticated HTTPS login, secure session, QUERY, encoded CRM route, CSRF rejection and WebSocket passed",
+    "Business counts, banking configuration, gateway secret, catalogue and previous trace/audit counts preserved; additive settings tables initialized",
+    "Temporary device permissions restored to inspect-only at revision 67; rollback timer disabled after restore; isolated GPU fixture removed"
   ],
-  "pending": [
-    "Jetson deployment and live configuration/audit verification"
-  ],
+  "pending": [],
   "defaults": {
     "model_mode": "enforce",
     "mandatory_masking": true,
@@ -29,5 +34,17 @@
   },
   "legacy": "finance-1 did not store model category; bank mask counts are not rejection reasons, and the precise historical model assessment cannot be reconstructed",
   "configuration": "Admin-only; supplementary prompt <=512 UTF-8 bytes, tighter read limits, existing-tool subset, additional blocked substrings and mask fields; 30 saved revisions; no prompt or original financial values in trace audit",
-  "observe": "A valid model denial is recorded but rule-masked data is returned; rule failures, invalid model output and unavailable model/GPU still reject"
+  "observe": "A valid model denial is recorded but rule-masked data is returned; rule failures, invalid model output and unavailable model/GPU still reject",
+  "deploymentSource": "0ed51f2fabf6264c69d3a94bba22328b5c368a03",
+  "live": {
+    "rows": 5,
+    "decision": "mask",
+    "bank_mask_occurrences": 5,
+    "model_category": "none",
+    "config_revision": 0,
+    "model_mode": "enforce",
+    "sample_partial": true,
+    "gpu_offload": "100%",
+    "context_tokens": 2048
+  }
 }

@@ -118,7 +118,7 @@
         ],
         "timeout": "8s"
       },
-      "image": "ghcr.io/edgez-ai/invoice-contextforge:sha-cd53da09145c7640cd65358855f7d07a6a44e4f7@sha256:f77d079cdd5ae0b56e673ecaaf1a2fa37dfff617569f8a86fe149c4e0abfadca",
+      "image": "ghcr.io/edgez-ai/invoice-contextforge:sha-07bff1230ef0398cac96518d246d5b5fbb7fee49@sha256:992fe185120824a5fff5ffcee04f2bf6fe1c194a50fe7b3d4d8b9d3fad721857",
       "platform": "linux/arm64",
       "restart": "unless-stopped",
       "volumes": [

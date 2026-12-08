@@ -1,8 +1,8 @@
 {
-  "image": "ghcr.io/edgez-ai/invoice-contextforge:sha-cd53da09145c7640cd65358855f7d07a6a44e4f7@sha256:f77d079cdd5ae0b56e673ecaaf1a2fa37dfff617569f8a86fe149c4e0abfadca",
+  "image": "ghcr.io/edgez-ai/invoice-contextforge:sha-07bff1230ef0398cac96518d246d5b5fbb7fee49@sha256:992fe185120824a5fff5ffcee04f2bf6fe1c194a50fe7b3d4d8b9d3fad721857",
   "platform": "linux/arm64",
   "upstream": "1.1.2",
-  "revision": "cd53da09145c7640cd65358855f7d07a6a44e4f7",
-  "run": "https://github.com/edgez-ai/template-invoice-system/actions/runs/48056454075",
+  "revision": "07bff1230ef0398cac96518d246d5b5fbb7fee49",
+  "run": "https://github.com/edgez-ai/template-invoice-system/actions/runs/48060848447",
   "tests": "ARM64 health/restart/secret persistence; enabled plugin subsystem and catalog; sample policies inactive; anonymous plugins API denied; server-scoped metadata-only audit, permission/binding isolation, retention, pagination, safe projection, raw/hourly totals without double counts; real MCP request/tool/REST parent-child spans and timings; metadata-only native DB inserts/updates; scoped transaction search/detail and stable pagination; authenticated gateway user projection; stable ContextForge user ID captured at execution, no duplicated email in new trace/audit identity storage; real OpenAI session/subject correlation, repeated calls retain separate traces, principal/server/subject/session isolation, invalid and missing metadata ungrouped, conversation pagination and permissions, user ID stored once on conversation; enforced native finance plugin loads; pre/post hard rules and complete supported result masking; timeout, malformed output, wrong model and CPU fail closed; foreign server isolation; on-device synthetic MCP hook acceptance with real GPU Qwen passed three reads and two pre-upstream denials, metadata-only policy decisions and existing conversation correlation"
 }

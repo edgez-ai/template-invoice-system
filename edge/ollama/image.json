@@ -8,5 +8,5 @@
   "jetpack": 5,
   "gpuRequired": true,
   "run": "https://github.com/edgez-ai/template-invoice-system/actions/runs/48059504122",
-  "validation": "Hosted ARM64 offline packaging/JSON schema and CPU readiness rejection passed; same GPU runtime configuration verified on Jetson; final image GPU readiness must pass before live activation."
+  "validation": "Hosted ARM64 offline packaging/JSON schema and CPU readiness rejection passed; final licensed image ran as UID10001/GID44 on Jetson with no published ports, 100% GPU offload and strict four-case classification acceptance."
 }

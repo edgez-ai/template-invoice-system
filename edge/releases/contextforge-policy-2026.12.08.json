@@ -1,8 +1,8 @@
 {
   "date": "2026-12-08",
   "feature": "GPU-only Ollama/Qwen finance guardrails",
-  "gateway": "ghcr.io/edgez-ai/invoice-contextforge:sha-cd53da09145c7640cd65358855f7d07a6a44e4f7@sha256:f77d079cdd5ae0b56e673ecaaf1a2fa37dfff617569f8a86fe149c4e0abfadca",
-  "gatewayRun": "https://github.com/edgez-ai/template-invoice-system/actions/runs/48056454075",
+  "gateway": "ghcr.io/edgez-ai/invoice-contextforge:sha-07bff1230ef0398cac96518d246d5b5fbb7fee49@sha256:992fe185120824a5fff5ffcee04f2bf6fe1c194a50fe7b3d4d8b9d3fad721857",
+  "gatewayRun": "https://github.com/edgez-ai/template-invoice-system/actions/runs/48060848447",
   "ui": "ghcr.io/edgez-ai/invoice-contextforge:web-ui-sha-4b5a36dbe0df742b98c13e45e5f52a99b2ab462a@sha256:dac4f29ca92c54ad04a30b950e898956713c7591b9cee586ccebbf66f060dd5c",
   "uiRun": "https://github.com/edgez-ai/template-invoice-system/actions/runs/48056037980",
   "ollama": "ghcr.io/edgez-ai/invoice-contextforge:ollama-sha-082756f95a25c992c1656f121150817fcfd84a4f@sha256:be03e678b3207b68a5726cf6b5f5ee258b36f546cef95c4117adcc642270b4e4",
@@ -30,18 +30,18 @@
     "namesAndAddressesMasked": false
   },
   "verified": [
-    "10 native entrypoint/deterministic masking tests",
+    "11 native entrypoint/deterministic masking tests",
     "Native CPEX policy validation, both result representations, foreign server isolation, safe failures and CPU/wrong-digest/model-error rejection",
     "58 targeted UI tests and full production typecheck/build; prefixed browser flows in ARM64 CI",
     "11 infrastructure tests and syntax checks; actual manifest accepted by platform parser with bounded NVIDIA runtime",
     "Jetson synthetic native MCP hooks with real GPU: three allowed/masked reads and two hard-rule rejections before upstream; metadata-only policy audit and conversation correlation",
     "Repeated strict synthetic Qwen classifier cases on Jetson GPU",
-    "Baked non-root UID 10001/GID44 image GPU readiness, 100% GPU model offload and no published host ports"
+    "Baked non-root UID 10001/GID44 image GPU readiness, 100% GPU model offload and no published host ports",
+    "Final licensed image strict four-case GPU classification passed; approximately 1.5\u20131.7 seconds per decision"
   ],
   "pending": [
     "Controller image publication and image-only rollout",
-    "Live stack deployment and acceptance",
-    "Final license-preserving image GPU readiness"
+    "Live stack deployment and acceptance"
   ],
   "limitations": [
     "JetPack 5 requires pinned Ollama 0.40.17 CUDA backend; newer upstream releases removed it",

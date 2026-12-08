@@ -38,6 +38,22 @@ try {
  assert.equal(new URL(page.url()).pathname,prefix+'/app/tools');
  assert.deepEqual(escaped,[],'SPA navigation/assets/API requests must stay in the application prefix');
  assert.deepEqual(errors,[],'SPA scripts must execute without runtime errors');
+ // Real protected audit API and real seeded rollups, never a mocked response.
+ await page.getByRole('button',{name:'Virtual Servers',exact:true}).click();
+ await page.waitForURL(origin+prefix+'/app/gateways');
+ await page.getByTestId('virtual-server-card').filter({hasText:'Audit acceptance A'}).click();
+ await page.getByRole('tab',{name:'Audit and statistics',exact:true}).click();
+ await page.getByRole('heading',{name:'Audit and statistics',exact:true}).waitFor();
+ await page.getByText('76.9%',{exact:true}).waitFor();
+ await page.getByRole('cell',{name:'service@ci.invalid',exact:true}).first().waitFor();
+ assert.ok(!(await page.locator('body').textContent()).includes('SENSITIVE-MARKER'));
+ assert.equal((await page.getByRole('table').textContent()).includes('foreign@ci.invalid'),false);
+ const changed=page.waitForResponse(r=>r.url().includes('/audit-statistics?days=1&'));
+ await page.getByRole('combobox',{name:'Audit period'}).selectOption('1');
+ assert.equal((await changed).status(),200);
+ await page.getByText('76.9%',{exact:true}).waitFor();
+ assert.deepEqual(escaped,[],'Audit UI API and navigation stay inside the ERP prefix');
+ assert.deepEqual(errors,[],'Audit panel must not introduce browser runtime errors');
  // Session and CSRF stay the upstream implementation; the API JWT stays server-side.
  const session=await context.request.get(origin+prefix+'/auth/session');
  assert.equal(session.status(),200);

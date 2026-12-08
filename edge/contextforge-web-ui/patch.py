@@ -55,3 +55,21 @@ LABEL org.opencontainers.image.source="https://github.com/edgez-ai/template-invo
       ai.edgez.contextforge.ui.upstream="48fa90958f18655ec4a18ecfa3398308f7f69a2d"
 ''')
 print('Applied fixed-prefix UI router/API/asset integration; upstream auth/CSRF retained')
+
+# Reviewable product additions live outside the pinned upstream tree.
+import shutil
+for source in (Path(__file__).parent/'overlay').rglob('*'):
+ if source.is_file():
+  target=root/source.relative_to(Path(__file__).parent/'overlay')
+  target.parent.mkdir(parents=True,exist_ok=True)
+  shutil.copyfile(source,target)
+p='src/components/gateways/VirtualServerDetailsPanel.tsx'
+change(p,'type TopTab = "components" | "test";', 'type TopTab = "components" | "test" | "audit";')
+change(p,'import { useQuery } from "@/hooks/useQuery";', 'import { useQuery } from "@/hooks/useQuery";\nimport { ServerAuditStatistics } from "./ServerAuditStatistics";')
+change(p,'w-[280px]', 'w-full max-w-[520px]')
+change(p,'                </TabsList>', '''                  <TabsTrigger value="audit" className={SEGMENTED_TRIGGER_CLASS}>Audit and statistics</TabsTrigger>
+                </TabsList>''')
+change(p,'                <TabsContent value="test"', '''                <TabsContent value="audit" className="mt-8">
+                  <ServerAuditStatistics key={server.id} serverId={server.id} />
+                </TabsContent>
+                <TabsContent value="test"''')

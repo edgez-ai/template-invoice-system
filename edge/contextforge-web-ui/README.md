@@ -52,3 +52,21 @@ disposable CI browser tests; deployment explicitly uses HTTPS and Secure cookies
 The ERP image CI separately checks migration from the old nested Page, retained
 encrypted credentials, two distinct administrator app entries, prefixed assets,
 ERP-session gating and BFF-cookie/forged-identity denial.
+
+## Server audit and statistics
+
+Open **Virtual Servers**, select a server, and choose **Audit and statistics**.
+The tab shows that server's retained execution total, success rate, failures,
+mean latency and last execution, followed by metadata-only audit events. The
+24-hour/7-day/30-day selector filters audit events; totals include retained raw
+and hourly history. Refresh after the gateway flushes its metrics buffer to see
+new totals. Empty history and permission denial are displayed separately.
+
+The UI uses the existing session-protected BFF and the gateway's server-scoped
+`GET /servers/{id}/audit-statistics` API. It displays no API tokens, tool payloads,
+results or native audit changes/context. The gateway enforces resource visibility,
+server-bound token scopes and the audit/metrics/read permissions. Historical
+calls have totals but no invented audit identity. New calls show the resolved
+gateway service identity, which can be shared by multiple ERP OAuth users.
+See the [gateway audit guide](../contextforge/README.md#virtual-server-audit-and-statistics)
+for recording scope, retention and storage-failure behavior.

@@ -1,8 +1,8 @@
 {
-  "image": "ghcr.io/edgez-ai/invoice-contextforge:sha-c359d2395679c0e44ad2d88aa6851550711a2568@sha256:8d433f8fa00ab8ea2483f1c04e89d7417ca1e0efc007d9a0ef63224c3c91af0d",
+  "image": "ghcr.io/edgez-ai/invoice-contextforge:sha-7096439f77ec25f45f5180d6ad0435292bf5e66d@sha256:1a62abe01a0c289e6450837da1a64c6265dd6d8846c22f02acbeff407b717af3",
   "platform": "linux/arm64",
   "upstream": "1.1.2",
-  "revision": "c359d2395679c0e44ad2d88aa6851550711a2568",
-  "run": "https://github.com/edgez-ai/template-invoice-system/actions/runs/47875043264",
-  "tests": "ARM64 health/restart/secret persistence; enabled plugin subsystem and catalog; sample policies inactive; anonymous plugins API denied"
+  "revision": "7096439f77ec25f45f5180d6ad0435292bf5e66d",
+  "run": "https://github.com/edgez-ai/template-invoice-system/actions/runs/48025331883",
+  "tests": "ARM64 health/restart/secret persistence; enabled plugin subsystem and catalog; sample policies inactive; anonymous plugins API denied; server-scoped metadata-only audit, permission/binding isolation, retention, pagination, safe projection, raw/hourly totals without double counts"
 }

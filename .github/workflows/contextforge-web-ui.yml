@@ -35,6 +35,9 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium
+      - name: Test virtual-server audit and statistics
+        working-directory: upstream-ui
+        run: npx vitest run src/components/gateways/ServerAuditStatistics.test.tsx src/components/gateways/VirtualServerDetailsPanel.test.tsx
       - name: Build native ARM64 UI and BFF from fixed upstream
         run: |
           test "$(uname -m)" = aarch64
@@ -44,13 +47,16 @@ jobs:
         run: |
           docker network create ui-test
           docker run -d --name ui-redis --network ui-test redis:6.2.21-alpine@sha256:d0d3a0cff409bcea8197b93963b2464bc327418742b0a468b97383df402270fd
+          GATEWAY_IMAGE=$(python3 -c 'import json;print(json.load(open("edge/contextforge/image.json"))["image"])')
           docker run -d --name ui-gateway --network ui-test \
             -e DATABASE_URL=sqlite:////data/contextforge.db -e GUNICORN_WORKERS=1 \
             -e PLATFORM_ADMIN_EMAIL=admin@example.com -e MCPGATEWAY_UI_ENABLED=false \
             -e MCPGATEWAY_ADMIN_API_ENABLED=true -e AUTH_REQUIRED=true \
-            -e MCP_CLIENT_AUTH_ENABLED=true -e MCP_REQUIRE_AUTH=true \
-            ghcr.io/edgez-ai/invoice-contextforge:sha-e74156b5f86df1fb6a7f291e5ff96a97fe6a618c@sha256:4f70363b5558717539afd31d1cc79c1e20295d2cdb73caa648d16c166ac6b597
+            -e MCP_CLIENT_AUTH_ENABLED=true -e MCP_REQUIRE_AUTH=true -e EDGEZ_EXECUTION_AUDIT_ENABLED=true \
+            "$GATEWAY_IMAGE"
           for i in $(seq 1 60); do docker exec ui-gateway python3 -c "import httpx;httpx.get('http://127.0.0.1:4444/health').raise_for_status()" && break || sleep 2; done
+          docker cp edge/contextforge/ci-audit.py ui-gateway:/tmp/ci-audit.py
+          docker exec ui-gateway python3 /tmp/ci-audit.py
           docker run -d --name ui-app --network ui-test -p 127.0.0.1:3000:3000 \
             -e CONTEXTFORGE_URL=http://ui-gateway:4444 -e REDIS_URL=redis://ui-redis:6379/0 \
             -e COOKIE_SECURE=false -e NODE_ENV=test -e PUBLIC_ORIGIN=http://127.0.0.1:8089 "$IMAGE"

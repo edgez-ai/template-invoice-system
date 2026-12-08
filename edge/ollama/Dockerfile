@@ -21,6 +21,8 @@ COPY model-lock.json /opt/edgez/model-lock.json
 RUN python3 /opt/edgez/model.py package && \
     mkdir -p /home/ollama && chown 10001:10001 /home/ollama && chmod 700 /home/ollama && \
     chmod -R a-w /opt/edgez-models
+COPY licenses/OLLAMA-LICENSE /usr/share/doc/edgez-policy/OLLAMA-LICENSE
+RUN cp /opt/edgez-models/blobs/sha256-d18a5cc71b84bc4af394a31116bd3932b42241de70c77d2b76d69a314ec8aa12 /usr/share/doc/edgez-policy/QWEN-LICENSE
 ARG VCS_REF
 LABEL org.opencontainers.image.source="https://github.com/edgez-ai/template-invoice-system" \
       org.opencontainers.image.revision="${VCS_REF}" \

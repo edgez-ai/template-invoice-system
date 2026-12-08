@@ -72,6 +72,9 @@ def mask(value):
             result={}
             for key,child in value.items():
                 if not isinstance(key,str): raise PolicyError('unsupported_payload')
+                # Dynamic JSON keys are data too. Reject rather than rename keys
+                # and risk collisions or silently changing the financial shape.
+                if text(key,depth+1)!=key:raise PolicyError('sensitive_object_key')
                 normalized=re.sub(r'[^a-z0-9]','',unicodedata.normalize('NFKC',key).casefold())
                 kind=next((kind for kind,keys in FIELDS.items() if normalized in keys or any(normalized.endswith(suffix) for suffix in keys if len(suffix)>=5)),None)
                 # Mask values even when numbers or nested objects, not just strings.

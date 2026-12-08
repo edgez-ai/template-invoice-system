@@ -42,3 +42,7 @@ class FinancePolicyTests(unittest.TestCase):
             self.assertNotIn(number,result['description'])
             self.assertEqual(result['amount'],'1234.50')
             self.assertEqual(result['date'],'2026-12-08')
+
+    def test_sensitive_dynamic_keys_never_reach_model_or_client(self):
+        for value in ({'jane@example.invalid':123.50}, {'content':[{'type':'text','text':'{"jane@example.invalid":123.50}'}]}):
+            with self.assertRaisesRegex(PolicyError,'sensitive_object_key'):mask(value)

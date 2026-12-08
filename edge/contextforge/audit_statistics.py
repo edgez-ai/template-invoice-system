@@ -39,8 +39,9 @@ def record_execution(server_id, name, actor, success, cancelled, duration_ms):
             trace=db.get(ObservabilityTrace,trace_id) if trace_id else None
             if trace and not (trace.attributes or {}).get('edgez.server_id'):
                 trace.attributes={**(trace.attributes or {}),'edgez.server_id':server_id}
+            account=db.execute(select(EmailUser).where(or_(EmailUser.id==actor,EmailUser.email==actor))).scalars().first() if actor else None
             db.add(AuditTrail(correlation_id=trace_id, action=ACTION, resource_type='server', resource_id=server_id,
-                resource_name=str(name)[:500], user_id=str(actor or 'unknown')[:255],
+                resource_name=str(name)[:500], user_id=account.id if account else str(actor or 'unknown')[:255],
                 user_email=str(actor)[:255] if actor else None, team_id=server.team_id if server else None,
                 success=bool(success and not cancelled), data_classification='internal',
                 context={'duration_ms':duration, 'outcome':'cancelled' if cancelled else ('success' if success else 'failed')}))
@@ -192,13 +193,11 @@ def trace_dto(db,row):
     actor=db.execute(select(AuditTrail.user_id).where(AuditTrail.correlation_id==row.trace_id,AuditTrail.action==ACTION).order_by(AuditTrail.timestamp.desc()).limit(1)).scalar_one_or_none()
     identity=actor or row.user_email
     account=db.execute(select(EmailUser).where(or_(EmailUser.id==identity,EmailUser.email==identity))).scalars().first() if identity else None
-    user={'id':identity,'name':account.full_name if account else None,
-        'email':account.email if account else None,'source':'gateway_authenticated_identity',
-        'erp_user':None}
+    user_id=account.id if account else identity
     return {'trace_id':row.trace_id,'name':row.name,'start_time':utc(row.start_time),
         'end_time':chain_end,'duration_ms':duration,'http_duration_ms':row.duration_ms,
         'state':'cancelled' if cancelled else ('error' if error else ('running' if running else 'ok')),
-        'http_method':row.http_method,'http_status':row.http_status_code,'actor':identity,'user':user,
+        'http_method':row.http_method,'http_status':row.http_status_code,'user_id':user_id,
         'tools':sorted({span.resource_name for span in spans if span.resource_type=='tool' and span.resource_name})}
 
 

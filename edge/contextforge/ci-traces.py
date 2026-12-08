@@ -5,7 +5,7 @@ from http.server import BaseHTTPRequestHandler,HTTPServer
 from datetime import datetime,timezone
 import httpx
 values=json.loads(Path('/data/secrets.json').read_text());os.environ.update(values)
-from mcpgateway.db import SessionLocal,ObservabilityTrace,ObservabilitySpan,ObservabilityEvent
+from mcpgateway.db import SessionLocal,EmailUser,ObservabilityTrace,ObservabilitySpan,ObservabilityEvent
 from sqlalchemy import select
 from fastapi import FastAPI
 from mcpgateway.edgez_metadata_tracing import install
@@ -48,8 +48,10 @@ try:
   assert data['total_matching']>=2 and len(data['transactions'])>=2,data.keys()
   transaction=next(row for row in data['transactions'] if tool['name'] in row['tools'])
   tid=transaction['trace_id'];assert tid!='a'*32
-  assert transaction['user']['id']=='admin@example.com'
-  assert transaction['user']['email']=='admin@example.com' and transaction['user']['erp_user'] is None
+  with SessionLocal() as db:
+   expected_user=db.execute(select(EmailUser.id).where(EmailUser.email=='admin@example.com')).scalar_one()
+  assert transaction['user_id']==expected_user
+  assert 'user' not in transaction and 'actor' not in transaction
   r=c.get(url+'/'+tid,headers=auth);r.raise_for_status();detail=r.json();spans=detail['spans']
   root=next(span for span in spans if span['name']=='http.request')
   invoke=next(span for span in spans if span['name']=='tool.invoke')

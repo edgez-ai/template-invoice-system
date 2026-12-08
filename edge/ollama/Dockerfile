@@ -11,7 +11,7 @@ COPY --from=upstream /usr/bin/ollama /usr/bin/ollama
 COPY --from=upstream /edgez-libs /usr/lib/ollama
 ENV OLLAMA_MODELS=/opt/edgez-models OLLAMA_HOST=0.0.0.0:11434 \
     OLLAMA_NO_CLOUD=1 OLLAMA_NUM_PARALLEL=1 OLLAMA_MAX_LOADED_MODELS=1 \
-    OLLAMA_MAX_QUEUE=2 OLLAMA_CONTEXT_LENGTH=1024 OLLAMA_KEEP_ALIVE=-1 \
+    OLLAMA_MAX_QUEUE=2 OLLAMA_CONTEXT_LENGTH=2048 OLLAMA_KEEP_ALIVE=-1 \
     JETSON_JETPACK=5 OLLAMA_LLM_LIBRARY=cuda_jetpack5 \
     NVIDIA_VISIBLE_DEVICES=all NVIDIA_DRIVER_CAPABILITIES=compute,utility \
     LD_LIBRARY_PATH=/usr/local/nvidia/lib:/usr/local/nvidia/lib64:/usr/lib/ollama \

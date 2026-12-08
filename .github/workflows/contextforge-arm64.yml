@@ -52,6 +52,11 @@ jobs:
           docker exec gateway python3 /tmp/ci-traces.py
           docker cp edge/contextforge/ci-policy.py gateway:/tmp/ci-policy.py
           docker exec gateway python3 /tmp/ci-policy.py
+          docker cp edge/contextforge/ci-settings.py gateway:/tmp/ci-settings.py
+          docker exec gateway python3 /tmp/ci-settings.py
+          docker restart gateway
+          curl --retry 60 --retry-all-errors --retry-delay 3 -fsS http://127.0.0.1:4444/health > /dev/null
+          docker exec gateway python3 /tmp/ci-settings.py --verify
       - name: Failure diagnostics
         if: failure()
         run: docker logs --tail 70 gateway

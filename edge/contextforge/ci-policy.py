@@ -10,6 +10,8 @@ from mcpgateway.edgez_finance_policy_core import PolicyError
 async def main():
     plugin=FinancePolicyPlugin(PluginConfig(name='ci-finance-policy',kind='mcpgateway.edgez_finance_policy.FinancePolicyPlugin',mode='enforce',config={}))
     plugin.scope=lambda name:'ci-policy-trace'
+    from mcpgateway.edgez_finance_settings_core import DEFAULT
+    plugin.settings=lambda *args:{'revision':0,'settings':DEFAULT.copy()}
     audit=[];plugin.audit=lambda *args:audit.append(args)
     calls=[]
     async def allow(*args):calls.append(args)
@@ -33,6 +35,18 @@ async def main():
     result=await plugin.tool_post_invoke(payload,None)
     assert result.violation and result.continue_processing is False
     assert 'SENSITIVE-MARKER' not in result.model_dump_json() and 'jane@' not in result.model_dump_json()
+    async def denied(*args):
+        error=PolicyError('model_rejected');error.details={'model_category':'sensitive','sample_truncated':False};raise error
+    plugin.classify=denied
+    plugin.settings=lambda *args:{'revision':3,'settings':DEFAULT|{'model_mode':'observe','mask_fields':['internal_note']}}
+    result=await plugin.tool_post_invoke(payload,None)
+    assert result.violation is None and audit[-1][-1]['would_reject'] and audit[-1][-1]['config_revision']==3
+    assert 'jane@' not in result.model_dump_json()
+    result=await plugin.tool_pre_invoke(ToolPreInvokePayload(name='list-invoices',args={'limit':101},headers=HttpHeaderPayload(root={})),None)
+    assert result.violation and audit[-1][4]=='result_limit','Observe cannot bypass hard rules'
+    plugin.classify=broken
+    result=await plugin.tool_post_invoke(payload,None)
+    assert result.violation,'Observe cannot bypass model failures'
     plugin.scope=lambda name:None
     result=await plugin.tool_post_invoke(payload,None)
     assert result.violation is None and result.modified_payload.result==payload.result,'Foreign server must not gain this finance policy'

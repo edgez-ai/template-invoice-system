@@ -60,7 +60,7 @@ def main():
         elif command=='serve':
             verify()
             request('/api/generate',{'model':MODEL,'prompt':'Return only OK.','stream':False,'think':False,'keep_alive':-1,
-                'options':{'num_ctx':1024,'num_predict':4,'num_thread':2,'num_gpu':99}},timeout=120)
+                'options':{'num_ctx':2048,'num_predict':4,'num_thread':2,'num_gpu':99}},timeout=120)
             ready()
             print('Pinned Qwen policy model ready on GPU',flush=True)
             child.wait()

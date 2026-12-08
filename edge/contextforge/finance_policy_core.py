@@ -4,7 +4,7 @@ import json
 import re
 import unicodedata
 
-VERSION = 'finance-1'
+VERSION = 'finance-2'
 TOOLS = {'list-invoices', 'get-invoice', 'list-bank-transactions'}
 MASK = '[REDACTED]'
 FIELDS = {
@@ -52,7 +52,7 @@ def preflight(name, args):
         if len(dates)==2 and not 0<=(dates['date_to']-dates['date_from']).days<=366: raise PolicyError('date_window')
 
 
-def mask(value):
+def mask(value,extra_fields=()):
     counts={}
     def hit(kind): counts[kind]=counts.get(kind,0)+1; return MASK
     def text(value,depth):
@@ -77,6 +77,7 @@ def mask(value):
                 if text(key,depth+1)!=key:raise PolicyError('sensitive_object_key')
                 normalized=re.sub(r'[^a-z0-9]','',unicodedata.normalize('NFKC',key).casefold())
                 kind=next((kind for kind,keys in FIELDS.items() if normalized in keys or any(normalized.endswith(suffix) for suffix in keys if len(suffix)>=5)),None)
+                if normalized in {re.sub(r'[^a-z0-9]','',field.casefold()) for field in extra_fields}:kind='configured'
                 # Mask values even when numbers or nested objects, not just strings.
                 if normalized in {'amount','withdrawal','deposit','balance','grandtotal','nettotal','taxamount','total','quantity','rate','unitprice'} and isinstance(child,str) and re.fullmatch(r'[+-]?[0-9]+(?:[.,][0-9]+)?',child):result[key]=child
                 else:result[key]=hit(kind) if kind and child not in (None,'') else walk(child,depth+1)
@@ -94,7 +95,7 @@ def mask(value):
         raise PolicyError('unsupported_payload') from None
 
 
-def sanitize_result(result):
+def sanitize_result(result,extra_fields=()):
     if not isinstance(result,dict) or not isinstance(result.get('content'),list): raise PolicyError('unsupported_result')
     if result.get('isError') or result.get('is_error'):
         return {'content':[{'type':'text','text':'Finance request failed; no diagnostic content was released.'}],'isError':True,'_meta':{}},{}
@@ -103,7 +104,7 @@ def sanitize_result(result):
     safe={key:value for key,value in result.items() if key in {'content','structuredContent','structured_content','isError','is_error'}}
     # Native ToolService preserves the original metadata unless explicitly replaced.
     safe['_meta']={}
-    return mask(safe)
+    return mask(safe,extra_fields)
 
 
 SCHEMA={'type':'object','properties':{'decision':{'type':'string','enum':['allow','deny']},'category':{'type':'string','enum':['none','policy_bypass','sensitive']}},'required':['decision','category'],'additionalProperties':False}

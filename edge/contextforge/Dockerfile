@@ -7,6 +7,8 @@ LABEL org.opencontainers.image.source="https://github.com/edgez-ai/template-invo
 USER root
 COPY ui-assets.py /tmp/edgez-ui-assets.py
 RUN python3 /tmp/edgez-ui-assets.py && rm /tmp/edgez-ui-assets.py
+COPY finance_settings_core.py /app/mcpgateway/edgez_finance_settings_core.py
+COPY finance_settings.py /app/mcpgateway/edgez_finance_settings.py
 COPY finance_policy_core.py /app/mcpgateway/edgez_finance_policy_core.py
 COPY finance_policy.py /app/mcpgateway/edgez_finance_policy.py
 COPY plugin-config.py /tmp/edgez-plugin-config.py

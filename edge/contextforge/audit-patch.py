@@ -2,7 +2,7 @@ from pathlib import Path
 root=Path('/app/mcpgateway')
 p=root/'main.py'
 s=p.read_text();assert 'edgez_audit' not in s
-p.write_text(s+'\n# Server-scoped metadata-only audit view.\nfrom mcpgateway.edgez_metadata_tracing import install as install_edgez_metadata_tracing\ninstall_edgez_metadata_tracing(app)\nfrom mcpgateway.edgez_audit import install as install_edgez_audit\ninstall_edgez_audit(app)\n')
+p.write_text(s+'\n# Server-scoped metadata-only audit view.\nfrom mcpgateway.edgez_metadata_tracing import install as install_edgez_metadata_tracing\ninstall_edgez_metadata_tracing(app)\nfrom mcpgateway.edgez_audit import install as install_edgez_audit\ninstall_edgez_audit(app)\nfrom mcpgateway.edgez_finance_settings import install as install_finance_settings\ninstall_finance_settings(app)\n')
 p=root/'services/tool_service.py';s=p.read_text()
 anchor='                # Log structured message with performance tracking (using local variables)'
 assert s.count(anchor)==1

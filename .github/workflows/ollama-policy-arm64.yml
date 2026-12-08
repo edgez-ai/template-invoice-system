@@ -2,7 +2,7 @@ name: Ollama Qwen policy Jetson ARM64
 on:
   push:
     branches: [codex/jetson-erpnext]
-    paths: [edge/ollama/**, edge/contextforge/finance_policy_core.py, .github/workflows/ollama-policy-arm64.yml]
+    paths: [edge/ollama/**, edge/contextforge/finance_policy_core.py, edge/contextforge/finance_settings_core.py, .github/workflows/ollama-policy-arm64.yml]
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,6 +29,7 @@ jobs:
             -e OLLAMA_LLM_LIBRARY=cpu -e OLLAMA_HOST=127.0.0.1:11434 --entrypoint /usr/bin/ollama "$IMAGE" serve
           docker cp edge/ollama/ci.py ollama-ci:/tmp/ci.py
           docker cp edge/contextforge/finance_policy_core.py ollama-ci:/tmp/finance_policy_core.py
+          docker cp edge/contextforge/finance_settings_core.py ollama-ci:/tmp/finance_settings_core.py
           docker exec ollama-ci python3 /tmp/ci.py --schema-only
           docker exec ollama-ci python3 -c 'exec(open("/opt/edgez/model.py").read().split("if __name__")[0]);verify()'
           test "$(docker image inspect "$IMAGE" --format '{{.Architecture}}')" = arm64

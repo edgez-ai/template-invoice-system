@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-08",
+  "feature": "Virtual-server execution audit and retained statistics",
+  "gatewayRevision": "7096439f77ec25f45f5180d6ad0435292bf5e66d",
+  "gatewayRun": "https://github.com/edgez-ai/template-invoice-system/actions/runs/48025331883",
+  "uiRevision": "ac309b7860f3c698beefd83687fa77aa2d325e31",
+  "uiRun": "https://github.com/edgez-ai/template-invoice-system/actions/runs/48029998388",
+  "verified": [
+    "Gateway ARM64: authentication, explicit read/metrics/audit permissions, server-bound token isolation",
+    "Gateway ARM64: combined raw/hourly totals without overlaps, safe field projection, bounded pagination and retention cleanup",
+    "Local UI: 41 behavior/regression tests, generated API type checks and production build",
+    "UI ARM64 real browser: protected statistics/audit table, period change, prefix navigation, secure session and CSRF"
+  ],
+  "pending": [
+    "Jetson deployment and live audit entry verification"
+  ],
+  "auditScope": "Gateway virtual-server tool completions; shared gateway identity, not ERP OAuth user attribution",
+  "auditExcluded": [
+    "tool arguments",
+    "results",
+    "raw errors",
+    "credentials",
+    "ERP-side OAuth denials before gateway dispatch"
+  ],
+  "auditRetention": "30-day query window; up to 100 expired execution audit rows cleaned per new call",
+  "statisticsScope": "Retained raw and hourly history; metrics buffer flush delay applies"
+}

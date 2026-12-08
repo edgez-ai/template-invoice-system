@@ -70,6 +70,8 @@ test('ContextForge keeps its credentials and database isolated from ERP and host
   const stack = JSON.parse(readFileSync(path.join(source, 'edge/stack.json'), 'utf8'));
   const gateway = stack.services.contextforge;
   assert.match(gateway.image, /^ghcr\.io\/edgez-ai\/invoice-contextforge:sha-[a-f0-9]{40}@sha256:[a-f0-9]{64}$/);
+  assert.equal(gateway.image, JSON.parse(readFileSync(path.join(source, 'edge/contextforge/image.json'), 'utf8')).image);
+  assert.equal(gateway.environment.EDGEZ_EXECUTION_AUDIT_ENABLED, 'true');
   assert.equal(gateway.platform, 'linux/arm64');
   assert.equal(gateway.environment.AUTH_REQUIRED, 'true');
   assert.equal(gateway.environment.MCP_CLIENT_AUTH_ENABLED, 'true');
@@ -89,6 +91,7 @@ test('successor UI uses a private BFF and isolated persisted session Redis',asyn
  const stack=JSON.parse(readFileSync(path.join(source,'edge/stack.json'),'utf8'));
  const ui=stack.services['contextforge-ui'];
  assert.match(ui.image,/^ghcr\.io\/edgez-ai\/invoice-contextforge:web-ui-sha-[a-f0-9]{40}@sha256:[a-f0-9]{64}$/);
+ assert.equal(ui.image,JSON.parse(readFileSync(path.join(source,'edge/contextforge-web-ui/image.json'),'utf8')).image);
  assert.equal(ui.platform,'linux/arm64');
  assert.equal(ui.environment.COOKIE_SECURE,'true');
  assert.equal(ui.environment.NODE_ENV,'production');

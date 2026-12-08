@@ -69,6 +69,7 @@
         "COOKIE_SAMESITE": "strict",
         "CORS_ENABLED": "false",
         "DATABASE_URL": "sqlite:////data/contextforge.db",
+        "EDGEZ_EXECUTION_AUDIT_ENABLED": "true",
         "FORWARDED_ALLOW_IPS": "*",
         "GUNICORN_WORKERS": "1",
         "HOST": "0.0.0.0",
@@ -101,7 +102,7 @@
         ],
         "timeout": "8s"
       },
-      "image": "ghcr.io/edgez-ai/invoice-contextforge:sha-c359d2395679c0e44ad2d88aa6851550711a2568@sha256:8d433f8fa00ab8ea2483f1c04e89d7417ca1e0efc007d9a0ef63224c3c91af0d",
+      "image": "ghcr.io/edgez-ai/invoice-contextforge:sha-7096439f77ec25f45f5180d6ad0435292bf5e66d@sha256:1a62abe01a0c289e6450837da1a64c6265dd6d8846c22f02acbeff407b717af3",
       "platform": "linux/arm64",
       "restart": "unless-stopped",
       "volumes": [
@@ -143,7 +144,7 @@
         ],
         "timeout": "5s"
       },
-      "image": "ghcr.io/edgez-ai/invoice-contextforge:web-ui-sha-b13c1ff4f95d25f8551682a597595b889e7286a9@sha256:bf4c92838743fcfb97b4b56fec1d6cbf37e6a16f704af9f14b8164c3e8b892a1",
+      "image": "ghcr.io/edgez-ai/invoice-contextforge:web-ui-sha-ac309b7860f3c698beefd83687fa77aa2d325e31@sha256:6b33189757c9e619c09d1be55668f0391188d7960949d3e78a87d984bca34b14",
       "platform": "linux/arm64",
       "restart": "unless-stopped"
     },

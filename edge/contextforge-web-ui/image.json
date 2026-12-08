@@ -1,9 +1,9 @@
 {
-  "image": "ghcr.io/edgez-ai/invoice-contextforge:web-ui-sha-b13c1ff4f95d25f8551682a597595b889e7286a9@sha256:bf4c92838743fcfb97b4b56fec1d6cbf37e6a16f704af9f14b8164c3e8b892a1",
+  "image": "ghcr.io/edgez-ai/invoice-contextforge:web-ui-sha-ac309b7860f3c698beefd83687fa77aa2d325e31@sha256:6b33189757c9e619c09d1be55668f0391188d7960949d3e78a87d984bca34b14",
   "platform": "linux/arm64",
   "upstream": "0.3.2",
   "upstreamRevision": "48fa90958f18655ec4a18ecfa3398308f7f69a2d",
-  "revision": "b13c1ff4f95d25f8551682a597595b889e7286a9",
-  "run": "https://github.com/edgez-ai/template-invoice-system/actions/runs/47868408404",
-  "tests": "Real Chromium login, prefix routing/deep reload/assets/API, opaque BFF sessions, CSRF denial and production Secure/HttpOnly cookies"
+  "revision": "ac309b7860f3c698beefd83687fa77aa2d325e31",
+  "run": "https://github.com/edgez-ai/template-invoice-system/actions/runs/48029998388",
+  "tests": "Real Chromium login, prefix routing/deep reload/assets/API, opaque BFF sessions, CSRF denial and production Secure/HttpOnly cookies; 41 audit/panel tests; real protected server statistics/audit, safe field projection and period changes through prefixed BFF"
 }

@@ -7,6 +7,11 @@ import httpx
 values=json.loads(Path('/data/secrets.json').read_text());os.environ.update(values)
 from mcpgateway.db import SessionLocal,ObservabilityTrace,ObservabilitySpan,ObservabilityEvent
 from sqlalchemy import select
+from fastapi import FastAPI
+from mcpgateway.edgez_metadata_tracing import install
+# Direct ORM fault injection below runs in this separate test process.
+# Apply the same persistence listeners that the real gateway installs at startup.
+install(FastAPI())
 class Mock(BaseHTTPRequestHandler):
  def do_GET(self):
   body=b'{"ok":true,"description":"SENSITIVE-MARKER"}'

@@ -24,11 +24,24 @@
     "Locked widget dependencies audited with zero reported vulnerabilities",
     "Infrastructure syntax checks and 11 edge/LAN-TLS regression tests passed",
     "ARM64 build, disposable MariaDB/Frappe app migration, real HTTP OAuth/widget-private detail and Chromium tests all passed; image published",
-    "Template prepare-build archived the fixed gitlink and reproduced the widget bundle byte-for-byte; updated digest pins passed infrastructure regression"
+    "Template prepare-build archived the fixed gitlink and reproduced the widget bundle byte-for-byte; updated digest pins passed infrastructure regression",
+    "Jetson initializer exited 0 after site backup and migration; exact accepted image running; platform reports Running",
+    "Business record counts, encrypted bank configuration, control credentials and active Finance OAuth grants preserved; no general ERP OAuth bearer tokens introduced",
+    "Temporary device permission restored to inspect-only revision 69 and rollback timer disabled after restoration",
+    "LAN and public HTTPS login, Secure/HttpOnly session, QUERY, encoded CRM route, CSRF denial and realtime WebSocket passed",
+    "Private plugin 0.4.0 published with unchanged App binding, presentation and audience; existing connected account retained; owned App tools refreshed",
+    "Intended ChatGPT host opened the authenticated MCP App and both supplied transaction deep links loaded details successfully; only fixed success indicators and already-known IDs were captured, not private field text"
   ],
-  "pending": [
-    "Jetson upgrade and permission restoration",
-    "Private plugin release and intended-host check"
-  ],
-  "image": "ghcr.io/edgez-ai/erpnext:sha-1e7698a925019fa9b2c084325b83ed5e27070172@sha256:63242b599a809c17c13215deb21bfdbaa69c7c208ec63b858e615ca30765924f"
+  "pending": [],
+  "image": "ghcr.io/edgez-ai/erpnext:sha-1e7698a925019fa9b2c084325b83ed5e27070172@sha256:63242b599a809c17c13215deb21bfdbaa69c7c208ec63b858e615ca30765924f",
+  "deploymentSource": "8aa9d2b41337893894a4598fd2e878877150f5a7",
+  "plugin": {
+    "id": "plugins_6b172470135c8191b6b83d123c11aeac",
+    "version": "0.4.0",
+    "release": "pluginrel_6b183c5a5a9881918eae6382522455de",
+    "scope": "USER",
+    "discoverability": "PRIVATE",
+    "app": "asdk_app_6b172ff75de081919b1d77360d8bc08c"
+  },
+  "host_limitation": "The active chat may retain the prior tool list; start a new chat for the updated inline render tool. Supported app deep links were verified live. Older Markdown messages cannot be retroactively changed."
 }

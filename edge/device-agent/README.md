@@ -26,6 +26,22 @@ container's kernel namespaces. The gateway admin API and BFF bind to loopback.
 The internal port 4444 forwards only the existing authenticated finance virtual
 server's MCP path. Keep port 4444 unpublished and on approved Docker networks.
 
+## LAN certificate
+
+Keep using the agent's existing self-signed certificate if its SAN matches the
+LAN URL. To generate a fresh one, run:
+
+```sh
+python3 edge/device-agent/init-lan-tls.py --host 192.168.12.136 --output /path/to/new-device-tls
+```
+
+Mount `ui.crt` and `ui.key` read-only and use their container paths in
+`EDGEZ_ACCESS_UI_CERT` and `EDGEZ_ACCESS_UI_KEY`. Bind host port 9081 to the LAN
+address and use the exact printed origin. Verify the SHA-256 fingerprint and
+install the public certificate in the trust store on each client that needs
+the console. Keep the private key on the Jetson. The console certificate is
+independent of the ERP site's certificate and public route.
+
 ## Build and cutover
 
 The native ARM64 workflow builds the agent from a fixed revision of the EdgeZ

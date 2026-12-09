@@ -1,0 +1,65 @@
+name: Unified Jetson Agent and ContextForge
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/device-contextforge]
+  pull_request:
+    paths:
+      - edge/device-agent/**
+      - edge/contextforge/entrypoint.py
+      - edge/contextforge-web-ui/**
+      - .github/workflows/device-contextforge-arm64.yml
+permissions:
+  contents: read
+jobs:
+  arm64:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: edgez-ai/agent
+          ref: 70d972516a6149c644180400e6c006529740196b
+          path: agent
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: portainer/portainer
+          ref: 0fa764dc81c76bb7914d65d8e62b026d7c746899
+          path: server-ce
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: contextforge-org/contextforge-web-ui
+          ref: 48fa90958f18655ec4a18ecfa3398308f7f69a2d
+          path: upstream-ui
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+        with:
+          go-version-file: agent/go.mod
+          cache-dependency-path: agent/go.sum
+      - name: Test and build the native agent
+        run: |
+          python3 edge/device-agent/patch-agent.py agent
+          (cd agent && go test -race ./accesscontrol && make agent credential-helper healthy PLATFORM=linux ARCH=arm64)
+      - name: Build the integrated ContextForge UI
+        run: |
+          python3 edge/contextforge-web-ui/patch.py upstream-ui --device-console
+          docker build --build-arg VCS_REF="$GITHUB_SHA" -t edgez-device-console:ci upstream-ui
+      - name: Build and verify unified image
+        run: |
+          gateway=$(python3 -c 'import json; print(json.load(open("edge/contextforge/image.json"))["image"])')
+          docker build -f edge/device-agent/Dockerfile --build-arg GATEWAY_IMAGE="$gateway" \
+            --build-arg CONSOLE_IMAGE=edgez-device-console:ci -t edgez-device:ci .
+          test "$(docker image inspect edgez-device:ci --format '{{.Architecture}}')" = arm64
+          docker run --rm --network none edgez-device:ci --help
+          docker run --rm --network none --user 10001:10001 --entrypoint python3 edgez-device:ci \
+            /opt/edgez-agent/unprivileged.py /usr/local/bin/node --version
+          for uid in 10001 10002; do
+            docker run --rm --network none --user "$uid:$uid" \
+              -v /var/run/docker.sock:/var/run/docker.sock --entrypoint python3 edgez-device:ci \
+              /opt/edgez-agent/unprivileged.py /usr/local/bin/node --version
+          done

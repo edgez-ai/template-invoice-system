@@ -1,0 +1,16 @@
+**
+!agent/
+!agent/dist/
+!agent/dist/agent
+!agent/dist/healthy
+!agent/dist/docker-credential-portainer
+!agent/static/
+!agent/static/**
+!agent/config/
+!agent/config/**
+!agent/LICENSE
+!edge/
+!edge/contextforge/
+!edge/contextforge/entrypoint.py
+!edge/device-agent/
+!edge/device-agent/*.py

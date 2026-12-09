@@ -89,3 +89,17 @@ for locale,label in [('en-US','Audit'),('es-ES','Auditoría'),('pt-BR','Auditori
 change('src/components/plugins/PluginResults.tsx','import { useId, useMemo, memo }', 'import { FinancePolicySettings } from "./FinancePolicySettings";\nimport { useId, useMemo, memo }')
 change('src/components/plugins/PluginResults.tsx','        <DialogContent>', '        <DialogContent className={plugin.name === "EdgeZFinancePolicy" ? "max-h-[85vh] overflow-y-auto sm:max-w-4xl" : undefined}>')
 change('src/components/plugins/PluginResults.tsx','          {configEntries.length > 0 && (','          {plugin.name === "EdgeZFinancePolicy" && <FinancePolicySettings />}\n\n          {configEntries.length > 0 && (')
+
+# Device management is only present in the device-console variant.
+if '--device-console' in sys.argv[2:]:
+ change('src/components/layout/Sidebar.tsx','  Activity,','  Activity,\n  ShieldCheck,')
+ change('src/components/layout/Sidebar.tsx','  { labelKey: "navigation.audit", path: "/app/audit", icon: Activity },',
+        '  { labelKey: "navigation.audit", path: "/app/audit", icon: Activity },\n'
+        '  { labelKey: "navigation.deviceAccess", path: "/app/device-access", icon: ShieldCheck },')
+ change('src/App.tsx','const Audit = lazyNamed', 'const DeviceAccess = lazyNamed(() => import("./pages/DeviceAccess"), "DeviceAccess");\nconst Audit = lazyNamed')
+ change('src/App.tsx','  { path: "/app/audit", component: Audit },',
+        '  { path: "/app/audit", component: Audit },\n  { path: "/app/device-access", component: DeviceAccess },')
+ for locale,label in [('en-US','Device Access'),('es-ES','Acceso al dispositivo'),('pt-BR','Acesso ao dispositivo')]:
+  p=root/'src/i18n/locales'/locale/'navigation.json'
+  messages=json.loads(p.read_text());messages['navigation.deviceAccess']=label
+  p.write_text(json.dumps(messages,ensure_ascii=False,indent=2)+'\n')

@@ -29,6 +29,6 @@ def load_secrets(directory):
 
 if __name__ == '__main__':
     os.umask(0o077)
-    os.environ.update(load_secrets('/data'))
+    os.environ.update(load_secrets(os.getenv('EDGEZ_CONTEXTFORGE_DATA', '/data')))
     os.chdir('/app')
     os.execv('/app/docker-entrypoint.sh', ['/app/docker-entrypoint.sh'])

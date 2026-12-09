@@ -11,6 +11,9 @@ on:
       - .github/workflows/device-contextforge-arm64.yml
 permissions:
   contents: read
+concurrency:
+  group: device-contextforge-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   arm64:
     runs-on: ubuntu-24.04-arm
@@ -65,6 +68,17 @@ jobs:
               /opt/edgez-agent/unprivileged.py /usr/local/bin/node --version
           done
 
+      - name: Export verified agent image
+        run: |
+          set -o pipefail
+          docker tag edgez-device:ci "edgez-device:sha-$GITHUB_SHA"
+          docker save "edgez-device:sha-$GITHUB_SHA" | gzip -1 > edgez-device-arm64.tar.gz
+          sha256sum edgez-device-arm64.tar.gz > edgez-device-arm64.tar.gz.sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: edgez-device-arm64
+          path: edgez-device-arm64.tar.gz*
+          compression-level: 0
   erp-migration:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 35
@@ -95,6 +109,18 @@ jobs:
             --entrypoint python3 -v "$PWD/edgez/ci-contextforge.py:/tmp/ci-contextforge.py:ro" contextforge /tmp/ci-contextforge.py
           docker compose -f edgez/docker-compose.test.yaml run --rm --no-deps -T \
             --entrypoint env/bin/python -v "$PWD/edgez/ci-finance.py:/tmp/ci-finance.py:ro" create-site /tmp/ci-finance.py
+      - name: Export verified ERP image
+        run: |
+          set -o pipefail
+          revision=$(git rev-parse HEAD)
+          docker tag "$ERPNEXT_IMAGE" "edgez-erp-retire-ui:sha-$revision"
+          docker save "edgez-erp-retire-ui:sha-$revision" | gzip -1 > edgez-erp-arm64.tar.gz
+          sha256sum edgez-erp-arm64.tar.gz > edgez-erp-arm64.tar.gz.sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: edgez-erp-arm64
+          path: edge/erpnext/edgez-erp-arm64.tar.gz*
+          compression-level: 0
       - name: Clean disposable ERP stack
         if: always()
         run: docker compose -f edgez/docker-compose.test.yaml down -v

@@ -97,6 +97,14 @@ if '--device-console' in sys.argv[2:]:
  change('server/src/routes/auth/sso-login.ts','${resolvePublicOrigin(request)}/auth/sso/callback',
         '${resolvePublicOrigin(request)}/contextforge/auth/sso/callback')
  change('server/src/routes/auth/sso-callback.ts',
+        '          const profile = (await res.json()) as { is_admin?: unknown } | null;\n'
+        '          user.is_admin = profile?.is_admin === true;',
+        '          const profile = (await res.json()) as { email?: string; is_active?: boolean; is_admin?: boolean } | null;\n'
+        '          if (!profile?.is_active || profile.email?.toLowerCase() !== user.email.toLowerCase()) {\n'
+        '            return reply.redirect(loginErrorRedirect("gateway_access_denied", loginState.returnTo));\n'
+        '          }\n'
+        '          user.is_admin = profile.is_admin === true;')
+ change('server/src/routes/auth/sso-callback.ts',
         '          request.log.warn({ status: res.status }, "SSO admin lookup rejected");',
         '          request.log.warn({ status: res.status }, "SSO profile rejected");\n'
         '          return reply.redirect(loginErrorRedirect("gateway_access_denied", loginState.returnTo));')

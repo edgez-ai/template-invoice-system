@@ -14,7 +14,6 @@ import (
 	"time"
 )
 
-const consolePrefix = "/contextforge"
 const uiUpstream = "http://127.0.0.1:3000"
 
 func configuredConsoleOrigin() (*url.URL, error) {
@@ -26,8 +25,8 @@ func configuredConsoleOrigin() (*url.URL, error) {
 	return origin, nil
 }
 
-func deviceConsole(admin http.Handler, origin *url.URL, local bool) http.Handler {
-	target, _ := url.Parse(uiUpstream)
+func deviceConsole(origin *url.URL, upstream string, local bool) http.Handler {
+	target, _ := url.Parse(upstream)
 	proxy := httputil.ReverseProxy{
 		Rewrite: func(request *httputil.ProxyRequest) {
 			request.SetURL(target)
@@ -42,58 +41,32 @@ func deviceConsole(admin http.Handler, origin *url.URL, local bool) http.Handler
 			}
 			request.Out.Header.Del("X-Frappe-CSRF-Token")
 		},
-		ModifyResponse: func(response *http.Response) error {
-			if location := response.Header.Get("Location"); strings.HasPrefix(location, "/") &&
-				!strings.HasPrefix(location, "//") && !strings.HasPrefix(location, consolePrefix+"/") {
-				response.Header.Set("Location", consolePrefix+location)
-			}
-			cookies := response.Header.Values("Set-Cookie")
-			response.Header.Del("Set-Cookie")
-			for _, cookie := range cookies {
-				parts := strings.Split(cookie, ";")
-				for i, part := range parts[1:] {
-					if strings.EqualFold(strings.TrimSpace(part), "path=/") {
-						parts[i+1] = " Path=" + consolePrefix + "/"
-					}
-				}
-				response.Header.Add("Set-Cookie", strings.Join(parts, ";"))
-			}
-			return nil
-		},
 	}
-	ui := http.StripPrefix(consolePrefix, &proxy)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if (local && !localManagementPeer(r.RemoteAddr)) || (!local && !loopbackPeer(r.RemoteAddr)) {
 			http.Error(w, "LAN source required", http.StatusForbidden)
-			return
-		}
-		if local && strings.HasPrefix(r.URL.Path, "/api/") {
-			// Existing token-authenticated local CLI clients do not send Origin.
-			// Browser calls must come from the dedicated console origin.
-			if value := r.Header.Get("Origin"); value != "" && value != origin.String() {
-				http.Error(w, "Invalid management origin", http.StatusForbidden)
-				return
-			}
-			admin.ServeHTTP(w, r)
 			return
 		}
 		if !strings.EqualFold(r.Host, origin.Host) {
 			http.Error(w, "Invalid console host", http.StatusMisdirectedRequest)
 			return
 		}
-		switch {
-		case r.URL.Path == "/" || r.URL.Path == consolePrefix:
-			http.Redirect(w, r, consolePrefix+"/", http.StatusFound)
-		case strings.HasPrefix(r.URL.Path, consolePrefix+"/"):
-			if r.Method != http.MethodGet && r.Method != http.MethodHead && r.Header.Get("Origin") != origin.String() {
-				http.Error(w, "Invalid console origin", http.StatusForbidden)
-				return
-			}
-			w.Header().Set("X-Frame-Options", "DENY")
-			ui.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
+		if r.Method != http.MethodGet && r.Method != http.MethodHead && r.Header.Get("Origin") != origin.String() {
+			http.Error(w, "Invalid console origin", http.StatusForbidden)
+			return
 		}
+		switch r.URL.Path {
+		case "/api/policy", "/api/bindings", "/api/lan", "/api/session", "/api/integrations", "/app.js", "/style.css":
+			http.NotFound(w, r)
+			return
+		}
+		if strings.HasPrefix(r.URL.Path, "/api/integration/") || r.URL.Path == "/contextforge" ||
+			strings.HasPrefix(r.URL.Path, "/contextforge/") {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("X-Frame-Options", "DENY")
+		proxy.ServeHTTP(w, r)
 	})
 }
 

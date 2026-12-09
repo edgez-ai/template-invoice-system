@@ -3,7 +3,7 @@
 The device image runs the Portainer agent, ContextForge and its React UI/BFF in
 one container. ContextForge sessions use a private Redis service. Ollama stays on
 the ERP workload network with its existing GPU runtime. The console is LAN-only
-by default. Use a certificate-valid local HTTPS origin on port 9081. One
+by default. Open the root of the certificate-valid local HTTPS origin on port 9081. One
 ContextForge sign-in covers both the gateway and Device Access.
 Open **Device Access** to edit Docker access and HTTP rules, approve domains
 and configure LAN HTTPS. Every request checks that the current ContextForge
@@ -16,8 +16,9 @@ listener binds only to agent loopback on 9082. Use an approved EdgeZ HTTPS
 route or a private reverse proxy tunnel to that listener. Configure the public
 hostname as `EDGEZ_CONSOLE_ORIGIN` and forward the original Host and browser
 Origin. The same console and sign-in serve LAN and internet users via this URL.
-Port 9081 remains LAN-only, with the original device token required for recovery
-CLI calls. Use a hostname distinct from ERPNext for browser cookie isolation.
+Port 9081 remains LAN-only. Use a hostname distinct from ERPNext for browser
+cookie isolation. The unified agent has no device admin token file. For recovery
+during a ContextForge outage, use the Jetson host and the saved deployment rollback.
 
 The agent alone runs as root. The gateway and UI run as separate unprivileged
 users with no inherited supplementary groups and no privilege escalation.
@@ -57,7 +58,9 @@ installing it on a device.
    and MCP. Update the candidate stack's ERP image pin before deployment.
 3. Save the original device container spec privately and arm its timed rollback.
    Preserve the enrollment, access policy, port binds, certificates, and data
-   mounts. Stop the original gateway before taking an offline copy of its
+   mounts. Remove `EDGEZ_ACCESS_ADMIN_TOKEN_FILE` from the replacement container
+   while leaving the original recovery data available to its rollback container.
+   Stop the original gateway before taking an offline copy of its
    SQLite volume including any WAL/SHM files and its encrypted-state secrets.
    Never attach two live gateways to that database. Mount the copied volume at
    `/var/lib/contextforge` with its existing UID 10001 and owner-only permissions.
@@ -72,8 +75,7 @@ installing it on a device.
    proxy target. The signed Agent binding can target `http://127.0.0.1:9082`. EdgeZ's
    managed workload installer currently provisions container-service targets;
    check support for a device-owned target before using that installer.
-   If a remote policy change locks out the route, recover through the
-   LAN-only agent API.
+   Recover from a route lockout through the Jetson host and rollback.
 5. Apply the ERP stack without the three old gateway services. Attach the device
    agent to the actual project Docker network with the sole `contextforge` DNS
    alias, removing that alias from the old stopped container first. Keep the
@@ -113,9 +115,9 @@ Add this optional object to the device's `contextforge.json`:
 ```
 
 Mount the secret as an owner-only read-only file and register
-`<console-origin>/contextforge/auth/sso/callback` as the exact client
+`<console-origin>/auth/sso/callback` as the exact client
 callback. For an EdgeZ signed HTTP binding, approve the exact outbound
-`GET /contextforge/auth/sso/login` redirect to
+`GET /auth/sso/login` redirect to
 `https://<broker-host>/realms/<realm>/protocol/openid-connect/auth`.
 Keep the return URL pinned to the same console hostname. In Keycloak, map a
 dedicated access-token audience for this client. In ContextForge, mark only the

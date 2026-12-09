@@ -10,28 +10,58 @@ import (
 
 func TestDeviceConsoleBoundaries(t *testing.T) {
 	origin, _ := url.Parse("https://device.test:9081")
-	admin := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusNoContent) })
-	handler := deviceConsole(admin, origin, true)
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Authorization") != "" {
+			t.Error("console propagated a browser bearer")
+		}
+		if r.URL.Path == "/" {
+			http.SetCookie(w, &http.Cookie{Name: "bff_sid", Value: "synthetic", Path: "/", Secure: true, HttpOnly: true})
+			w.Header().Set("Location", "/app/login")
+			w.WriteHeader(http.StatusFound)
+			return
+		}
+		if r.URL.Path == "/api/device/policy" {
+			if r.Header.Get("X-CSRF-Token") != "synthetic" {
+				t.Error("console did not preserve the BFF CSRF token")
+			}
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		http.NotFound(w, r)
+	}))
+	defer upstream.Close()
+	handler := deviceConsole(origin, upstream.URL, true)
 	for _, test := range []struct {
-		path, peer, host, origin string
-		want                     int
+		method, path, peer, host, origin string
+		want                             int
 	}{
-		{"/", "192.168.12.6:1000", "device.test:9081", "", 302},
-		{"/app.js", "192.168.12.6:1000", "device.test:9081", "", 404},
-		{"/", "192.168.12.6:1000", "foreign.test", "", 421},
-		{"/contextforge/", "203.0.113.7:1000", "device.test:9081", "", 403},
-		{"/api/policy", "192.168.12.6:1000", "device.test:9081", "https://foreign.test", 403},
-		{"/api/policy", "203.0.113.7:1000", "device.test:9081", origin.String(), 403},
-		{"/api/policy", "127.0.0.1:1000", "127.0.0.1:9081", "", 204},
+		{"GET", "/", "192.168.12.6:1000", "device.test:9081", "", 302},
+		{"GET", "/app.js", "192.168.12.6:1000", "device.test:9081", "", 404},
+		{"GET", "/", "192.168.12.6:1000", "foreign.test", "", 421},
+		{"GET", "/", "203.0.113.7:1000", "device.test:9081", "", 403},
+		{"GET", "/api/policy", "127.0.0.1:1000", "device.test:9081", "", 404},
+		{"GET", "/contextforge/", "192.168.12.6:1000", "device.test:9081", "", 404},
+		{"PUT", "/api/device/policy", "192.168.12.6:1000", "device.test:9081", "https://foreign.test", 403},
+		{"PUT", "/api/device/policy", "192.168.12.6:1000", "device.test:9081", origin.String(), 401},
 	} {
-		request := httptest.NewRequest(http.MethodGet, "https://"+test.host+test.path, nil)
+		request := httptest.NewRequest(test.method, "https://"+test.host+test.path, nil)
 		request.RemoteAddr = test.peer
 		request.Header.Set("Origin", test.origin)
 		request.Header.Set("X-Forwarded-For", "192.168.12.7")
+		request.Header.Set("Authorization", "Bearer synthetic")
+		request.Header.Set("X-Frappe-CSRF-Token", "synthetic")
 		response := httptest.NewRecorder()
 		handler.ServeHTTP(response, request)
 		if response.Code != test.want {
 			t.Errorf("%s from %s: got %d, want %d", test.path, test.peer, response.Code, test.want)
+		}
+		if test.want == 302 {
+			result := response.Result()
+			cookies := result.Cookies()
+			if result.Header.Get("Location") != "/app/login" || len(cookies) != 1 ||
+				cookies[0].Path != "/" || !cookies[0].Secure || !cookies[0].HttpOnly {
+				t.Fatal("console rewrote root login or session cookie scope")
+			}
 		}
 	}
 }
@@ -94,5 +124,21 @@ func TestConsoleDeviceAPIChecksLivePrivilege(t *testing.T) {
 	admin = false
 	if request("/api/policy", "127.0.0.1:1234") != 403 || checked != 2 {
 		t.Fatal("a demoted user retained access")
+	}
+}
+
+func TestUnifiedEngineHasNoStaticAdminCredential(t *testing.T) {
+	engine, err := openEngine(t.TempDir(), "synthetic-device", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer engine.Close()
+	request := httptest.NewRequest(http.MethodGet, "/api/policy", nil)
+	request.RemoteAddr = "127.0.0.1:1234"
+	request.Header.Set("Authorization", "Bearer old-agent-token")
+	response := httptest.NewRecorder()
+	engine.AdminHandler().ServeHTTP(response, request)
+	if response.Code != http.StatusUnauthorized {
+		t.Fatalf("static token was accepted: %d", response.Code)
 	}
 }

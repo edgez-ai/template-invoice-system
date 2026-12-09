@@ -3,6 +3,8 @@
 from pathlib import Path
 import sys
 root = Path(sys.argv[1])
+device_console = "--device-console" in sys.argv[2:]
+mount_prefix = "" if device_console else "/contextforge"
 
 def change(name, old, new, count=1):
     p = root/name
@@ -10,8 +12,8 @@ def change(name, old, new, count=1):
     assert text.count(old) == count, 'Review upstream change in '+name
     p.write_text(text.replace(old,new))
 
-(root/'src/edgez-mount.ts').write_text('''// Browser paths stay inside the ERP's authenticated gateway prefix.
-export const MOUNT_PREFIX = "/contextforge";
+(root/'src/edgez-mount.ts').write_text('''// Browser paths stay within this deployment's mount.
+export const MOUNT_PREFIX: string = "__EDGEZ_MOUNT__";
 export function mounted(path: string): string {
   if (!path.startsWith("/") || path.startsWith("//")) throw new Error("Invalid local UI path");
   return MOUNT_PREFIX + path;
@@ -19,8 +21,9 @@ export function mounted(path: string): string {
 export function logical(path: string): string {
   return path.startsWith(MOUNT_PREFIX + "/") ? path.slice(MOUNT_PREFIX.length) : path;
 }
-''')
-change('vite.config.ts','  base: "/",','  base: "/contextforge/",')
+'''.replace('__EDGEZ_MOUNT__', mount_prefix))
+if mount_prefix:
+ change('vite.config.ts','  base: "/",','  base: "/contextforge/",')
 imports = {
  'src/router/index.tsx': '../edgez-mount',
  'src/api/client.ts': '../edgez-mount',
@@ -41,7 +44,8 @@ change('src/api/client.ts','window.location.replace(target);','window.location.r
 change('src/auth/AuthContext.tsx','window.location.href = "/app/login";','window.location.href = mounted("/app/login");')
 change('src/pages/Login.tsx','window.location.href = `/auth/sso/login?next=${encodeURIComponent(returnTo)}`;','window.location.href = mounted(`/auth/sso/login?next=${encodeURIComponent(returnTo)}`);')
 change('src/api/servers.ts','authWindow.location.href = `/oauth/authorize/${validId}?popup=true&nonce=${encodeURIComponent(nonce)}`;','authWindow.location.href = mounted(`/oauth/authorize/${validId}?popup=true&nonce=${encodeURIComponent(nonce)}`);')
-change('server/src/routes/proxy/oauth-callback-url.ts','${resolvePublicOrigin(request)}/oauth/callback','${resolvePublicOrigin(request)}/contextforge/oauth/callback')
+if mount_prefix:
+ change('server/src/routes/proxy/oauth-callback-url.ts','${resolvePublicOrigin(request)}/oauth/callback','${resolvePublicOrigin(request)}/contextforge/oauth/callback')
 (root/'.dockerignore').write_text((root/'.dockerignore').read_text()+'\n!LICENSE\n')
 # Runtime uses the upstream session and CSRF implementation unchanged. Only the
 # existing ERP frontend rebases response cookie paths and redirects.
@@ -54,7 +58,7 @@ LABEL org.opencontainers.image.source="https://github.com/edgez-ai/template-invo
       ai.edgez.contextforge.ui.version="0.3.2" \\
       ai.edgez.contextforge.ui.upstream="48fa90958f18655ec4a18ecfa3398308f7f69a2d"
 ''')
-print('Applied fixed-prefix UI router/API/asset integration; upstream auth/CSRF retained')
+print(f'Applied UI routing at {mount_prefix or "/"}; upstream auth/CSRF retained')
 
 # Reviewable product additions live outside the pinned upstream tree.
 import shutil
@@ -91,11 +95,9 @@ change('src/components/plugins/PluginResults.tsx','        <DialogContent>', '  
 change('src/components/plugins/PluginResults.tsx','          {configEntries.length > 0 && (','          {plugin.name === "EdgeZFinancePolicy" && <FinancePolicySettings />}\n\n          {configEntries.length > 0 && (')
 
 # Device management is only present in the device-console variant.
-if '--device-console' in sys.argv[2:]:
+if device_console:
  change('src/api/client.ts','headers["X-CSRF-Token"] = currentCsrfToken;',
         'headers["X-Frappe-CSRF-Token"] = currentCsrfToken;')
- change('server/src/routes/auth/sso-login.ts','${resolvePublicOrigin(request)}/auth/sso/callback',
-        '${resolvePublicOrigin(request)}/contextforge/auth/sso/callback')
  change('server/src/routes/auth/sso-callback.ts',
         '          const profile = (await res.json()) as { is_admin?: unknown } | null;\n'
         '          user.is_admin = profile?.is_admin === true;',

@@ -46,7 +46,7 @@ class CaddyIntegrationTest(unittest.TestCase):
             for backend in (console, apps):
                 thread = threading.Thread(target=backend.serve_forever, daemon=True)
                 thread.start()
-            for hostname, target in (("127.0.0.1", "console"), ("app.test", "app")):
+            for hostname, target in (("192.168.12.136", "console"), ("app.test", "app")):
                 subprocess.run([sys.executable, str(Path(__file__).with_name("init-lan-tls.py")),
                                 "--host", hostname, "--output", str(root / target)],
                                stdout=subprocess.DEVNULL, check=True)
@@ -65,7 +65,7 @@ class CaddyIntegrationTest(unittest.TestCase):
             lan = state / "lan.json"
             lan.write_text(json.dumps([{"domain": "app.test", "enabled": True, "bindingId": "test"}]))
             env = {
-                "EDGEZ_CONSOLE_ORIGIN": f"https://127.0.0.1:{console_port}",
+                "EDGEZ_CONSOLE_ORIGIN": f"https://192.168.12.136:{console_port}",
                 "EDGEZ_ACCESS_UI_ADDR": f"127.0.0.1:{console_port}",
                 "EDGEZ_LAN_ADDR": f"127.0.0.1:{app_port}",
                 "EDGEZ_ACCESS_UI_CERT": str(root / "console/ui.crt"),
@@ -106,7 +106,7 @@ class CaddyIntegrationTest(unittest.TestCase):
                                            env=os.environ | {"XDG_DATA_HOME": str(root), "XDG_CONFIG_HOME": str(root)})
                 for _ in range(50):
                     try:
-                        self.assertEqual(request("127.0.0.1", console_port), (200, b"console"))
+                        self.assertEqual(request("192.168.12.136", console_port), (200, b"console"))
                         break
                     except ConnectionError:
                         time.sleep(0.1)
@@ -119,7 +119,7 @@ class CaddyIntegrationTest(unittest.TestCase):
                 subprocess.run([binary, "reload", "--address", admin, "--config", str(path)], check=True)
                 with self.assertRaises((ConnectionError, ssl.SSLError)):
                     request("app.test", app_port)
-                self.assertEqual(request("127.0.0.1", console_port), (200, b"console"))
+                self.assertEqual(request("192.168.12.136", console_port), (200, b"console"))
             finally:
                 if process is not None:
                     process.terminate()

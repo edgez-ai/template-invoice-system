@@ -97,6 +97,9 @@ def proxy_config(environ):
         raise ValueError("The console requires an HTTPS origin")
     certs = [stage_tls(Path(environ["EDGEZ_ACCESS_UI_CERT"]).read_bytes(), Path(environ["EDGEZ_ACCESS_UI_KEY"]).read_bytes())]
     servers = {"console": proxy_server(environ.get("EDGEZ_ACCESS_UI_ADDR") or ":9081", "127.0.0.1:9084")}
+    # IP-literal HTTPS clients omit SNI. Docker's local socket address can
+    # differ from the LAN IP on the certificate, so select the configured origin.
+    servers["console"]["tls_connection_policies"] = [{"default_sni": console.hostname}]
     if listener := environ.get("EDGEZ_LAN_ADDR"):
         state = Path(environ.get("DATA_PATH") or "/data") / "edgez-access"
         domains = []

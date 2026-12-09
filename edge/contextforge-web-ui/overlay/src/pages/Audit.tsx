@@ -30,6 +30,13 @@ function auditURL(server: string, trace?: string, conversation?: string, convers
   return `/app/audit?${query}`;
 }
 export function Audit() {
+  return <main className="space-y-6 p-6 lg:p-8">
+    <h1 className="text-2xl font-semibold">Audit</h1>
+    <McpAudit />
+  </main>;
+}
+
+export function McpAudit() {
   const { path, navigate } = useRouter();
   const params = new URLSearchParams(path.split("?")[1] || "");
   const requested = params.get("server"); const trace = params.get("trace");
@@ -45,8 +52,7 @@ export function Audit() {
     return () => controller.abort();
   }, []);
   const server = servers?.find(item => item.id === requested) || (!requested ? servers?.[0] : undefined);
-  return <main className="space-y-6 p-6 lg:p-8">
-    <h1 className="text-2xl font-semibold">Audit</h1>
+  return <section className="space-y-6" aria-label="MCP audit">
     <p className="text-sm text-muted-foreground">MCP request transactions and their captured request chain. Metadata only; bank transactions and financial contents are not displayed here.</p>
     {error && <p role="alert">{error}</p>}
     {!servers && !error && <p role="status">Loading virtual servers…</p>}
@@ -65,7 +71,7 @@ export function Audit() {
         conversations ? <ConversationList key={server.id} server={server.id} select={id => navigate(auditURL(server.id, undefined, id))} /> :
         <TransactionList key={`${server.id}:${conversation || "all"}`} server={server.id} conversation={conversation} select={id => navigate(auditURL(server.id, id, conversation))} openConversation={id => navigate(auditURL(server.id, undefined, id))} />}
     </>}
-  </main>;
+  </section>;
 }
 function TransactionList({ server, conversation, select, openConversation }: { server: string; conversation?: string; select: (id: string) => void; openConversation: (id: string) => void }) {
   const [days, setDays] = useState(1); const [state, setState] = useState("");

@@ -4,9 +4,9 @@ The device image runs the Portainer agent, ContextForge and its React UI/BFF in
 one container. ContextForge sessions use a private Redis service. Ollama stays on
 the ERP workload network with its existing GPU runtime. The console is LAN-only
 by default. Open the root of the certificate-valid local HTTPS origin on port 9081. One
-ContextForge sign-in covers both the gateway and Device Access.
-Open **Device Access** to edit Docker access and HTTP rules, approve domains
-and configure LAN HTTPS. Every request checks that the current ContextForge
+ContextForge sign-in covers both the gateway and device management.
+Open **Docker Access** to edit Docker permissions and **Reverse Proxy** to
+review domains, edit allowed networks and configure LAN HTTPS. Every request checks that the current ContextForge
 account is an active platform administrator. The browser uses its existing BFF
 session and CSRF protection. Device access and other ContextForge operations use
 the same account, with no second prompt for an agent token.
@@ -140,7 +140,7 @@ console listener and, when `EDGEZ_LAN_ADDR` is configured, on the application
 listener. Keep the existing host port bindings and the console certificate.
 Without this setting the native agent remains the TLS listener.
 
-In **Device Access → Reverse proxy**, review each requested domain, its
+In **Reverse Proxy**, review each requested domain, its
 upstream, supported methods, allowed paths and request limit. Approve with the
 required source CIDRs or explicitly allow any source that satisfies the other
 endpoint rules. A CIDR chosen locally must be within any network restriction
@@ -156,7 +156,7 @@ resolution. Its app backend and Caddy’s reload socket are private Unix
 sockets. The console uses its existing ContextForge admin authorization.
 The signed cloud tunnel still uses the agent’s existing policy.
 
-**Device audit log** shows recent decisions with the ContextForge administrator,
+**Audit → Device audit log** shows recent decisions with the ContextForge administrator,
 domain, action, and previous and new CIDRs. It also shows LAN route and
 certificate activity and endpoint enforcement. It does not expose broker
 tokens, TLS private keys or request bodies. The rotated agent log files remain

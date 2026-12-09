@@ -96,6 +96,9 @@ change('src/components/plugins/PluginResults.tsx','          {configEntries.leng
 
 # Device management is only present in the device-console variant.
 if device_console:
+ change('Dockerfile', 'RUN npm run build\n\n# ---- BFF dependencies ----',
+        'RUN npm run build\nCOPY --chown=1001:0 vitest.config.ts ./\n'
+        'RUN npm test -- src/pages/DeviceConsoleNavigation.test.tsx src/pages/Audit.test.tsx\n\n# ---- BFF dependencies ----')
  change('src/api/client.ts','headers["X-CSRF-Token"] = currentCsrfToken;',
         'headers["X-Frappe-CSRF-Token"] = currentCsrfToken;')
  change('server/src/routes/auth/sso-callback.ts',
@@ -118,14 +121,30 @@ if device_console:
         'import appRoute from "./routes/app.js";\nimport deviceAccess from "./routes/device-access.js";')
  change('server/src/index.ts','await fastify.register(catchAllProxyRoute);',
         'await fastify.register(deviceAccess);\nawait fastify.register(catchAllProxyRoute);')
- change('src/components/layout/Sidebar.tsx','  Activity,','  Activity,\n  ShieldCheck,')
+ change('src/components/layout/Sidebar.tsx','  Activity,','  Activity,\n  Network,\n  ShieldCheck,')
+ change('src/components/layout/Sidebar.tsx','import { useIntl }',
+        'import { useAuthContext } from "@/auth/AuthContext";\nimport { useIntl }')
+ change('src/components/layout/Sidebar.tsx','  hidden?: boolean;', '  hidden?: boolean;\n  adminOnly?: boolean;')
+ change('src/components/layout/Sidebar.tsx','  const intl = useIntl();', '  const intl = useIntl();\n  const { user } = useAuthContext();')
+ change('src/components/layout/Sidebar.tsx','.filter((item) => !item.hidden)',
+        '.filter((item) => !item.hidden && (!item.adminOnly || user?.is_admin))')
  change('src/components/layout/Sidebar.tsx','  { labelKey: "navigation.audit", path: "/app/audit", icon: Activity },',
         '  { labelKey: "navigation.audit", path: "/app/audit", icon: Activity },\n'
-        '  { labelKey: "navigation.deviceAccess", path: "/app/device-access", icon: ShieldCheck },')
- change('src/App.tsx','const Audit = lazyNamed', 'const DeviceAccess = lazyNamed(() => import("./pages/DeviceAccess"), "DeviceAccess");\nconst Audit = lazyNamed')
+        '  { labelKey: "navigation.dockerAccess", path: "/app/docker-access", icon: ShieldCheck, adminOnly: true },\n'
+        '  { labelKey: "navigation.reverseProxy", path: "/app/reverse-proxy", icon: Network, adminOnly: true },')
+ change('src/App.tsx','const Audit = lazyNamed(() => import("./pages/Audit"), "Audit");',
+        'const Audit = lazyNamed(() => import("./pages/DeviceConsoleAudit"), "DeviceConsoleAudit");\n'
+        'const DockerAccess = lazyNamed(() => import("./pages/DeviceAccess"), "DockerAccess");\n'
+        'const ReverseProxy = lazyNamed(() => import("./pages/DeviceAccess"), "ReverseProxy");\n'
+        'const LegacyDeviceAccess = lazyNamed(() => import("./pages/DeviceAccess"), "LegacyDeviceAccess");')
  change('src/App.tsx','  { path: "/app/audit", component: Audit },',
-        '  { path: "/app/audit", component: Audit },\n  { path: "/app/device-access", component: DeviceAccess },')
- for locale,label in [('en-US','Device Access'),('es-ES','Acceso al dispositivo'),('pt-BR','Acesso ao dispositivo')]:
+        '  { path: "/app/audit", component: Audit },\n'
+        '  { path: "/app/docker-access", component: DockerAccess },\n'
+        '  { path: "/app/reverse-proxy", component: ReverseProxy },\n'
+        '  { path: "/app/device-access", component: LegacyDeviceAccess },')
+ for locale,docker_label,proxy_label in [('en-US','Docker Access','Reverse Proxy'),
+     ('es-ES','Acceso a Docker','Proxy inverso'),('pt-BR','Acesso ao Docker','Proxy reverso')]:
   p=root/'src/i18n/locales'/locale/'navigation.json'
-  messages=json.loads(p.read_text());messages['navigation.deviceAccess']=label
+  messages=json.loads(p.read_text())
+  messages.update({'navigation.dockerAccess':docker_label,'navigation.reverseProxy':proxy_label})
   p.write_text(json.dumps(messages,ensure_ascii=False,indent=2)+'\n')

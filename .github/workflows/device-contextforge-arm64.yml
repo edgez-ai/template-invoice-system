@@ -59,6 +59,11 @@ jobs:
           docker build -f edge/device-agent/Dockerfile --build-arg GATEWAY_IMAGE="$gateway" \
             --build-arg CONSOLE_IMAGE=edgez-device-console:ci -t edgez-device:ci .
           test "$(docker image inspect edgez-device:ci --format '{{.Architecture}}')" = arm64
+          container=$(docker create edgez-device:ci)
+          trap 'docker rm "$container" >/dev/null' EXIT
+          docker cp "$container:/usr/local/bin/caddy" "$RUNNER_TEMP/edgez-caddy"
+          chmod +x "$RUNNER_TEMP/edgez-caddy"
+          EDGEZ_TEST_CADDY="$RUNNER_TEMP/edgez-caddy" python3 -m unittest discover -s edge/device-agent -p 'test_caddy_runtime.py' -v
           docker run --rm --network none edgez-device:ci --help
           docker run --rm --network none --user 10001:10001 --entrypoint python3 edgez-device:ci \
             /opt/edgez-agent/unprivileged.py /usr/local/bin/node --version

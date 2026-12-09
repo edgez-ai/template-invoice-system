@@ -14,3 +14,4 @@
 !edge/contextforge/entrypoint.py
 !edge/device-agent/
 !edge/device-agent/*.py
+!edge/device-agent/CADDY-LICENSE

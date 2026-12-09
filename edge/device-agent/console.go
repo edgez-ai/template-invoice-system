@@ -151,7 +151,8 @@ func consoleDeviceAPI(e *Engine, identify func(context.Context, string) (string,
 			return
 		}
 		switch r.Method + " " + r.URL.Path {
-		case "GET /api/policy", "PUT /api/policy",
+		case "GET /api/audit", "GET /api/proxy",
+			"GET /api/policy", "PUT /api/policy",
 			"GET /api/bindings", "PUT /api/bindings", "DELETE /api/bindings",
 			"GET /api/lan", "POST /api/lan":
 		default:
@@ -176,7 +177,16 @@ func consoleDeviceAPI(e *Engine, identify func(context.Context, string) (string,
 			http.Error(w, "ContextForge platform administrator required", http.StatusForbidden)
 			return
 		}
-		admin.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), consoleAdminContext{}, actor)))
+		switch r.URL.Path {
+		case "/api/audit":
+			e.recentDeviceAudit(w)
+		case "/api/proxy":
+			w.Header().Set("Content-Type", "application/json")
+			_ = json.NewEncoder(w).Encode(map[string]bool{"caddy": os.Getenv("EDGEZ_CONSOLE_CADDY") == "true"})
+		default:
+			ctx := context.WithValue(r.Context(), consoleAdminContext{}, actor)
+			admin.ServeHTTP(w, r.WithContext(context.WithValue(ctx, adminActorKey{}, actor)))
+		}
 	})
 }
 

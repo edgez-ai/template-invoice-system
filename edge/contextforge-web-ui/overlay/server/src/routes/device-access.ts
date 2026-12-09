@@ -5,6 +5,8 @@ const methods: Record<string, string[]> = {
   policy: ["GET", "PUT"],
   bindings: ["GET", "PUT", "DELETE"],
   lan: ["GET", "POST"],
+  audit: ["GET"],
+  proxy: ["GET"],
 };
 
 function protectWrite(request: FastifyRequest, reply: FastifyReply, done: HookHandlerDoneFunction) {

@@ -131,3 +131,33 @@ for the provider update request. Removing the
 OAuth2 and no OIDC must be configured using a supported broker connector.
 
 ERP OAuth for the finance MCP endpoint is independent of console sign-in.
+
+## Caddy and reverse-proxy management
+
+The agent image includes a digest-pinned Caddy build for ARM64. Set
+`EDGEZ_CONSOLE_CADDY=true` to terminate LAN HTTPS at Caddy on the existing
+console listener and, when `EDGEZ_LAN_ADDR` is configured, on the application
+listener. Keep the existing host port bindings and the console certificate.
+Without this setting the native agent remains the TLS listener.
+
+In **Device Access → Reverse proxy**, review each requested domain, its
+upstream, supported methods, allowed paths and request limit. Approve with the
+required source CIDRs or explicitly allow any source that satisfies the other
+endpoint rules. A CIDR chosen locally must be within any network restriction
+in the proposal. Edit the allowed networks on an approved route, revoke it,
+or reject a pending request.
+
+To serve a domain over LAN HTTPS, choose an approved public root domain backed
+by a container service, enter its EdgeZ certificate broker details, and enable
+the route. The agent continues to validate and renew its dedicated domain
+certificate. Caddy picks up changes and renewed certificates automatically.
+Traffic goes through the agent’s existing endpoint policy and Docker target
+resolution. Its app backend and Caddy’s reload socket are private Unix
+sockets. The console uses its existing ContextForge admin authorization.
+The signed cloud tunnel still uses the agent’s existing policy.
+
+**Device audit log** shows recent decisions with the ContextForge administrator,
+domain, action, and previous and new CIDRs. It also shows LAN route and
+certificate activity and endpoint enforcement. It does not expose broker
+tokens, TLS private keys or request bodies. The rotated agent log files remain
+the source for events outside the recent view.

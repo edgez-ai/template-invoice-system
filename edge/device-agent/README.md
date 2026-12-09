@@ -2,20 +2,22 @@
 
 The device image runs the Portainer agent, ContextForge and its React UI/BFF in
 one container. ContextForge sessions use a private Redis service. Ollama stays on
-the ERP workload network with its existing GPU runtime. The device console runs
-from the same HTTPS URL on the LAN or internet, with one ContextForge sign-in.
+the ERP workload network with its existing GPU runtime. The console is LAN-only
+by default. Use a certificate-valid local HTTPS origin on port 9081. One
+ContextForge sign-in covers both the gateway and Device Access.
 Open **Device Access** to edit Docker access and HTTP rules, approve domains
 and configure LAN HTTPS. Every request checks that the current ContextForge
 account is an active platform administrator. The browser uses its existing BFF
 session and CSRF protection. Device access and other ContextForge operations use
 the same account, with no second prompt for an agent token.
 
-The internet listener binds only to agent loopback on 9082. Use an approved
-EdgeZ HTTPS route or a private reverse proxy tunnel to this listener. Configure
-the public hostname as `EDGEZ_CONSOLE_ORIGIN`, and forward the original Host
-and browser Origin. Never publish port 9082 directly. Port 9081 remains the
-LAN-only recovery API, with the original device token required for CLI use.
-Use a hostname distinct from ERPNext for browser cookie isolation.
+Internet access is optional. When enabled explicitly, the reverse proxy
+listener binds only to agent loopback on 9082. Use an approved EdgeZ HTTPS
+route or a private reverse proxy tunnel to that listener. Configure the public
+hostname as `EDGEZ_CONSOLE_ORIGIN` and forward the original Host and browser
+Origin. The same console and sign-in serve LAN and internet users via this URL.
+Port 9081 remains LAN-only, with the original device token required for recovery
+CLI calls. Use a hostname distinct from ERPNext for browser cookie isolation.
 
 The agent alone runs as root. The gateway and UI run as separate unprivileged
 users with no inherited supplementary groups and no privilege escalation.
@@ -47,10 +49,11 @@ installing it on a device.
    DNS name `contextforge-ui-redis` on a device-owned bridge shared with the
    agent. The new session namespace prompts a fresh ContextForge login.
    Mount the generated config at `/etc/edgez/contextforge.json` read-only and
-   set `EDGEZ_CONSOLE_ORIGIN` to the one HTTPS URL used from LAN and internet.
-   Set `EDGEZ_CONSOLE_PUBLIC=true` to enable the loopback proxy target. The
-   Jetson's legacy management port is not the public entry point.
-   The signed Agent binding can target `http://127.0.0.1:9082`. EdgeZ's
+   set `EDGEZ_CONSOLE_ORIGIN` to the local, certificate-valid HTTPS origin
+   including port 9081. Leave `EDGEZ_CONSOLE_PUBLIC` unset for LAN-only operation.
+   For an explicitly requested internet deployment, set `EDGEZ_CONSOLE_ORIGIN`
+   to the public HTTPS origin and `EDGEZ_CONSOLE_PUBLIC=true` to enable the private
+   proxy target. The signed Agent binding can target `http://127.0.0.1:9082`. EdgeZ's
    managed workload installer currently provisions container-service targets;
    check support for a device-owned target before using that installer.
    If a remote policy change locks out the route, recover through the
@@ -94,7 +97,7 @@ Add this optional object to the device's `contextforge.json`:
 ```
 
 Mount the secret as an owner-only read-only file and register
-`https://<console-host>/contextforge/auth/sso/callback` as the exact client
+`<console-origin>/contextforge/auth/sso/callback` as the exact client
 callback. For an EdgeZ signed HTTP binding, approve the exact outbound
 `GET /contextforge/auth/sso/login` redirect to
 `https://<broker-host>/realms/<realm>/protocol/openid-connect/auth`.

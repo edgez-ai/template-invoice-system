@@ -43,6 +43,7 @@ jobs:
           cache-dependency-path: agent/go.sum
       - name: Test and build the native agent
         run: |
+          python3 -m unittest discover -s edge/device-agent -q
           python3 edge/device-agent/patch-agent.py agent
           (cd agent && go test -race ./accesscontrol && make agent credential-helper healthy PLATFORM=linux ARCH=arm64)
       - name: Build the integrated ContextForge UI
@@ -63,3 +64,37 @@ jobs:
               -v /var/run/docker.sock:/var/run/docker.sock --entrypoint python3 edgez-device:ci \
               /opt/edgez-agent/unprivileged.py /usr/local/bin/node --version
           done
+
+  erp-migration:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: edge/erpnext
+    env:
+      ERPNEXT_IMAGE: edgez-erp-retire-ui:ci
+      ERPNEXT_PUBLIC_URL: https://ci.example.invalid
+      ERPNEXT_BIND_ADDRESS: 127.0.0.1
+      ERPNEXT_HTTP_PORT: 8080
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Build exact ERP control image
+        run: |
+          (cd edgez/finance-widget && npm ci --ignore-scripts && npm run build)
+          revision=$(git rev-parse HEAD)
+          docker build --build-arg VCS_REF="$revision" -t "$ERPNEXT_IMAGE" -f edgez/control.Dockerfile .
+      - name: Verify the migration removes ERP management and preserves finance
+        run: |
+          docker compose -f edgez/docker-compose.test.yaml up -d
+          docker compose -f edgez/docker-compose.test.yaml run --rm --no-deps -T \
+            --entrypoint env/bin/python -v "$PWD/edgez/ci-apps.py:/tmp/ci-apps.py:ro" create-site /tmp/ci-apps.py
+          docker compose -f edgez/docker-compose.test.yaml run --rm --no-deps -T --user 0 \
+            --entrypoint python3 -v "$PWD/edgez/ci-contextforge.py:/tmp/ci-contextforge.py:ro" contextforge /tmp/ci-contextforge.py
+          docker compose -f edgez/docker-compose.test.yaml run --rm --no-deps -T \
+            --entrypoint env/bin/python -v "$PWD/edgez/ci-finance.py:/tmp/ci-finance.py:ro" create-site /tmp/ci-finance.py
+      - name: Clean disposable ERP stack
+        if: always()
+        run: docker compose -f edgez/docker-compose.test.yaml down -v

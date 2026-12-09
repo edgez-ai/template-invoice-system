@@ -3,16 +3,19 @@
 The device image runs the Portainer agent, ContextForge and its React UI/BFF in
 one container. ContextForge sessions use a private Redis service. Ollama stays on
 the ERP workload network with its existing GPU runtime. The device console runs
-at the agent's management HTTPS address on port 9081. Sign in with ContextForge,
-then open **Device Access** to edit Docker access and HTTP rules, make domain
-approval decisions and configure LAN HTTPS. The page uses the existing device
-admin token for privileged operations and holds it only in memory. HTTP rules
-retain the agent's existing JSON format and server-side validation.
+from the same HTTPS URL on the LAN or internet, with one ContextForge sign-in.
+Open **Device Access** to edit Docker access and HTTP rules, approve domains
+and configure LAN HTTPS. Every request checks that the current ContextForge
+account is an active platform administrator. The browser uses its existing BFF
+session and CSRF protection. Device access and other ContextForge operations use
+the same account, with no second prompt for an agent token.
 
-The agent terminates device-console HTTPS and checks the actual socket peer.
-Port 9081 must remain bound to the LAN and loopback. Use a valid TLS certificate
-and a device hostname distinct from ERPNext, since browser cookies are scoped
-by hostname across ports. Do not register this listener as a public EdgeZ route.
+The internet listener binds only to agent loopback on 9082. Use an approved
+EdgeZ HTTPS route or a private reverse proxy tunnel to this listener. Configure
+the public hostname as `EDGEZ_CONSOLE_ORIGIN`, and forward the original Host
+and browser Origin. Never publish port 9082 directly. Port 9081 remains the
+LAN-only recovery API, with the original device token required for CLI use.
+Use a hostname distinct from ERPNext for browser cookie isolation.
 
 The agent alone runs as root. The gateway and UI run as separate unprivileged
 users with no inherited supplementary groups and no privilege escalation.
@@ -44,14 +47,21 @@ installing it on a device.
    DNS name `contextforge-ui-redis` on a device-owned bridge shared with the
    agent. The new session namespace prompts a fresh ContextForge login.
    Mount the generated config at `/etc/edgez/contextforge.json` read-only and
-   set `EDGEZ_CONSOLE_ORIGIN` to the exact device HTTPS origin including :9081.
+   set `EDGEZ_CONSOLE_ORIGIN` to the one HTTPS URL used from LAN and internet.
+   Set `EDGEZ_CONSOLE_PUBLIC=true` to enable the loopback proxy target. The
+   Jetson's legacy management port is not the public entry point.
+   The signed Agent binding can target `http://127.0.0.1:9082`. EdgeZ's
+   managed workload installer currently provisions container-service targets;
+   check support for a device-owned target before using that installer.
+   If a remote policy change locks out the route, recover through the
+   LAN-only agent API.
 5. Apply the ERP stack without the three old gateway services. Attach the device
    agent to the actual project Docker network with the sole `contextforge` DNS
    alias, removing that alias from the old stopped container first. Keep the
    existing Ollama alias. Preserve the same ERP `/mcp/erp` URL and callback
    credentials. The device now owns ContextForge independently of ERP releases.
-6. Verify agent enrollment, LAN TLS, device settings authentication, denied
-   public/admin routes, retained gateway tools and policy, a live financial
+6. Verify agent enrollment, LAN TLS, same-origin login and denied unauthenticated, non-admin and CSRF-invalid
+   settings requests, inaccessible internal admin ports, retained gateway tools and policy, a live financial
    read, and absence of the ERP menu entries. Disarm rollback only after these
    checks pass. On rollback, restore the previous agent and stack and resume
    the original gateway volume. Preserve any post-cutover gateway updates before
@@ -59,3 +69,44 @@ installing it on a device.
 
 The candidate renderer preserves volumes. It does not stop containers, transfer
 secrets, or edit the active project deployment.
+
+## Optional OAuth2 providers
+
+ContextForge's own accounts remain available. To offer multiple OAuth2 vendors
+for sign-in, configure those vendors as identity providers in a Keycloak broker
+realm. This uses the successor UI's existing OIDC authorization-code and PKCE
+flow. Keycloak handles the vendor connections. This image does not implement a
+different direct OAuth client for each vendor. Provision users and manage their
+teams and roles in ContextForge. Broker roles and teams are not imported, and
+federated sign-in does not automatically create accounts or grant device access.
+
+Add this optional object to the device's `contextforge.json`:
+
+```json
+{
+  "oidc": {
+    "broker_url": "https://login.example.invalid",
+    "realm": "edgez",
+    "client_id": "contextforge",
+    "client_secret_file": "/run/secrets/contextforge-oidc"
+  }
+}
+```
+
+Mount the secret as an owner-only read-only file and register
+`https://<console-host>/contextforge/auth/sso/callback` as the exact client
+callback. For an EdgeZ signed HTTP binding, approve the exact outbound
+`GET /contextforge/auth/sso/login` redirect to
+`https://<broker-host>/realms/<realm>/protocol/openid-connect/auth`.
+Keep the return URL pinned to the same console hostname. In Keycloak, map a
+dedicated access-token audience for this client. In ContextForge, mark only the
+bootstrapped `keycloak` provider as `trusted_for_api_auth` and set
+`api_audience` to that value through the native SSO provider admin API.
+The gateway refuses tokens until this explicit trust is configured. Its API
+token validation checks issuer, signature and audience. Review the
+[upstream Keycloak setup](https://github.com/contextforge-org/contextforge-web-ui/blob/48fa90958f18655ec4a18ecfa3398308f7f69a2d/docs/sso-keycloak-setup.md)
+for the provider update request. Removing the
+`oidc` object and restarting disables broker sign-in. A provider with only
+OAuth2 and no OIDC must be configured using a supported broker connector.
+
+ERP OAuth for the finance MCP endpoint is independent of console sign-in.

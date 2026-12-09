@@ -1,7 +1,10 @@
 package accesscontrol
 
 import (
+	"context"
+	"encoding/json"
 	"errors"
+	"io"
 	"net"
 	"net/http"
 	"net/http/httputil"
@@ -23,13 +26,21 @@ func configuredConsoleOrigin() (*url.URL, error) {
 	return origin, nil
 }
 
-func deviceConsole(admin http.Handler, origin *url.URL) http.Handler {
+func deviceConsole(admin http.Handler, origin *url.URL, local bool) http.Handler {
 	target, _ := url.Parse(uiUpstream)
 	proxy := httputil.ReverseProxy{
 		Rewrite: func(request *httputil.ProxyRequest) {
 			request.SetURL(target)
 			request.Out.Host = origin.Host
+			request.Out.Header.Set("X-Forwarded-Proto", "https")
+			request.Out.Header.Set("X-Forwarded-Host", origin.Host)
 			request.Out.Header.Del("Authorization")
+			// Use the header already carried by EdgeZ application ingress.
+			request.Out.Header.Del("X-CSRF-Token")
+			if value := request.In.Header.Get("X-Frappe-CSRF-Token"); value != "" {
+				request.Out.Header.Set("X-CSRF-Token", value)
+			}
+			request.Out.Header.Del("X-Frappe-CSRF-Token")
 		},
 		ModifyResponse: func(response *http.Response) error {
 			if location := response.Header.Get("Location"); strings.HasPrefix(location, "/") &&
@@ -52,11 +63,11 @@ func deviceConsole(admin http.Handler, origin *url.URL) http.Handler {
 	}
 	ui := http.StripPrefix(consolePrefix, &proxy)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if !localManagementPeer(r.RemoteAddr) {
+		if (local && !localManagementPeer(r.RemoteAddr)) || (!local && !loopbackPeer(r.RemoteAddr)) {
 			http.Error(w, "LAN source required", http.StatusForbidden)
 			return
 		}
-		if strings.HasPrefix(r.URL.Path, "/api/") {
+		if local && strings.HasPrefix(r.URL.Path, "/api/") {
 			// Existing token-authenticated local CLI clients do not send Origin.
 			// Browser calls must come from the dedicated console origin.
 			if value := r.Header.Get("Origin"); value != "" && value != origin.String() {
@@ -74,6 +85,10 @@ func deviceConsole(admin http.Handler, origin *url.URL) http.Handler {
 		case r.URL.Path == "/" || r.URL.Path == consolePrefix:
 			http.Redirect(w, r, consolePrefix+"/", http.StatusFound)
 		case strings.HasPrefix(r.URL.Path, consolePrefix+"/"):
+			if r.Method != http.MethodGet && r.Method != http.MethodHead && r.Header.Get("Origin") != origin.String() {
+				http.Error(w, "Invalid console origin", http.StatusForbidden)
+				return
+			}
 			w.Header().Set("X-Frame-Options", "DENY")
 			ui.ServeHTTP(w, r)
 		default:
@@ -118,4 +133,82 @@ func serveFinanceTransport(listener net.Listener) {
 	if err := server.Serve(listener); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		_ = listener.Close()
 	}
+}
+
+type consoleAdminContext struct{}
+
+func loopbackPeer(address string) bool {
+	host, _, err := net.SplitHostPort(address)
+	ip := net.ParseIP(host)
+	return err == nil && ip != nil && ip.IsLoopback()
+}
+
+func consoleIdentity(ctx context.Context, bearer string) (string, bool) {
+	client := &http.Client{Timeout: 4 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error {
+		return http.ErrUseLastResponse
+	}, Transport: &http.Transport{}}
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, "http://127.0.0.1:4446/auth/email/me", nil)
+	if err != nil {
+		return "", false
+	}
+	request.Header.Set("Authorization", bearer)
+	response, err := client.Do(request)
+	if err != nil {
+		return "", false
+	}
+	defer response.Body.Close()
+	var profile struct {
+		Email                  string `json:"email"`
+		Admin                  bool   `json:"is_admin"`
+		Active                 bool   `json:"is_active"`
+		PasswordChangeRequired bool   `json:"password_change_required"`
+	}
+	if response.StatusCode != http.StatusOK || json.NewDecoder(io.LimitReader(response.Body, 8192)).Decode(&profile) != nil {
+		return "", false
+	}
+	return profile.Email, profile.Email != "" && profile.Admin && profile.Active && !profile.PasswordChangeRequired
+}
+
+func consoleDeviceAPI(e *Engine, identify func(context.Context, string) (string, bool)) http.Handler {
+	admin := e.AdminHandler()
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		if !loopbackPeer(r.RemoteAddr) {
+			http.Error(w, "Local console required", http.StatusForbidden)
+			return
+		}
+		switch r.Method + " " + r.URL.Path {
+		case "GET /api/policy", "PUT /api/policy",
+			"GET /api/bindings", "PUT /api/bindings", "DELETE /api/bindings",
+			"GET /api/lan", "POST /api/lan":
+		default:
+			http.NotFound(w, r)
+			return
+		}
+		bearer := r.Header.Get("Authorization")
+		actor, ok := "", false
+		if strings.HasPrefix(bearer, "Bearer ") {
+			actor, ok = identify(r.Context(), bearer)
+		}
+		audit := Audit{Actor: actor, Action: "console." + r.Method, Target: r.URL.Path, Decision: "allow"}
+		if !ok {
+			audit.Actor = "unverified"
+			audit.Decision = "deny"
+		}
+		if err := e.record(audit); err != nil {
+			http.Error(w, "Audit unavailable", http.StatusServiceUnavailable)
+			return
+		}
+		if !ok {
+			http.Error(w, "ContextForge platform administrator required", http.StatusForbidden)
+			return
+		}
+		admin.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), consoleAdminContext{}, actor)))
+	})
+}
+
+func serveConsole(listener net.Listener, handler http.Handler) {
+	server := &http.Server{Handler: handler, ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout: 20 * time.Second, IdleTimeout: time.Minute, MaxHeaderBytes: 32 << 10}
+	_ = server.Serve(listener)
 }

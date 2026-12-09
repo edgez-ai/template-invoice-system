@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { FormEvent } from "react";
+import { api } from "@/api/client";
 
 type Policy = {
   revision: number;
@@ -25,8 +25,6 @@ function PermissionFields({ selected, change }: { selected: string[]; change: (v
 }
 
 export function DeviceAccess() {
-  const [entry, setEntry] = useState("");
-  const [token, setToken] = useState("");
   const [policy, setPolicy] = useState<Policy>();
   const [rules, setRules] = useState("[]");
   const [bindings, setBindings] = useState<Binding[]>([]);
@@ -38,29 +36,16 @@ export function DeviceAccess() {
   const field = "rounded border bg-background p-2";
   const button = "rounded border px-3 py-2 disabled:opacity-50";
 
-  async function request(path: string, method = "GET", data?: unknown, secret = token) {
-    const response = await fetch(path, {
-      method, redirect: "error", cache: "no-store", credentials: "omit",
-      headers: { Authorization: "Bearer " + secret, "Content-Type": "application/json" },
-      body: data === undefined ? undefined : JSON.stringify(data),
-    });
-    if (!response.ok) {
-      const error = await response.text();
-      throw new Error(error.length < 400 ? error.trim() : "Device access request failed.");
-    }
-    return response.status === 204 ? undefined : response.json();
-  }
-
   function receive(next: Policy) {
     setPolicy(next);
     setRules(JSON.stringify(next.endpoints ?? [], null, 2));
   }
 
-  async function load(secret = token) {
+  async function load() {
     const [next, domains, routes] = await Promise.all([
-      request("/api/policy", "GET", undefined, secret),
-      request("/api/bindings", "GET", undefined, secret),
-      request("/api/lan", "GET", undefined, secret),
+      api.get<Policy>("/api/device/policy"),
+      api.get<Binding[]>("/api/device/bindings"),
+      api.get<LanRoute[]>("/api/device/lan"),
     ]);
     receive(next);
     setBindings(domains ?? []);
@@ -80,33 +65,16 @@ export function DeviceAccess() {
     }
   }
 
-  function unlock(event: FormEvent) {
-    event.preventDefault();
-    void perform(async () => {
-      await request("/api/session", "POST", undefined, entry);
-      await load(entry);
-      setToken(entry);
-      setEntry("");
-    }, "Device settings unlocked.");
-  }
-
   return <main className="mx-auto max-w-5xl space-y-5 p-6">
     <h1 className="text-2xl font-semibold">Device Access</h1>
     <p role="status">{message}</p>
-    {!token || !policy ? <form onSubmit={unlock} className="flex max-w-md flex-col gap-3">
-      <label className="flex flex-col gap-2">Device admin token
-        <input className={field} type="password" autoComplete="off" value={entry}
-          onChange={(event) => setEntry(event.target.value)} required />
-      </label>
-      <button className={button} disabled={busy}>Unlock settings</button>
-    </form> : <fieldset disabled={busy} className="space-y-5">
+    {!policy ? <button className={button} disabled={busy}
+      onClick={() => void perform(load, "Device settings loaded.")}>Load device settings</button> : <fieldset disabled={busy} className="space-y-5">
       <div className="flex flex-wrap gap-2">
         <button className={button} aria-pressed={tab === "docker"} onClick={() => setTab("docker")}>Docker</button>
         <button className={button} aria-pressed={tab === "http"} onClick={() => setTab("http")}>HTTP and HTTPS</button>
         <button className={button} onClick={() => void perform(() => load(), "Saved settings reloaded.")}>Reload saved settings</button>
-        <button className={button} onClick={() => {
-          setToken(""); setPolicy(undefined); setRules("[]"); setBindings([]); setLan([]); setSelection(undefined); setMessage("");
-        }}>Lock settings</button>
+
       </div>
       {tab === "docker" ? <section className="space-y-4">
         <label><input type="checkbox" checked={policy.remoteEnabled}
@@ -141,7 +109,7 @@ export function DeviceAccess() {
           <p>{binding.domain}{binding.basePath} · {binding.status} · {binding.public ? "Public" : "Organization sign-in"}</p>
           <details><summary>Review requested endpoint</summary><pre className="overflow-auto">{JSON.stringify(binding.endpoint, null, 2)}</pre></details>
           <button className={button} onClick={() => void perform(async () => {
-            await request("/api/bindings", "PUT", { id: binding.id, approve: binding.status !== "approved", revision: policy.revision });
+            await api.put("/api/device/bindings", { id: binding.id, approve: binding.status !== "approved", revision: policy.revision });
             await load();
           }, "Domain decision saved.")}>{binding.status === "approved" ? "Revoke access" : "Approve domain"}</button>
         </div>)}
@@ -156,9 +124,9 @@ export function DeviceAccess() {
           const brokerToken = new FormData(event.currentTarget).get("brokerToken");
           void perform(async () => {
             const { domain, bindingId, brokerUrl, enabled } = selection;
-            await request("/api/lan", "POST", { domain, bindingId, brokerUrl, enabled, brokerToken });
+            await api.post("/api/device/lan", { domain, bindingId, brokerUrl, enabled, brokerToken });
             setSelection(undefined);
-            setLan((await request("/api/lan")) ?? []);
+            setLan((await api.get<LanRoute[]>("/api/device/lan")) ?? []);
           }, "LAN route saved.");
         }}>
           {(["domain", "bindingId", "brokerUrl"] as const).map((name) =>
@@ -173,7 +141,7 @@ export function DeviceAccess() {
       <button className={button} onClick={() => void perform(async () => {
         const endpoints: unknown = JSON.parse(rules);
         if (!Array.isArray(endpoints)) throw new Error("HTTP endpoint rules must be a JSON array.");
-        receive(await request("/api/policy", "PUT", { ...policy, endpoints }));
+        receive(await api.put<Policy>("/api/device/policy", { ...policy, endpoints }));
       }, "Policy saved. Existing remote sessions were disconnected.")}>Save access policy</button>
     </fieldset>}
   </main>;

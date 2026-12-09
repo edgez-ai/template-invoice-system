@@ -1,6 +1,7 @@
 """Run device and ContextForge processes with separate operating-system identities."""
 import json
 import os
+import re
 from pathlib import Path
 import signal
 import subprocess
@@ -29,6 +30,49 @@ def launch(argv, directory, environment, uid=None):
     )
 
 
+
+def oidc_environment(oidc):
+    """Reuse the upstream Keycloak OIDC client as a multi-vendor identity broker."""
+    settings = {
+        "SSO_ENABLED": "false",
+        "SSO_KEYCLOAK_ENABLED": "false",
+        "SSO_API_TOKEN_AUTH_ENABLED": "false",
+        "SSO_AUTO_CREATE_USERS": "false",
+        "SSO_REQUIRE_ADMIN_APPROVAL": "true",
+        "SSO_KEYCLOAK_MAP_REALM_ROLES": "false",
+        "SSO_KEYCLOAK_MAP_CLIENT_ROLES": "false",
+        "SSO_KEYCLOAK_ROLE_MAPPINGS": "{}",
+        "SSO_AUTO_ADMIN_DOMAINS": "[]",
+        "PUBLIC_REGISTRATION_ENABLED": "false",
+    }
+    if oidc is None:
+        return settings
+    if not isinstance(oidc, dict) or set(oidc) != {"broker_url", "realm", "client_id", "client_secret_file"}:
+        raise ValueError("Invalid OIDC broker configuration")
+    if any(not isinstance(value, str) or not value for value in oidc.values()):
+        raise ValueError("OIDC broker fields must be nonempty strings")
+    origin = urlsplit(oidc["broker_url"])
+    if (origin.scheme != "https" or not origin.hostname or origin.username is not None
+            or origin.path not in ("", "/") or origin.query or origin.fragment):
+        raise ValueError("Use the exact HTTPS origin of the OIDC broker")
+    if not re.fullmatch(r"[a-zA-Z0-9._-]{1,128}", oidc["realm"]) or oidc["realm"] in (".", ".."):
+        raise ValueError("Expected a single OIDC realm name")
+    secret_path = Path(oidc["client_secret_file"])
+    if not secret_path.is_absolute() or secret_path.stat().st_mode & 0o077:
+        raise ValueError("The OIDC client secret must be an owner-only file")
+    secret = secret_path.read_text().strip()
+    if not secret or len(secret) > 4096 or "\x00" in secret or "\n" in secret:
+        raise ValueError("Invalid OIDC client secret")
+    return settings | {
+        "SSO_ENABLED": "true",
+        "SSO_KEYCLOAK_ENABLED": "true",
+        "SSO_API_TOKEN_AUTH_ENABLED": "true",
+        "SSO_KEYCLOAK_BASE_URL": oidc["broker_url"].rstrip("/"),
+        "SSO_KEYCLOAK_REALM": oidc["realm"],
+        "SSO_KEYCLOAK_CLIENT_ID": oidc["client_id"],
+        "SSO_KEYCLOAK_CLIENT_SECRET": secret,
+    }
+
 def main():
     if len(sys.argv) > 1:
         os.execv(AGENT / "agent", [str(AGENT / "agent"), *sys.argv[1:]])
@@ -49,6 +93,9 @@ def main():
         "REDIS_URL": config["redis_url"], "REDIS_KEY_PREFIX": "edgez-device-console",
         "SESSION_TTL_SECONDS": "3600", "SSO_ENABLED": "false", "TRUST_PROXY": "false",
     }
+    oidc = oidc_environment(config.get("oidc"))
+    gateway.update(oidc)
+    console.update(oidc)
     children = {}
     workers = {
         "ContextForge": ([sys.executable, "/app/edgez-entrypoint.py"], "/app", gateway, 10001),

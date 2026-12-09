@@ -1,13 +1,12 @@
 ARG GATEWAY_IMAGE
 ARG CONSOLE_IMAGE
 FROM ${CONSOLE_IMAGE} AS console
-USER root
-RUN cp "$(command -v node)" /tmp/edgez-node
+FROM node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS node_runtime
 
 FROM ${GATEWAY_IMAGE}
 USER root
 RUN microdnf install -y --nodocs --setopt=install_weak_deps=0 libatomic libstdc++ && microdnf clean all
-COPY --from=console /tmp/edgez-node /usr/local/bin/node
+COPY --from=node_runtime /usr/local/bin/node /usr/local/bin/node
 COPY --from=console /opt/app-root/src /opt/edgez-console
 COPY --from=console /licenses/ /licenses/
 COPY agent/dist/agent agent/dist/healthy agent/dist/docker-credential-portainer /opt/edgez-agent/

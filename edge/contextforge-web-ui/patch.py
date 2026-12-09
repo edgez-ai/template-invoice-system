@@ -92,6 +92,22 @@ change('src/components/plugins/PluginResults.tsx','          {configEntries.leng
 
 # Device management is only present in the device-console variant.
 if '--device-console' in sys.argv[2:]:
+ change('src/api/client.ts','headers["X-CSRF-Token"] = currentCsrfToken;',
+        'headers["X-Frappe-CSRF-Token"] = currentCsrfToken;')
+ change('server/src/routes/auth/sso-login.ts','${resolvePublicOrigin(request)}/auth/sso/callback',
+        '${resolvePublicOrigin(request)}/contextforge/auth/sso/callback')
+ change('server/src/routes/auth/sso-callback.ts',
+        '          request.log.warn({ status: res.status }, "SSO admin lookup rejected");',
+        '          request.log.warn({ status: res.status }, "SSO profile rejected");\n'
+        '          return reply.redirect(loginErrorRedirect("gateway_access_denied", loginState.returnTo));')
+ change('server/src/routes/auth/sso-callback.ts',
+        '        request.log.warn({ err }, "SSO admin lookup failed");',
+        '        request.log.warn({ err }, "SSO profile lookup failed");\n'
+        '        return reply.redirect(loginErrorRedirect("gateway_access_denied", loginState.returnTo));')
+ change('server/src/index.ts','import appRoute from "./routes/app.js";',
+        'import appRoute from "./routes/app.js";\nimport deviceAccess from "./routes/device-access.js";')
+ change('server/src/index.ts','await fastify.register(catchAllProxyRoute);',
+        'await fastify.register(deviceAccess);\nawait fastify.register(catchAllProxyRoute);')
  change('src/components/layout/Sidebar.tsx','  Activity,','  Activity,\n  ShieldCheck,')
  change('src/components/layout/Sidebar.tsx','  { labelKey: "navigation.audit", path: "/app/audit", icon: Activity },',
         '  { labelKey: "navigation.audit", path: "/app/audit", icon: Activity },\n'

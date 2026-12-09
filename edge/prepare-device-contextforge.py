@@ -27,7 +27,7 @@ def prepare(stack, erp_origin):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stack", type=Path, default=Path(__file__).parents[1] / "stack.json")
+    parser.add_argument("--stack", type=Path, default=Path(__file__).with_name("stack.json"))
     parser.add_argument("--erp-origin", required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()

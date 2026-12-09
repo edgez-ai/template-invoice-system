@@ -17,7 +17,7 @@ root or request privileged mode. Recheck that group mapping on another device.
 Hosted ARM64 CI tests immutable packaging, model blob hashes, offline loading,
 structured JSON output and rejection of CPU-only readiness. It cannot certify
 GPU inference. `ci.py` without `--schema-only` is the strict synthetic classifier
-test for the Jetson; `ci-policy-integration.py` in `../contextforge/` tests actual
+test for the Jetson; [The Agent integration test](https://github.com/edgez-ai/agent/tree/codex/contextforge-agent/contextforge/gateway/ci-policy-integration.py) tests actual
 MCP hooks against synthetic REST responses in a **fresh disposable gateway**.
 Never run that fixture against the production database.
 

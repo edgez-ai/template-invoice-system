@@ -256,6 +256,24 @@ actual local client and does not invent a cloud identity. The Agent enforces the
 binding's QUERY permission, 1,200/minute limit, body limit and revocation on both
 paths. A hosts mapping is machine specific and does not configure your router.
 
+### Agent-owned ContextForge
+
+The [Agent repository](https://github.com/edgez-ai/agent/tree/codex/contextforge-agent/contextforge) builds the combined ARM64 Edge Agent,
+Caddy and ContextForge console. It also owns the pinned ContextForge fork.
+To prepare the ERP workload for an Agent that already provides ContextForge,
+run the following from the template checkout.
+
+```sh
+python3 edge/prepare-device-contextforge.py --erp-origin https://erp.example.invalid \
+  --output /path/to/empty-cutover
+```
+
+The generated candidate uses the device-owned gateway and sets aside the existing
+gateway and session data for migration. The standard template retains its pinned
+legacy images for installations that still use the project-owned services.
+
+### Legacy ERP launcher
+
 The first-level **ContextForge** app entry opens the maintained React Web UI as
 the full page for System Managers, with its own single navigation sidebar.
 The ERP launch page establishes the protected session and redirects; it does

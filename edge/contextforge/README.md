@@ -1,4 +1,8 @@
 # ContextForge on Jetson
+The combined Edge Agent, Caddy and ContextForge build moved to the
+[Agent repository](https://github.com/edgez-ai/agent/tree/codex/contextforge-agent/contextforge). This directory retains the legacy project
+image pin and ERP pairing helpers for compatibility. Use
+`edge/prepare-device-contextforge.py` to prepare an Agent-owned deployment.
 
 ContextForge v1.1.2 runs as a separate native ARM64 container named
 `contextforge` in the ERP workload. `image.json` pins the tested wrapper image;

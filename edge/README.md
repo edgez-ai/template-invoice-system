@@ -258,8 +258,8 @@ paths. A hosts mapping is machine specific and does not configure your router.
 
 ### Agent-owned ContextForge
 
-The [Agent repository](https://github.com/edgez-ai/agent/tree/codex/contextforge-agent/contextforge) builds the combined ARM64 Edge Agent,
-Caddy and ContextForge console. It also owns the pinned ContextForge fork.
+The [Agent repository](https://github.com/edgez-ai/agent/tree/codex/contextforge-agent/contextforge) builds the combined ARM64 Edge Agent
+and ContextForge console with native HTTPS. It also owns the pinned ContextForge fork.
 To prepare the ERP workload for an Agent that already provides ContextForge,
 run the following from the template checkout.
 
